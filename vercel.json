@@ -1,4 +1,15 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
+  "buildCommand": "if [ -n \"$MIGRATE_DATABASE_URL\" ]; then DATABASE_URL=\"$MIGRATE_DATABASE_URL\" npx prisma migrate deploy; fi && npm run build",
+  "daemons": {
+    "worker": {
+      "root": ".",
+      "entrypoint": "Dockerfile.worker",
+      "instances": { "gru1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } }
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/refresh-tokens",

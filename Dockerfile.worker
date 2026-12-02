@@ -1,0 +1,18 @@
+# Worker image for Vercel Daemons (see "daemons" in vercel.json).
+#
+# The worker runs raw TypeScript through tsx, so it needs the source tree, the
+# generated Prisma client and tsconfig.json for the `@/*` alias. It does not
+# need `next build`, which is what the main Dockerfile spends its time on.
+FROM node:24-slim
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+# tsx and prisma are devDependencies, so install before setting NODE_ENV.
+RUN npm ci
+
+COPY . .
+RUN npx prisma generate
+
+ENV NODE_ENV=production
+# One process, so SIGTERM from a rollout reaches the worker's own handler.
+CMD ["node", "--import", "tsx", "worker/dm-worker.ts"]
