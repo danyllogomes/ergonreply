@@ -18,7 +18,7 @@ import { SiteFooter, SiteHeader, siteClass } from "@/components/site/shell";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "OpenReply - Automação de comentário para DM no Instagram",
+  title: "ErgonReply - Automação de comentário para DM no Instagram",
   description:
     "Transforme comentários com palavras-chave no Instagram em respostas privadas automáticas, pela API oficial da Meta.",
 };
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const faqs: Array<{ q: string; a: React.ReactNode }> = [
   {
     q: "Funciona com TikTok, Facebook ou WhatsApp?",
-    a: "Não. O OpenReply é feito só para o Instagram. Ele trata comentários em posts e reels, mensagens diretas e respostas em texto aos Stories.",
+    a: "Não. O ErgonReply é feito só para o Instagram. Ele trata comentários em posts e reels, mensagens diretas e respostas em texto aos Stories.",
   },
   {
     q: "Quais contas do Instagram posso conectar?",
@@ -34,7 +34,7 @@ const faqs: Array<{ q: string; a: React.ReactNode }> = [
   },
   {
     q: "Preciso informar a senha do meu Instagram?",
-    a: "Não. A conexão é feita pelo login oficial da Meta, e o OpenReply nunca pede nem guarda a senha da sua conta.",
+    a: "Não. A conexão é feita pelo login oficial da Meta, e o ErgonReply nunca pede nem guarda a senha da sua conta.",
   },
   {
     q: "Posso gerenciar mais de uma conta?",
@@ -58,7 +58,7 @@ export default function Home() {
           </h1>
           <p className="hero-sub body-3">
             Quando alguém comenta uma palavra-chave no seu post ou reel, o
-            OpenReply envia uma DM automaticamente.
+            ErgonReply envia uma DM automaticamente.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg button-md" href="/login">
@@ -121,7 +121,7 @@ export default function Home() {
         </section>
 
         {/* Tagline reveal */}
-        <section className="tagline wrap" aria-label="O que o OpenReply faz">
+        <section className="tagline wrap" aria-label="O que o ErgonReply faz">
           <TaglineReveal
             lines={[
               "Alguém comenta GUIA.",
@@ -227,7 +227,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="step-text">
-                <h3 className="heading-6">3. O OpenReply cuida do resto</h3>
+                <h3 className="heading-6">3. O ErgonReply cuida do resto</h3>
                 <p className="body-6">
                   Os eventos recebidos disparam as suas campanhas. Um worker em
                   segundo plano enfileira, limita o ritmo e registra cada envio,
@@ -286,7 +286,7 @@ export default function Home() {
               <div className="cell-text">
                 <h3 className="heading-6">Caixa de entrada</h3>
                 <p className="body-6">
-                  Leia as conversas e responda pelo OpenReply, dentro da janela
+                  Leia as conversas e responda pelo ErgonReply, dentro da janela
                   de mensagens do Instagram.
                 </p>
               </div>

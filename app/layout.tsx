@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OpenReply - Automação de comentário para DM no Instagram",
+  title: "ErgonReply - Automação de comentário para DM no Instagram",
   description:
     "Envie uma DM no Instagram automaticamente quando alguém comenta uma palavra-chave no seu post ou reel, pela API oficial da Meta.",
   keywords: [
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "OpenReply",
+    title: "ErgonReply",
     statusBarStyle: "black-translucent",
   },
   icons: {

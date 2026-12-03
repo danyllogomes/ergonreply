@@ -1,4 +1,4 @@
-// The OpenReply mark: two circles with their overlap cut out. A small one sits
+// The ErgonReply mark: two circles with their overlap cut out. A small one sits
 // at the top right of a larger one, the way OR is drawn in a set diagram: the
 // post, and the reply.
 const RING = (cx: number, cy: number, r: number) =>

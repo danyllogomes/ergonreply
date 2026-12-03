@@ -23,7 +23,7 @@ export function SiteFooter() {
           <div>
             <Link href="/" className="wordmark">
               <LogoMark className="wordmark-mark" />
-              <span>OpenReply</span>
+              <span>ErgonReply</span>
             </Link>
             <p className="caption-5">
               Automação de comentário para DM no Instagram.

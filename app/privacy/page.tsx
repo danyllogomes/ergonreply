@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import LegalShell from "@/components/legal-shell";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - OpenReply",
+  title: "Privacy Policy - ErgonReply",
   description:
-    "How OpenReply handles Instagram account data, webhook payloads, billing data, and customer campaign information.",
+    "How ErgonReply handles Instagram account data, webhook payloads, billing data, and customer campaign information.",
 };
 
 export default function PrivacyPage() {
   return (
     <LegalShell
       title="Privacy Policy"
-      description="OpenReply helps businesses send Meta-compliant private replies when people comment on connected Instagram posts or reels."
+      description="ErgonReply helps businesses send Meta-compliant private replies when people comment on connected Instagram posts or reels."
       updatedAt="May 24, 2026"
     >
       <section>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">Instagram And Meta Data</h2>
         <p className="mt-3">
-          OpenReply does not ask for Instagram passwords, scrape Instagram, or
+          ErgonReply does not ask for Instagram passwords, scrape Instagram, or
           use browser automation. Instagram tokens are encrypted at rest and are
           used only to perform actions authorized by the connected business
           account.
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">Contact</h2>
         <p className="mt-3">
-          For privacy questions, contact the support email of the OpenReply
+          For privacy questions, contact the support email of the ErgonReply
           service.
         </p>
       </section>

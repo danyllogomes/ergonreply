@@ -12,7 +12,7 @@ import "../site.css";
 export async function generateMetadata() {
   const { t } = await getI18n();
   return {
-    title: t("Login - OpenReply"),
+    title: t("Login - ErgonReply"),
     description: t("Sign in to manage Instagram comment-to-DM campaigns."),
   };
 }
@@ -75,7 +75,7 @@ export default async function LoginPage({
             <div className="auth-head">
               <h1 className="wordmark" style={{ fontSize: 32, lineHeight: "40px" }}>
                 <LogoMark className="wordmark-mark" />
-                <span>OpenReply</span>
+                <span>ErgonReply</span>
               </h1>
               <p className="body-6">
                 {selectedTemplate
