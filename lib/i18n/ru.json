@@ -556,5 +556,9 @@
   "Claude did not accept this key. Check that you copied it whole.": "Claude не принял этот ключ. Проверьте, что вы скопировали его целиком.",
   "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "Ключ действителен, но на счёте Anthropic нет средств. Пополните его и сохраните снова.",
   "Could not check the key right now. Try again in a moment.": "Сейчас не удалось проверить ключ. Повторите попытку чуть позже.",
-  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "Удалить ключ Claude? Функции ИИ перестанут работать, пока не будет сохранён новый."
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "Удалить ключ Claude? Функции ИИ перестанут работать, пока не будет сохранён новый.",
+  "Welcome back": "С возвращением",
+  "Show password": "Показать пароль",
+  "Hide password": "Скрыть пароль",
+  "Every comment answered, every lead in the inbox.": "Каждый комментарий с ответом, каждый лид во входящих."
 }

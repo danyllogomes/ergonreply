@@ -1,3 +1,4 @@
+import { LivePanel } from "@/components/site/live-panel";
 import type { Metadata } from "next";
 import {
   ArrowDownIcon,
@@ -52,9 +53,13 @@ export default function Home() {
       <main id="main">
         {/* Hero */}
         <section className="wrap hero">
+          <a className="hero-chip" href="#painel">
+            <i /> Feito para agências de marketing e vendas
+          </a>
           <h1 className="heading-1">
             Transforme comentários do Instagram
-            <br className="desktop-break" /> em respostas privadas.
+            <br className="desktop-break" /> em{" "}
+            <span className="pill-word">respostas privadas</span>.
           </h1>
           <p className="hero-sub body-3">
             Quando alguém comenta uma palavra-chave no seu post ou reel, o
@@ -129,6 +134,20 @@ export default function Home() {
               "antes de a pessoa rolar para o próximo post.",
             ]}
           />
+        </section>
+
+        {/* The product, alive */}
+        <section id="painel" className="wrap" style={{ scrollMarginTop: 96 }}>
+          <div className="panel-block">
+            <h2 className="heading-3">Todas as contas dos seus clientes em um painel só</h2>
+            <p className="body-3">
+              Acompanhe cada comentário virar conversa, com os números de cada
+              campanha prontos para o relatório do cliente.
+            </p>
+            <div className="panel-stage">
+              <LivePanel />
+            </div>
+          </div>
         </section>
 
         {/* How it works */}

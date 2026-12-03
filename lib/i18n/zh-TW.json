@@ -556,5 +556,9 @@
   "Claude did not accept this key. Check that you copied it whole.": "Claude 不接受這組金鑰，請確認是否完整複製。",
   "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "金鑰有效，但 Anthropic 帳戶沒有額度。請先加值再重新儲存。",
   "Could not check the key right now. Try again in a moment.": "目前無法檢查金鑰，請稍後再試。",
-  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "要移除 Claude 金鑰嗎？在儲存新金鑰之前，AI 功能將無法使用。"
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "要移除 Claude 金鑰嗎？在儲存新金鑰之前，AI 功能將無法使用。",
+  "Welcome back": "歡迎回來",
+  "Show password": "顯示密碼",
+  "Hide password": "隱藏密碼",
+  "Every comment answered, every lead in the inbox.": "每則留言都有回覆，每位潛在客戶都進收件匣。"
 }

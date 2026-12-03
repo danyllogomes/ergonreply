@@ -7,6 +7,8 @@ import { LogoMark } from "@/components/site/logo";
 import { siteClass } from "@/components/site/shell";
 import Link from "next/link";
 import { CaretLeftIcon } from "@/components/site/icons";
+import { LivePanel } from "@/components/site/live-panel";
+import { PasswordField } from "@/components/site/password-field";
 import "../site.css";
 
 export async function generateMetadata() {
@@ -65,67 +67,61 @@ export default async function LoginPage({
   }
 
   return (
-    <div className={`${siteClass} auth`}>
-      <Link href="/" className="auth-back body-5">
-        <CaretLeftIcon /> {t("Back to home")}
-      </Link>
-      <div style={{ width: "100%", maxWidth: 416 }}>
-        <div className="auth-card">
-          <div>
-            <div className="auth-head">
-              <h1 className="wordmark" style={{ fontSize: 32, lineHeight: "40px" }}>
-                <LogoMark className="wordmark-mark" />
-                <span>ErgonReply</span>
-              </h1>
-              <p className="body-6">
-                {selectedTemplate
-                  ? t("Sign in to use the {name} template.", { name: selectedTemplate.title })
-                  : t("Sign in with your email and password.")}
-              </p>
-            </div>
+    <div className={`${siteClass} signin`}>
+      <div className="signin-form">
+        <Link href="/" className="signin-back">
+          <CaretLeftIcon /> {t("Back to home")}
+        </Link>
+        <div className="signin-inner">
+          <div className="wordmark" style={{ fontSize: 24, lineHeight: "32px" }}>
+            <LogoMark className="wordmark-mark" />
+            <span>ErgonReply</span>
+          </div>
+          <h1>{t("Welcome back")}</h1>
+          <p className="signin-lede">
+            {selectedTemplate
+              ? t("Sign in to use the {name} template.", { name: selectedTemplate.title })
+              : t("Sign in with your email and password.")}
+          </p>
 
+          <div>
             {selectedTemplate && (
-              <div className="notice body-6">
-                <span className="caption-4 muted">{t("Template selected")}</span>
-                <p className="body-4">{selectedTemplate.title}</p>
+              <div className="signin-notice signin-notice-plain">
+                {t("Template selected")}: <strong>{selectedTemplate.title}</strong>
               </div>
             )}
-
             {failed && (
-              <div className="notice body-6" role="alert">
+              <div className="signin-notice" role="alert">
                 {t("Could not sign in. Check your email and password, or wait a few minutes and try again.")}
               </div>
             )}
-
-            <form action={login}>
-              <div className="field">
-                <label htmlFor="email">{t("Email")}</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                  className="input"
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="password">{t("Password")}</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  className="input"
-                />
-              </div>
-              <button type="submit" className="btn btn-primary button-md">
-                {t("Sign in")}
-              </button>
-            </form>
           </div>
+
+          <form action={login}>
+            <div>
+              <label htmlFor="email">{t("Email")}</label>
+              <div className="signin-field">
+                <input id="email" name="email" type="email" required autoComplete="username" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="password">{t("Password")}</label>
+              <PasswordField
+                id="password"
+                name="password"
+                showLabel={t("Show password")}
+                hideLabel={t("Hide password")}
+              />
+            </div>
+            <button type="submit" className="signin-submit">
+              {t("Sign in")}
+            </button>
+          </form>
         </div>
+      </div>
+      <div className="signin-art">
+        <p>{t("Every comment answered, every lead in the inbox.")}</p>
+        <LivePanel compact />
       </div>
     </div>
   );

@@ -556,5 +556,9 @@
   "Claude did not accept this key. Check that you copied it whole.": "Claude no aceptó esta clave. Comprueba que la copiaste completa.",
   "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "La clave es válida, pero su cuenta de Anthropic no tiene crédito. Añade crédito allí y guarda de nuevo.",
   "Could not check the key right now. Try again in a moment.": "No se pudo comprobar la clave ahora. Inténtalo de nuevo en un momento.",
-  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "¿Quitar la clave de Claude? Las funciones de IA dejan de funcionar hasta que se guarde una nueva."
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "¿Quitar la clave de Claude? Las funciones de IA dejan de funcionar hasta que se guarde una nueva.",
+  "Welcome back": "Te damos la bienvenida",
+  "Show password": "Mostrar la contraseña",
+  "Hide password": "Ocultar la contraseña",
+  "Every comment answered, every lead in the inbox.": "Cada comentario respondido, cada lead en la bandeja de entrada."
 }

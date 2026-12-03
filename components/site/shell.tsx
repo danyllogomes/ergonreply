@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { geist, inter } from "./font";
 import { LogoMark } from "./logo";
 import { SiteNav, type NavLink } from "./nav";
+import { InView } from "./password-field";
 import "@/app/site.css";
 
 export const siteClass = `site ${geist.className} ${inter.variable}`;
@@ -44,6 +45,9 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
+      <InView className="footer-giant">
+        <span aria-hidden="true">ErgonReply</span>
+      </InView>
     </footer>
   );
 }
