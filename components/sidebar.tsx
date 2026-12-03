@@ -7,18 +7,17 @@
  */
 
 import AccountMenu, { type AccountSummary } from "@/components/account-menu";
+import { LogoMark } from "@/components/site/logo";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChartIcon,
   CommentIcon,
-  GearIcon,
   HomeIcon,
   InboxIcon,
   ListIcon,
   MegaphoneIcon,
-  PlugIcon,
   PulseIcon,
 } from "@/components/icons";
 
@@ -39,8 +38,6 @@ const navGroups = [
   },
   {
     items: [
-      { label: "Settings", href: "/settings", icon: GearIcon },
-      { label: "API & MCP", href: "/integrations", icon: PlugIcon },
       { label: "Diagnostics", href: "/diagnostics", icon: PulseIcon },
     ],
   },
@@ -85,10 +82,13 @@ export default function Sidebar({
           style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
         >
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-sm font-bold text-white">
-              E
+            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-white">
+              <LogoMark className="h-[18px] w-auto" />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">ErgonReply</span>
+            <span className="text-[17px] tracking-[-0.03em] text-foreground">
+              <span className="font-semibold">Ergon</span>
+              <span className="font-light">Reply</span>
+            </span>
           </Link>
         </div>
 

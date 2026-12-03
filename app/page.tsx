@@ -1,4 +1,4 @@
-import { LivePanel } from "@/components/site/live-panel";
+import { ScrollStory } from "@/components/site/scroll-story";
 import type { Metadata } from "next";
 import {
   ArrowDownIcon,
@@ -14,7 +14,7 @@ import {
 } from "@/components/site/instagram";
 import { Carousel } from "@/components/site/carousel";
 import { Faq } from "@/components/site/faq";
-import { Reveal, TaglineReveal } from "@/components/site/reveal";
+import { Reveal } from "@/components/site/reveal";
 import { SiteFooter, SiteHeader, siteClass } from "@/components/site/shell";
 import "./site.css";
 
@@ -53,7 +53,7 @@ export default function Home() {
       <main id="main">
         {/* Hero */}
         <section className="wrap hero">
-          <a className="hero-chip" href="#painel">
+          <a className="hero-chip" href="#fluxo">
             <i /> Feito para agências de marketing e vendas
           </a>
           <h1 className="heading-1">
@@ -125,30 +125,8 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* Tagline reveal */}
-        <section className="tagline wrap" aria-label="O que o ErgonReply faz">
-          <TaglineReveal
-            lines={[
-              "Alguém comenta GUIA.",
-              "O link chega na caixa de entrada",
-              "antes de a pessoa rolar para o próximo post.",
-            ]}
-          />
-        </section>
-
-        {/* The product, alive */}
-        <section id="painel" className="wrap" style={{ scrollMarginTop: 96 }}>
-          <div className="panel-block">
-            <h2 className="heading-3">Todas as contas dos seus clientes em um painel só</h2>
-            <p className="body-3">
-              Acompanhe cada comentário virar conversa, com os números de cada
-              campanha prontos para o relatório do cliente.
-            </p>
-            <div className="panel-stage">
-              <LivePanel />
-            </div>
-          </div>
-        </section>
+        {/* The whole flow, told by the scroll bar */}
+        <ScrollStory />
 
         {/* How it works */}
         <section id="how" className="section wrap" style={{ scrollMarginTop: 96 }}>
