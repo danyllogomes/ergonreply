@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./logo";
-import { ArrowUpRightIcon } from "./icons";
 
 export interface NavLink {
   label: string;
@@ -61,11 +60,8 @@ export function SiteNav({ links }: { links: NavLink[] }) {
             )}
           </nav>
           <div className="nav-cta">
-            <Link className="nav-signin" href="/login">
-              Entrar
-            </Link>
             <Link className="btn button-sm nav-get-started" href="/login">
-              Começar <ArrowUpRightIcon />
+              Entrar
             </Link>
             <button
               type="button"
@@ -118,14 +114,6 @@ export function SiteNav({ links }: { links: NavLink[] }) {
           <Link
             href="/login"
             className="btn btn-primary btn-lg button-md"
-            tabIndex={open ? 0 : -1}
-            onClick={() => setOpen(false)}
-          >
-            Começar <ArrowUpRightIcon />
-          </Link>
-          <Link
-            href="/login"
-            className="btn btn-lg button-md"
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
           >
