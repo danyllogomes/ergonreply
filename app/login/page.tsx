@@ -1,4 +1,6 @@
-import { EMAIL_PROVIDER_ID, signIn } from "@/lib/auth";
+import { AuthError } from "next-auth";
+import { redirect } from "next/navigation";
+import { auth, CREDENTIALS_PROVIDER_ID, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
 import { DemoNotice } from "@/components/demo-notice";
@@ -24,7 +26,7 @@ export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    checkEmail?: string;
+    error?: string;
     callbackUrl?: string;
     template?: string;
   }>;
@@ -59,76 +61,100 @@ export default async function LoginPage({
   }
 
   const params = await searchParams;
-  const checkEmail = params.checkEmail === "1";
+  const failed = params.error === "1";
   const selectedTemplate = getCampaignTemplate(params.template);
   const templateCallbackUrl = selectedTemplate
     ? `/campaigns/new?template=${selectedTemplate.slug}`
     : null;
   const callbackUrl = params.callbackUrl ?? templateCallbackUrl ?? "/dashboard";
 
-  async function sendMagicLink(formData: FormData) {
+  // Checked here rather than in proxy.ts, which only sees that a cookie
+  // exists: a session ended by a password change still has its cookie, and
+  // bouncing it to the dashboard would loop straight back to this page.
+  const session = await auth();
+  if (session?.user?.id) {
+    redirect(callbackUrl.startsWith("/") ? callbackUrl : "/dashboard");
+  }
+
+  async function login(formData: FormData) {
     "use server";
-    await signIn(EMAIL_PROVIDER_ID, {
-      email: String(formData.get("email") ?? ""),
-      redirectTo: callbackUrl,
-    });
+    try {
+      await signIn(CREDENTIALS_PROVIDER_ID, {
+        email: String(formData.get("email") ?? ""),
+        password: String(formData.get("password") ?? ""),
+        redirectTo: callbackUrl,
+      });
+    } catch (error) {
+      // signIn redirects by throwing on success; only a rejected sign-in is
+      // turned into the error state.
+      if (error instanceof AuthError) {
+        const query = new URLSearchParams({ error: "1" });
+        if (params.callbackUrl) query.set("callbackUrl", params.callbackUrl);
+        if (params.template) query.set("template", params.template);
+        redirect(`/login?${query.toString()}`);
+      }
+      throw error;
+    }
   }
 
   return (
     <div className={`${siteClass} auth`}>
-      <Link href="/" className="auth-back body-5">
-        <CaretLeftIcon /> Back to home
-      </Link>
       <div style={{ width: "100%", maxWidth: 416 }}>
         <DemoNotice variant="panel" />
         <div className="auth-card">
           <div>
             <div className="auth-head">
-              <h1 className={checkEmail ? "heading-5" : "wordmark"} style={checkEmail ? undefined : { fontSize: 32, lineHeight: "40px" }}>
-                {checkEmail ? (
-                  t("Check your email")
-                ) : (
-                  <>
-                    <LogoMark className="wordmark-mark" />
-                    <span>OpenReply</span>
-                  </>
-                )}
+              <h1 className="wordmark" style={{ fontSize: 32, lineHeight: "40px" }}>
+                <LogoMark className="wordmark-mark" />
+                <span>OpenReply</span>
               </h1>
               <p className="body-6">
-                {checkEmail
-                  ? t("We sent you a secure sign-in link. Open it on this device to continue.")
-                  : selectedTemplate
-                    ? t("Sign in to use the {name} template.", { name: selectedTemplate.title })
-                    : t("Sign in by email, then connect your Instagram professional account.")}
+                {selectedTemplate
+                  ? t("Sign in to use the {name} template.", { name: selectedTemplate.title })
+                  : t("Sign in with your email and password.")}
               </p>
             </div>
 
-            {selectedTemplate && !checkEmail && (
+            {selectedTemplate && (
               <div className="notice body-6">
                 <span className="caption-4 muted">{t("Template selected")}</span>
                 <p className="body-4">{selectedTemplate.title}</p>
               </div>
             )}
 
-            {!checkEmail && (
-              <form action={sendMagicLink}>
-                <div className="field">
-                  <label htmlFor="email">{t("Work email")}</label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                    className="input"
-                  />
-                </div>
-                <button type="submit" className="btn btn-primary button-md">
-                  {t("Email me a magic link")}
-                </button>
-              </form>
+            {failed && (
+              <div className="notice body-6" role="alert">
+                {t("Could not sign in. Check your email and password, or wait a few minutes and try again.")}
+              </div>
             )}
+
+            <form action={login}>
+              <div className="field">
+                <label htmlFor="email">{t("Email")}</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  className="input"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="password">{t("Password")}</label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className="input"
+                />
+              </div>
+              <button type="submit" className="btn btn-primary button-md">
+                {t("Sign in")}
+              </button>
+            </form>
           </div>
         </div>
       </div>

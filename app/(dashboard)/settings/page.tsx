@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { ZernioConnection } from "@/components/zernio-connection";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
+import { AccountSettings } from "@/components/account-settings";
 
 interface SettingsData {
   workspace: {
@@ -57,9 +58,6 @@ export default function SettingsPage() {
   );
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"ADMIN" | "MEMBER">("MEMBER");
-  const [memberError, setMemberError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -91,25 +89,6 @@ export default function SettingsPage() {
       body: JSON.stringify({ instagramAccountId }),
     });
     window.location.reload();
-  }
-
-  async function inviteMember(event: React.FormEvent) {
-    event.preventDefault();
-    setMemberError(null);
-    setBusy("invite");
-    const res = await fetch("/api/workspace/members", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
-    });
-    const payload = await res.json();
-    if (payload.success) {
-      setMembersData(payload.data);
-      setInviteEmail("");
-    } else {
-      setMemberError(payload.error ?? t("Could not invite member"));
-    }
-    setBusy(null);
   }
 
   async function removeInvitation(invitationId: string) {
@@ -146,6 +125,8 @@ export default function SettingsPage() {
         <LanguageSwitcher />
         <p className="text-sm text-muted">{t("Saved in this browser. Campaign messages stay unchanged.")}</p>
       </section>
+
+      <AccountSettings />
 
       <ZernioConnection canManage={canManageMembers} />
 
@@ -294,42 +275,6 @@ export default function SettingsPage() {
             </div>
           </div>
         ) : null}
-
-        {canManageMembers && (
-          <form
-            onSubmit={inviteMember}
-            className="mt-6 grid gap-3 border-t border-border pt-4 sm:grid-cols-[1fr_140px_auto]"
-          >
-            <input
-              type="email"
-              value={inviteEmail}
-              onChange={(event) => setInviteEmail(event.target.value)}
-              placeholder="teammate@agency.com"
-              className="rounded border border-border bg-surface px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent/40"
-              required
-            />
-            <select
-              value={inviteRole}
-              onChange={(event) =>
-                setInviteRole(event.target.value as "ADMIN" | "MEMBER")
-              }
-              className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent/40"
-            >
-              <option value="MEMBER">{t("Member")}</option>
-              <option value="ADMIN">{t("Admin")}</option>
-            </select>
-            <button
-              type="submit"
-              disabled={busy === "invite"}
-              className="rounded bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
-            >
-              {busy === "invite" ? t("Inviting...") : t("Invite")}
-            </button>
-            {memberError && (
-              <p className="sm:col-span-3 text-sm text-error">{memberError}</p>
-            )}
-          </form>
-        )}
       </section>
 
       <section className="panel rounded p-4 sm:p-6">

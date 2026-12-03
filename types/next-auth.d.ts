@@ -7,3 +7,10 @@ declare module "next-auth" {
     } & DefaultSession["user"];
   }
 }
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    // passwordChangedAt of the user when the token was issued, in ms.
+    passwordVersion?: number;
+  }
+}

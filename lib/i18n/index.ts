@@ -23,8 +23,11 @@ export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "zh-TW" || value === "pt-BR" || value === "ru" || value === "es";
 }
 
+// What a visitor sees before choosing a language in the switcher.
+export const DEFAULT_LOCALE: Locale = "pt-BR";
+
 export function resolveLocale(value: unknown): Locale {
-  return isLocale(value) ? value : "en";
+  return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 type Placeholders<S extends string> =

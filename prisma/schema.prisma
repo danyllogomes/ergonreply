@@ -15,6 +15,12 @@ model User {
   email         String?   @unique
   emailVerified DateTime?
   image         String?
+  // Email and password sign-in. passwordHash is a scrypt hash, never the
+  // password. A session issued before passwordChangedAt is rejected.
+  passwordHash      String?
+  passwordChangedAt DateTime?
+  // Instance administrator: may create users and reset their passwords.
+  isAdmin           Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

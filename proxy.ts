@@ -16,8 +16,15 @@ export function proxy(request: NextRequest) {
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-  const isLogin = pathname === "/login";
   const isAuthenticated = hasSessionCookie(request);
+
+  // This instance has no public landing page: the root goes to the dashboard,
+  // which sends a visitor without a session on to the login page.
+  if (pathname === "/") {
+    return NextResponse.redirect(
+      new URL(isAuthenticated ? "/dashboard" : "/login", request.url)
+    );
+  }
 
   if (isProtected && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url);
@@ -25,10 +32,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLogin && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
+  // A signed-in visitor on /login is redirected by the page itself, which can
+  // verify the session. A cookie alone does not prove one is still valid.
   return NextResponse.next();
 }
 
@@ -38,6 +43,6 @@ export const config = {
     "/automations/:path*",
     "/logs/:path*",
     "/settings/:path*",
-    "/login",
+    "/",
   ],
 };

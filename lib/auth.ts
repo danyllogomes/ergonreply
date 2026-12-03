@@ -1,61 +1,114 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
-import Nodemailer from "next-auth/providers/nodemailer";
-import Resend from "next-auth/providers/resend";
-import { PrismaAdapter } from "@auth/prisma-adapter";
+import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
 import { isEmailAllowedToSignIn } from "@/lib/env";
+import { verifyAgainstDecoy, verifyPassword } from "@/lib/password";
+import {
+  clearLoginFailures,
+  isLoginBlocked,
+  recordLoginFailure,
+} from "@/lib/login-rate-limit";
 
-type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
+/** Provider id the login form signs in with. */
+export const CREDENTIALS_PROVIDER_ID = "credentials";
 
-const emailFrom = process.env.EMAIL_FROM ?? "OpenReply <login@example.com>";
-// Setting EMAIL_SERVER switches magic links to your own SMTP server, for
-// self-hosters who do not want a third-party mail service. Resend stays the
-// default, so an existing deployment is unaffected.
-const smtpServer = process.env.EMAIL_SERVER;
+function clientAddressOf(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for") ?? "";
+  return forwarded.split(",")[0]?.trim() || "unknown";
+}
 
-/**
- * Provider id the login form has to sign in with. It differs per transport,
- * so it is derived here rather than hardcoded at the call site.
- */
-export const EMAIL_PROVIDER_ID = smtpServer ? "nodemailer" : "resend";
+// Stamped into the session token and compared on every request, so changing
+// or resetting a password signs out every session issued before it.
+function passwordVersion(changedAt: Date | null): number {
+  return changedAt?.getTime() ?? 0;
+}
 
 export const authConfig = {
-  adapter: PrismaAdapter(prisma as unknown as AdapterPrismaClient),
   providers: [
-    smtpServer
-      ? Nodemailer({ server: smtpServer, from: emailFrom })
-      : Resend({
-          apiKey: process.env.RESEND_API_KEY ?? "missing-resend-api-key",
-          from: emailFrom,
-        }),
+    // Sign-in is email and password. Accounts are created by an instance
+    // administrator (Settings, Users) or scripts/create-user.ts; nobody can
+    // register themselves, so no email delivery is needed.
+    Credentials({
+      credentials: {
+        email: { type: "email" },
+        password: { type: "password" },
+      },
+      async authorize(credentials, request) {
+        const email = String(credentials?.email ?? "").trim().toLowerCase();
+        const password = String(credentials?.password ?? "");
+        if (!email || !password) return null;
+
+        const clientAddress = clientAddressOf(request);
+        if (await isLoginBlocked(email, clientAddress)) return null;
+
+        const user = await prisma.user.findUnique({
+          where: { email },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            passwordHash: true,
+            passwordChangedAt: true,
+          },
+        });
+
+        if (!user?.passwordHash) {
+          await verifyAgainstDecoy(password);
+          await recordLoginFailure(email, clientAddress);
+          return null;
+        }
+        if (!(await verifyPassword(password, user.passwordHash))) {
+          await recordLoginFailure(email, clientAddress);
+          return null;
+        }
+
+        await clearLoginFailures(email, clientAddress);
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          passwordVersion: passwordVersion(user.passwordChangedAt),
+        };
+      },
+    }),
   ],
   callbacks: {
-    // Runs before the magic link is sent, so a blocked address never receives
-    // one, and again when the link is verified.
     async signIn({ user }) {
       return isEmailAllowedToSignIn(user?.email);
     },
-    async session({ session, user }) {
-      if (session.user) {
-        session.user.id = user.id;
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.sub = user.id;
+        token.passwordVersion =
+          (user as { passwordVersion?: number }).passwordVersion ?? 0;
+      }
+      if (!token.sub) return null;
+
+      // Checked on every request: a deleted user, or a password changed after
+      // this token was issued, ends the session.
+      const current = await prisma.user.findUnique({
+        where: { id: token.sub },
+        select: { passwordChangedAt: true },
+      });
+      if (!current) return null;
+      if (passwordVersion(current.passwordChangedAt) !== token.passwordVersion) {
+        return null;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
       }
       return session;
     },
   },
-  events: {
-    async createUser({ user }) {
-      if (user.id) {
-        await ensureWorkspaceForUser(user.id, user.email);
-      }
-    },
-  },
   pages: {
     signIn: "/login",
-    verifyRequest: "/verify-request",
   },
   session: {
-    strategy: "database",
+    strategy: "jwt",
   },
   trustHost: true,
   secret: process.env.NEXTAUTH_SECRET,
@@ -66,6 +119,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth(authConfig);
 export async function getCurrentUserId(): Promise<string | null> {
   const session = await auth();
   return session?.user?.id ?? null;
+}
+
+/** The signed-in user's id when they are an instance administrator. */
+export async function getCurrentAdminUserId(): Promise<string | null> {
+  const userId = await getCurrentUserId();
+  if (!userId) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isAdmin: true },
+  });
+  return user?.isAdmin ? userId : null;
 }
 
 export async function getCurrentWorkspaceId(): Promise<string | null> {
