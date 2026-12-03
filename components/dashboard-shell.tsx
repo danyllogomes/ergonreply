@@ -3,17 +3,18 @@
 import { useState } from "react";
 import Sidebar from "@/components/sidebar";
 import TopBar from "@/components/top-bar";
+import type { AccountSummary } from "@/components/account-menu";
 
 interface DashboardShellProps {
   children: React.ReactNode;
-  workspaceName: string;
+  account: AccountSummary;
   instagramUsername: string | null;
   instagramAccountCount: number;
 }
 
 export default function DashboardShell({
   children,
-  workspaceName,
+  account,
   instagramUsername,
   instagramAccountCount,
 }: DashboardShellProps) {
@@ -26,7 +27,7 @@ export default function DashboardShell({
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        workspaceName={workspaceName}
+        account={account}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

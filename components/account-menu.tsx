@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { GearIcon, PlugIcon } from "@/components/icons";
+import { signOutAction } from "@/lib/account-actions";
+import { useI18n } from "@/lib/i18n/provider";
+
+export interface AccountSummary {
+  email: string;
+  name: string | null;
+  isAdmin: boolean;
+  workspaceName: string;
+  instagramAccountCount: number;
+}
+
+/** The row at the foot of the sidebar; opens a small card about the account. */
+export default function AccountMenu({
+  account,
+  onNavigate,
+}: {
+  account: AccountSummary;
+  onNavigate: () => void;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const displayName = account.name?.trim() || account.email.split("@")[0];
+  const initial = displayName.charAt(0) || "E";
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    onNavigate();
+  };
+
+  return (
+    <div ref={ref} className="relative border-t border-border px-3 py-3">
+      {open && (
+        <div
+          role="dialog"
+          aria-label={t("Account")}
+          className="rise absolute bottom-full left-3 right-3 z-10 mb-2 rounded-xl border border-border bg-surface p-4 shadow-[0_12px_32px_rgba(28,27,26,0.12)]"
+        >
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-note-peach text-sm font-semibold uppercase text-foreground">
+              {initial}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+              <p className="truncate text-xs text-muted">{account.email}</p>
+            </div>
+          </div>
+
+          <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">{t("Workspace")}</dt>
+              <dd className="truncate font-medium text-foreground">{account.workspaceName}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">{t("Access")}</dt>
+              <dd className="font-medium text-foreground">
+                {account.isAdmin ? t("Administrator") : t("Member")}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">{t("Instagram accounts")}</dt>
+              <dd className="font-medium text-foreground">{account.instagramAccountCount}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-3 space-y-0.5 border-t border-border pt-2">
+            <Link
+              href="/settings"
+              onClick={close}
+              className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-surface-hover"
+            >
+              <GearIcon className="h-4 w-4 text-muted" />
+              {t("Settings")}
+            </Link>
+            <Link
+              href="/integrations"
+              onClick={close}
+              className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-surface-hover"
+            >
+              <PlugIcon className="h-4 w-4 text-muted" />
+              {t("API & MCP")}
+            </Link>
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                className="w-full rounded-lg px-2 py-2 text-left text-sm text-error hover:bg-surface-hover"
+              >
+                {t("Sign out")}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-surface-hover ${
+          open ? "bg-surface-hover" : ""
+        }`}
+      >
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase text-foreground">
+          {initial}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
+          <span className="block truncate text-xs text-muted">{account.workspaceName}</span>
+        </span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted" aria-hidden="true">
+          <path d="m5 6 3-3 3 3M5 10l3 3 3-3" />
+        </svg>
+      </button>
+    </div>
+  );
+}

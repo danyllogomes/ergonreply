@@ -27,6 +27,10 @@ export default async function DashboardLayout({
     session.user.id,
     session.user.email
   );
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { email: true, name: true, isAdmin: true },
+  });
   const accounts = await prisma.instagramAccount.findMany({
     where: { workspaceId: workspace.id },
     orderBy: { connectedAt: "desc" },
@@ -36,7 +40,13 @@ export default async function DashboardLayout({
   return (
     <I18nProvider locale={locale}>
       <DashboardShell
-        workspaceName={workspace.name}
+        account={{
+          email: user?.email ?? session.user.email ?? "",
+          name: user?.name ?? null,
+          isAdmin: user?.isAdmin ?? false,
+          workspaceName: workspace.name,
+          instagramAccountCount: accounts.length,
+        }}
         instagramUsername={accounts[0]?.username ?? null}
         instagramAccountCount={accounts.length}
       >

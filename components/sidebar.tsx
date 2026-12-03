@@ -6,7 +6,7 @@
  * Text-only nav with active state and workspace section.
  */
 
-import LanguageSwitcher from "@/components/language-switcher";
+import AccountMenu, { type AccountSummary } from "@/components/account-menu";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -49,13 +49,13 @@ const navGroups = [
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  workspaceName: string;
+  account: AccountSummary;
 }
 
 export default function Sidebar({
   isOpen,
   onClose,
-  workspaceName,
+  account,
 }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -120,15 +120,7 @@ export default function Sidebar({
           ))}
         </nav>
 
-        <div className="space-y-3 border-t border-border px-4 py-4">
-          <LanguageSwitcher />
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase text-foreground">
-              {workspaceName.trim().charAt(0) || "E"}
-            </span>
-            <p className="truncate text-sm font-medium text-foreground">{workspaceName}</p>
-          </div>
-        </div>
+        <AccountMenu account={account} onNavigate={onClose} />
       </aside>
     </>
   );
