@@ -181,6 +181,14 @@ async function main() {
         ["SDR", "Oi, Lívia! Valores e parcelas quem confirma é o nosso time. Já chamei uma pessoa para te responder aqui.", "SENT"],
       ],
     },
+    {
+      igUserId: "mock_lead_renato",
+      username: "renato.farias",
+      status: "WAITING",
+      summary: null,
+      answers: [],
+      messages: [["LEAD", "Oi, tudo bem? Vocês têm hatch automático seminovo?", "RECEIVED"]],
+    },
   ] as const;
 
   for (const [order, talk] of talks.entries()) {
