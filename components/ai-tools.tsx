@@ -30,7 +30,9 @@ export function useAiError() {
   return (error: string) =>
     error === "limit"
       ? t("You reached the AI usage limit for now. Try again in an hour.")
-      : t("The AI assistant could not answer. Try again in a moment.");
+      : error === "not-enabled"
+        ? t("AI is not switched on for this installation yet. The administrator needs to add AI credit.")
+        : t("The AI assistant could not answer. Try again in a moment.");
 }
 
 export function AiButton({

@@ -157,6 +157,13 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     if (error instanceof AiLimitError) return fail("limit", 429);
+    // The gateway refuses paid models until the account has credit. That is a
+    // setup step for whoever runs the installation, not a passing failure.
+    const message = error instanceof Error ? error.message : "";
+    if (/free tier|credit|insufficient funds|budget/i.test(message)) {
+      console.error(`[AI] ${input.action} refused, no gateway credit:`, message.slice(0, 200));
+      return fail("not-enabled", 402);
+    }
     console.error(`[AI] ${input.action} failed:`, error);
     return fail("unavailable", 502);
   }

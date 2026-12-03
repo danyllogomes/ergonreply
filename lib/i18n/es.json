@@ -541,5 +541,6 @@
   "Pick a post or describe the campaign above to get suggestions.": "Elige una publicación o describe la campaña arriba para recibir sugerencias.",
   "Also answer comments that ask for it without the keyword": "Responder también a quien lo pide sin usar la palabra clave",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "La IA lee cada comentario de esta publicación y responde también a los que piden la oferta con claridad, como “¿cómo lo recibo?”. Solo para comentarios, no para DMs.",
-  "Write variations": "Escribir variaciones"
+  "Write variations": "Escribir variaciones",
+  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "La IA aún no está activada en esta instalación. El administrador debe añadir crédito de IA."
 }

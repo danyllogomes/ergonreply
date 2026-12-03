@@ -541,5 +541,6 @@
   "Pick a post or describe the campaign above to get suggestions.": "請先選擇貼文或在上方描述活動，才能取得建議。",
   "Also answer comments that ask for it without the keyword": "沒用關鍵字但有索取的留言也回覆",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "AI 會閱讀這則貼文的每則留言，並回覆明確索取優惠的留言，例如「要怎麼領取？」。只適用於留言，不含私訊。",
-  "Write variations": "撰寫變化版本"
+  "Write variations": "撰寫變化版本",
+  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "這個安裝環境尚未啟用 AI，管理員需要先加值 AI 額度。"
 }

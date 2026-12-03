@@ -103,8 +103,9 @@ export function AiRecommendations() {
     else setError(result.error);
   }
 
-  // Nothing to compare yet: the panel would only be an empty box.
-  if (data?.empty) return null;
+  // Nothing to compare yet, or AI is not switched on for the installation:
+  // the panel would only be an empty box on everyone's dashboard.
+  if (data?.empty || error === "not-enabled") return null;
 
   return (
     <div className="panel rounded p-4 sm:p-6">

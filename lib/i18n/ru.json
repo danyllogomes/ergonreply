@@ -541,5 +541,6 @@
   "Pick a post or describe the campaign above to get suggestions.": "Выберите публикацию или опишите кампанию выше, чтобы получить предложения.",
   "Also answer comments that ask for it without the keyword": "Отвечать и тем, кто просит без ключевого слова",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "ИИ читает каждый комментарий к этой публикации и отвечает также тем, кто явно просит предложение, например «как это получить?». Только для комментариев, не для личных сообщений.",
-  "Write variations": "Написать варианты"
+  "Write variations": "Написать варианты",
+  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "ИИ в этой установке пока не включён. Администратору нужно пополнить баланс ИИ."
 }
