@@ -2,28 +2,47 @@
 
 import { useI18n } from "@/lib/i18n/provider";
 
-
 /**
  * Stat Card
  *
- * Metric panel with label, value, and optional trend.
+ * One figure with its label, an optional icon on a tinted chip, and an
+ * optional trend.
  */
+
+const TONES = {
+  accent: "bg-accent-soft text-accent",
+  sky: "bg-note-sky text-[#0b5cab]",
+  peach: "bg-note-peach text-[#8a4b14]",
+  yellow: "bg-note-yellow/60 text-[#7a5200]",
+  green: "bg-success/10 text-success",
+  red: "bg-error/10 text-error",
+  plain: "bg-surface-hover text-muted",
+} as const;
 
 interface StatCardProps {
   label: string;
   value: string | number;
   trend?: string;
   trendUp?: boolean;
+  icon?: React.ReactNode;
+  tone?: keyof typeof TONES;
 }
 
-export default function StatCard({ label, value, trend, trendUp }: StatCardProps) {
-  const { t } = useI18n();
+export default function StatCard({ label, value, trend, trendUp, icon, tone = "plain" }: StatCardProps) {
+  const { t, locale } = useI18n();
   return (
-    <div className="panel rounded p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-2xl font-semibold text-foreground mt-1">{value}</p>
+    <div className="panel p-4 transition-colors hover:border-border-hover">
+      {icon && (
+        <span className={`mb-3 grid h-8 w-8 place-items-center rounded-lg ${TONES[tone]}`}>
+          {icon}
+        </span>
+      )}
+      <p className="truncate text-[13px] font-medium text-muted">{label}</p>
+      <p className="figure mt-1.5 text-[28px] font-semibold leading-none tracking-tight text-foreground">
+        {typeof value === "number" ? value.toLocaleString(locale) : value}
+      </p>
       {trend && (
-        <p className={`text-xs mt-1 ${trendUp ? "text-success" : "text-error"}`}>
+        <p className={`mt-2 text-xs ${trendUp ? "text-success" : "text-error"}`}>
           {trendUp ? t("Up") : t("Down")} {trend}
         </p>
       )}

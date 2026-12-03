@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
-/* ManyChat Alternative — Design System
-   Plain and functional. No gradients, glass, glow, or animation. */
+/* ErgonReply — design system.
+   Warm paper, white cards with a hairline, colour as punctuation. */
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #18181b;
-  --color-surface: #f7f7f8;
-  --color-surface-hover: #efeff1;
-  --color-border: #e4e4e7;
-  --color-border-hover: #d4d4d8;
-  --color-muted: #71717a;
+  /* Warm paper under white cards. One accent, used sparingly. */
+  --color-background: #f6f5f4;
+  --color-foreground: #1c1b1a;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0efed;
+  --color-border: #e8e6e3;
+  --color-border-hover: #d6d3cf;
+  --color-muted: #6b6661;
   --color-accent: #f97316;
   --color-accent-hover: #ea580c;
-  --color-success: #16a34a;
+  --color-accent-soft: #fff0e3;
+  --color-success: #15803d;
   --color-error: #dc2626;
-  --color-warning: #d97706;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-warning: #b45309;
+  /* Highlight blocks: one at a time, like a sticky note on the page. */
+  --color-note-peach: #f6d5b8;
+  --color-note-yellow: #ffd76a;
+  --color-note-sky: #d6e9fb;
+  --color-note-night: #02093a;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
   --font-mono: ui-monospace, monospace;
 }
 
@@ -28,6 +36,28 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Headings sit tight, the way a printed title does. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* Opening sentences under a page title: the one place the serif speaks. */
+.lede {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* Figures line up in columns and do not jiggle as they change. */
+.figure,
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Focus ring — visible, for keyboard users. */
@@ -44,6 +74,31 @@ select:focus-visible {
   outline-offset: 1px;
 }
 
+/* One shape for every field and button, whatever radius the markup asked for. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+  border-radius: 8px;
+}
+button.rounded,
+a.rounded,
+button.rounded-lg,
+a.rounded-lg {
+  border-radius: 8px;
+}
+button,
+a,
+input,
+textarea,
+select {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
 /* iOS Safari zooms the whole page in when a focused field's text is under 16px,
    and never zooms back out. Fields are text-sm (14px) throughout, so raise them
    to 16px on phones and leave the desktop sizing alone. */
@@ -55,28 +110,83 @@ select:focus-visible {
   }
 }
 
-/* Panel — flat container. Replaces .glass / .glass-strong. */
+/* Panel — a white card on the paper, held by a hairline. No shadow. */
 .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: 12px;
 }
 
-/* Kept as no-op aliases so existing markup degrades to plain surfaces
-   instead of breaking. Prefer .panel in new code. */
+/* Kept as aliases so older markup gets the same card. Prefer .panel. */
 .glass,
 .glass-strong {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: 12px;
 }
 
 .gradient-mesh {
   background: none;
 }
 
+/* A word of the title wrapped in colour, to catch the eye. */
+.pill-word {
+  background: var(--color-note-peach);
+  border-radius: 999px;
+  padding: 0 0.4em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Content settles into place when a page opens. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise-children > * {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise-children > *:nth-child(2) { animation-delay: 50ms; }
+.rise-children > *:nth-child(3) { animation-delay: 100ms; }
+.rise-children > *:nth-child(4) { animation-delay: 150ms; }
+.rise-children > *:nth-child(5) { animation-delay: 200ms; }
+.rise-children > *:nth-child(6) { animation-delay: 250ms; }
+
+/* Bars grow from the baseline when a chart appears. */
+@keyframes grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.grow-bar {
+  transform-origin: bottom;
+  animation: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Placeholder blocks breathe while data loads. */
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.panel > .bg-surface-hover,
+.loading-block {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
 .animate-fade-in,
 .animate-slide-in,
-.animate-pulse-glow,
 .stagger > * {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-pulse-glow {
   animation: none;
 }
 

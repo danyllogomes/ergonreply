@@ -108,7 +108,7 @@ export function AiRecommendations() {
   if (data?.empty || error === "not-enabled" || error === "key-refused") return null;
 
   return (
-    <div className="panel rounded p-4 sm:p-6">
+    <div className="rounded-xl bg-note-peach/45 p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-foreground">
@@ -134,7 +134,7 @@ export function AiRecommendations() {
       {busy && (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-10 rounded bg-surface-hover" />
+            <div key={i} className="loading-block h-10 rounded-lg bg-surface/70" />
           ))}
         </div>
       )}
@@ -142,9 +142,9 @@ export function AiRecommendations() {
       {!busy && !error && data && (
         <ol className="grid gap-4 md:grid-cols-3">
           {data.items.map((item, index) => (
-            <li key={index} className="border-l-2 border-accent/40 pl-3">
+            <li key={index} className="rounded-lg bg-surface p-4">
               <p className="text-sm font-semibold text-foreground">{item.title}</p>
-              <p className="mt-1 text-sm text-muted">{item.detail}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.detail}</p>
             </li>
           ))}
         </ol>
