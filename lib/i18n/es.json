@@ -542,5 +542,19 @@
   "Also answer comments that ask for it without the keyword": "Responder también a quien lo pide sin usar la palabra clave",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "La IA lee cada comentario de esta publicación y responde también a los que piden la oferta con claridad, como “¿cómo lo recibo?”. Solo para comentarios, no para DMs.",
   "Write variations": "Escribir variaciones",
-  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "La IA aún no está activada en esta instalación. El administrador debe añadir crédito de IA."
+  "AI is not switched on yet. The administrator needs to add the Claude key in Settings.": "La IA aún no está activada. El administrador debe añadir la clave de Claude en Configuración.",
+  "Claude refused the saved key, or its account is out of credit. The administrator needs to check it in Settings.": "Claude rechazó la clave guardada, o su cuenta no tiene crédito. El administrador debe revisarla en Configuración.",
+  "Artificial intelligence (Claude)": "Inteligencia artificial (Claude)",
+  "The AI helpers use your own Claude key from Anthropic. It is stored encrypted and is never shown again.": "Las funciones de IA usan tu propia clave de Claude, de Anthropic. Se guarda cifrada y no se vuelve a mostrar.",
+  "Key saved: {hint}": "Clave guardada: {hint}",
+  "No key saved. The AI helpers are off.": "No hay clave guardada. Las funciones de IA están apagadas.",
+  "Claude API key": "Clave de API de Claude",
+  "Save key": "Guardar clave",
+  "Remove key": "Quitar clave",
+  "Checking...": "Comprobando...",
+  "Key saved and working.": "Clave guardada y funcionando.",
+  "Claude did not accept this key. Check that you copied it whole.": "Claude no aceptó esta clave. Comprueba que la copiaste completa.",
+  "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "La clave es válida, pero su cuenta de Anthropic no tiene crédito. Añade crédito allí y guarda de nuevo.",
+  "Could not check the key right now. Try again in a moment.": "No se pudo comprobar la clave ahora. Inténtalo de nuevo en un momento.",
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "¿Quitar la clave de Claude? Las funciones de IA dejan de funcionar hasta que se guarde una nueva."
 }

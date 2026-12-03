@@ -345,6 +345,93 @@ function UserAdministration() {
   );
 }
 
+/** Where the administrator saves the Claude key that powers the AI helpers. */
+function ClaudeKey() {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<{ configured: boolean; hint: string | null } | null>(null);
+  const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/ai/key")
+      .then((res) => res.json())
+      .then((payload) => {
+        if (payload.success) setStatus(payload.data);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setNote(null);
+    const payload = await send("/api/ai/key", "POST", { key });
+    setBusy(false);
+    if (payload.success) {
+      setStatus(payload.data);
+      setKey("");
+      return setNote({ ok: true, text: t("Key saved and working.") });
+    }
+    setNote({
+      ok: false,
+      text:
+        payload.error === "invalid"
+          ? t("Claude did not accept this key. Check that you copied it whole.")
+          : payload.error === "no-credit"
+            ? t("The key is valid, but its Anthropic account has no credit. Add credit there and save again.")
+            : t("Could not check the key right now. Try again in a moment."),
+    });
+  }
+
+  async function remove() {
+    if (!confirm(t("Remove the Claude key? The AI helpers stop working until a new one is saved."))) return;
+    setBusy(true);
+    setNote(null);
+    const payload = await send("/api/ai/key", "DELETE", {});
+    setBusy(false);
+    if (payload.success) setStatus(payload.data);
+  }
+
+  if (!status) return null;
+
+  return (
+    <section className="panel rounded p-4 sm:p-6">
+      <h2 className="text-base font-semibold">{t("Artificial intelligence (Claude)")}</h2>
+      <p className="mt-1 text-sm text-muted">
+        {t("The AI helpers use your own Claude key from Anthropic. It is stored encrypted and is never shown again.")}
+      </p>
+      <p className={`mt-3 text-sm font-medium ${status.configured ? "text-success" : "text-warning"}`}>
+        {status.configured && status.hint
+          ? t("Key saved: {hint}", { hint: status.hint })
+          : t("No key saved. The AI helpers are off.")}
+      </p>
+      <form onSubmit={save} className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <input
+          type="password"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          placeholder="sk-ant-..."
+          aria-label={t("Claude API key")}
+          autoComplete="off"
+          className={`${inputClass} min-w-0 flex-1`}
+        />
+        <button type="submit" disabled={busy || key.trim().length < 20} className={primaryButtonClass}>
+          {busy ? t("Checking...") : t("Save key")}
+        </button>
+        {status.configured && (
+          <button type="button" onClick={remove} disabled={busy} className={quietButtonClass}>
+            {t("Remove key")}
+          </button>
+        )}
+      </form>
+      {note && (
+        <p className={`mt-3 text-sm ${note.ok ? "text-success" : "text-error"}`}>{note.text}</p>
+      )}
+    </section>
+  );
+}
+
 /** The signed-in user's password and sign-out, plus user administration. */
 export function AccountSettings() {
   const [account, setAccount] = useState<Account | null>(null);
@@ -364,6 +451,7 @@ export function AccountSettings() {
     <>
       <OwnPassword account={account} />
       {account.isAdmin && <UserAdministration />}
+      {account.isAdmin && <ClaudeKey />}
     </>
   );
 }

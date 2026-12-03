@@ -542,5 +542,19 @@
   "Also answer comments that ask for it without the keyword": "Отвечать и тем, кто просит без ключевого слова",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "ИИ читает каждый комментарий к этой публикации и отвечает также тем, кто явно просит предложение, например «как это получить?». Только для комментариев, не для личных сообщений.",
   "Write variations": "Написать варианты",
-  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "ИИ в этой установке пока не включён. Администратору нужно пополнить баланс ИИ."
+  "AI is not switched on yet. The administrator needs to add the Claude key in Settings.": "ИИ пока не включён. Администратору нужно добавить ключ Claude в настройках.",
+  "Claude refused the saved key, or its account is out of credit. The administrator needs to check it in Settings.": "Claude отклонил сохранённый ключ, либо на его счёте нет средств. Администратору нужно проверить это в настройках.",
+  "Artificial intelligence (Claude)": "Искусственный интеллект (Claude)",
+  "The AI helpers use your own Claude key from Anthropic. It is stored encrypted and is never shown again.": "Функции ИИ используют ваш собственный ключ Claude от Anthropic. Он хранится в зашифрованном виде и больше не показывается.",
+  "Key saved: {hint}": "Ключ сохранён: {hint}",
+  "No key saved. The AI helpers are off.": "Ключ не сохранён. Функции ИИ выключены.",
+  "Claude API key": "API-ключ Claude",
+  "Save key": "Сохранить ключ",
+  "Remove key": "Удалить ключ",
+  "Checking...": "Проверяю...",
+  "Key saved and working.": "Ключ сохранён и работает.",
+  "Claude did not accept this key. Check that you copied it whole.": "Claude не принял этот ключ. Проверьте, что вы скопировали его целиком.",
+  "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "Ключ действителен, но на счёте Anthropic нет средств. Пополните его и сохраните снова.",
+  "Could not check the key right now. Try again in a moment.": "Сейчас не удалось проверить ключ. Повторите попытку чуть позже.",
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "Удалить ключ Claude? Функции ИИ перестанут работать, пока не будет сохранён новый."
 }

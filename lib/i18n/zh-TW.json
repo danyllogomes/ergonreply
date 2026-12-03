@@ -542,5 +542,19 @@
   "Also answer comments that ask for it without the keyword": "沒用關鍵字但有索取的留言也回覆",
   "AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.": "AI 會閱讀這則貼文的每則留言，並回覆明確索取優惠的留言，例如「要怎麼領取？」。只適用於留言，不含私訊。",
   "Write variations": "撰寫變化版本",
-  "AI is not switched on for this installation yet. The administrator needs to add AI credit.": "這個安裝環境尚未啟用 AI，管理員需要先加值 AI 額度。"
+  "AI is not switched on yet. The administrator needs to add the Claude key in Settings.": "AI 尚未啟用，管理員需要在設定中加入 Claude 金鑰。",
+  "Claude refused the saved key, or its account is out of credit. The administrator needs to check it in Settings.": "Claude 拒絕了已儲存的金鑰，或該帳戶額度不足。管理員需要到設定中檢查。",
+  "Artificial intelligence (Claude)": "人工智慧（Claude）",
+  "The AI helpers use your own Claude key from Anthropic. It is stored encrypted and is never shown again.": "AI 功能使用你自己的 Anthropic Claude 金鑰。金鑰會加密儲存，之後不會再顯示。",
+  "Key saved: {hint}": "已儲存金鑰：{hint}",
+  "No key saved. The AI helpers are off.": "尚未儲存金鑰，AI 功能已關閉。",
+  "Claude API key": "Claude API 金鑰",
+  "Save key": "儲存金鑰",
+  "Remove key": "移除金鑰",
+  "Checking...": "檢查中...",
+  "Key saved and working.": "金鑰已儲存並可正常使用。",
+  "Claude did not accept this key. Check that you copied it whole.": "Claude 不接受這組金鑰，請確認是否完整複製。",
+  "The key is valid, but its Anthropic account has no credit. Add credit there and save again.": "金鑰有效，但 Anthropic 帳戶沒有額度。請先加值再重新儲存。",
+  "Could not check the key right now. Try again in a moment.": "目前無法檢查金鑰，請稍後再試。",
+  "Remove the Claude key? The AI helpers stop working until a new one is saved.": "要移除 Claude 金鑰嗎？在儲存新金鑰之前，AI 功能將無法使用。"
 }

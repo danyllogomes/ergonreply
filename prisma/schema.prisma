@@ -454,3 +454,11 @@ model PostbackDelivery {
   id String @id
   createdAt DateTime @default(now())
 }
+
+// Settings that belong to the whole installation rather than to a workspace.
+// Secret values are stored encrypted (see lib/ai/key.ts).
+model InstanceSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { AiLimitError } from "@/lib/ai/client";
+import { APICallError } from "ai";
+import { AiLimitError, AiNotEnabledError } from "@/lib/ai/client";
 import {
   draftCampaign,
   REWRITE_STYLES,
@@ -157,12 +158,17 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     if (error instanceof AiLimitError) return fail("limit", 429);
-    // The gateway refuses paid models until the account has credit. That is a
-    // setup step for whoever runs the installation, not a passing failure.
-    const message = error instanceof Error ? error.message : "";
-    if (/free tier|credit|insufficient funds|budget/i.test(message)) {
-      console.error(`[AI] ${input.action} refused, no gateway credit:`, message.slice(0, 200));
-      return fail("not-enabled", 402);
+    if (error instanceof AiNotEnabledError) return fail("not-enabled", 402);
+    // Anthropic refused the saved key, or the account behind it has no credit.
+    // Both are for the administrator to fix, not something to retry.
+    if (
+      APICallError.isInstance(error) &&
+      (error.statusCode === 401 ||
+        error.statusCode === 403 ||
+        /credit balance/i.test(error.message))
+    ) {
+      console.error(`[AI] ${input.action} refused by Anthropic:`, error.message.slice(0, 200));
+      return fail("key-refused", 402);
     }
     console.error(`[AI] ${input.action} failed:`, error);
     return fail("unavailable", 502);

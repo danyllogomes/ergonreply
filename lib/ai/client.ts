@@ -1,17 +1,18 @@
-import { readFileSync } from "node:fs";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import type { z } from "zod";
 import { getRedisConnection } from "@/lib/queue/client";
+import { getClaudeKey } from "@/lib/ai/key";
 
 /**
- * One place for every model call. Requests go through the Vercel AI Gateway,
- * which authenticates the deployment itself, so there is no provider key here.
+ * One place for every model call. Requests go straight to Anthropic with the
+ * Claude API key the administrator saved in Settings.
  */
 
 // Writing that a customer will read gets the stronger model; sorting and
 // yes/no questions get the cheaper, faster one.
-export const WRITER_MODEL = process.env.AI_WRITER_MODEL || "anthropic/claude-sonnet-5.5";
-export const FAST_MODEL = process.env.AI_FAST_MODEL || "anthropic/claude-haiku-5.5";
+export const WRITER_MODEL = process.env.AI_WRITER_MODEL || "claude-sonnet-5-5";
+export const FAST_MODEL = process.env.AI_FAST_MODEL || "claude-haiku-5-5";
 
 export class AiLimitError extends Error {
   constructor() {
@@ -20,15 +21,11 @@ export class AiLimitError extends Error {
   }
 }
 
-// The background worker gets its deployment token as a file that is rewritten
-// as it rotates, while the gateway client reads an environment variable.
-function loadWorkerToken(): void {
-  const file = process.env.VERCEL_OIDC_TOKEN_FILE;
-  if (!file || process.env.AI_GATEWAY_API_KEY) return;
-  try {
-    process.env.VERCEL_OIDC_TOKEN = readFileSync(file, "utf8").trim();
-  } catch {
-    // Without the file the call fails with the gateway's own error.
+/** No Claude key has been saved, so there is nothing to call. */
+export class AiNotEnabledError extends Error {
+  constructor() {
+    super("No Claude API key configured");
+    this.name = "AiNotEnabledError";
   }
 }
 
@@ -61,8 +58,8 @@ async function spend(workspaceId: string, budget: AiBudget): Promise<void> {
   const { max, windowSeconds } = BUDGETS[budget];
   const key = `ai-usage:${budget}:${workspaceId}`;
   const redis = getRedisConnection();
-  // If Redis does not answer the call goes ahead: the gateway's own spending
-  // limit is the backstop.
+  // If Redis does not answer the call goes ahead: the spending
+  // limit on the Anthropic account is the backstop.
   const count = await redisOr(redis.incr(key), 0);
   if (count === 1) await redisOr(redis.expire(key, windowSeconds), 0);
   if (count > max) throw new AiLimitError();
@@ -87,7 +84,7 @@ export async function askModel<T>({
   timeoutMs = 45_000,
 }: {
   workspaceId: string;
-  /** Short name of the feature, shown in the gateway's usage report. */
+  /** Short name of the feature, for logs. */
   feature: string;
   schema: z.ZodType<T>;
   instructions: string;
@@ -96,16 +93,17 @@ export async function askModel<T>({
   budget?: AiBudget;
   timeoutMs?: number;
 }): Promise<T> {
+  const apiKey = await getClaudeKey();
+  if (!apiKey) throw new AiNotEnabledError();
   await spend(workspaceId, budget);
-  loadWorkerToken();
   const { output } = await generateText({
-    model,
+    model: createAnthropic({ apiKey })(model),
     instructions,
     prompt,
     output: Output.object({ schema }),
     timeout: timeoutMs,
-    providerOptions: { gateway: { user: workspaceId, tags: [feature] } },
   });
+  void feature;
   return output;
 }
 

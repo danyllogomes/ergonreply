@@ -31,7 +31,9 @@ export function useAiError() {
     error === "limit"
       ? t("You reached the AI usage limit for now. Try again in an hour.")
       : error === "not-enabled"
-        ? t("AI is not switched on for this installation yet. The administrator needs to add AI credit.")
+        ? t("AI is not switched on yet. The administrator needs to add the Claude key in Settings.")
+        : error === "key-refused"
+          ? t("Claude refused the saved key, or its account is out of credit. The administrator needs to check it in Settings.")
         : t("The AI assistant could not answer. Try again in a moment.");
 }
 
