@@ -79,3 +79,9 @@ export const EyeIcon = (p: IconProps) => (
 export const BookmarkIcon = (p: IconProps) => (
   <Icon {...p}><path d="M6 3h12v18l-6-4-6 4V3Z" /></Icon>
 );
+export const FlameIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-1.6.6-2.8 1.5-3.8.3 1.3 1 2 2 2.3C10 9 10.5 6 12 3Z" /></Icon>
+);
+export const SparkIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><path d="M12 8.5 13.2 10.8 15.5 12l-2.3 1.2L12 15.5l-1.2-2.3L8.5 12l2.3-1.2Z" /></Icon>
+);

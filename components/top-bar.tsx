@@ -16,6 +16,8 @@ const pageTitles: Record<string, StaticMessageKey> = {
   "/overview": "Overview",
   "/inbox": "Inbox",
   "/comments": "Comments",
+  "/engagement": "Engagement",
+  "/sdr": "SDR Reply",
   "/campaigns/import": "Import campaigns",
   "/campaigns": "Campaigns",
   "/campaigns/new": "New Campaign",

@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/db/client";
+import { DEFAULT_QUESTIONS } from "@/lib/sdr/agent";
+import { canManageWorkspace, getCurrentWorkspaceContext } from "@/lib/workspace-access";
+
+export const runtime = "nodejs";
+
+const fail = (error: string, status: number) =>
+  NextResponse.json({ success: false, error }, { status });
+
+/** The SDR agent of each connected account, and the conversations it is having. */
+export async function GET() {
+  const context = await getCurrentWorkspaceContext();
+  if (!context) return fail("unauthorized", 401);
+
+  const [accounts, agents, conversations] = await Promise.all([
+    prisma.instagramAccount.findMany({
+      where: { workspaceId: context.workspaceId },
+      orderBy: { connectedAt: "desc" },
+      select: { id: true, username: true, instagramId: true, name: true },
+    }),
+    prisma.sdrAgent.findMany({ where: { workspaceId: context.workspaceId } }),
+    prisma.sdrConversation.findMany({
+      where: { workspaceId: context.workspaceId },
+      orderBy: { lastMessageAt: "desc" },
+      take: 60,
+      include: {
+        agent: { select: { instagramAccountId: true } },
+        messages: {
+          where: { status: { not: "DISCARDED" } },
+          orderBy: { createdAt: "asc" },
+          take: 60,
+          select: { id: true, role: true, text: true, status: true, error: true, createdAt: true },
+        },
+      },
+    }),
+  ]);
+
+  return NextResponse.json({
+    success: true,
+    data: {
+      accounts,
+      agents,
+      defaultQuestions: DEFAULT_QUESTIONS,
+      canManage: canManageWorkspace(context.role),
+      conversations: conversations.map((conversation) => ({
+        id: conversation.id,
+        accountId: conversation.agent.instagramAccountId,
+        igUserId: conversation.igUserId,
+        username: conversation.username,
+        status: conversation.status,
+        summary: conversation.summary,
+        answers: conversation.answers,
+        replies: conversation.replies,
+        lastMessageAt: conversation.lastMessageAt,
+        messages: conversation.messages,
+      })),
+    },
+  });
+}
+
+const saveSchema = z.object({
+  accountId: z.string().min(1),
+  enabled: z.boolean(),
+  mode: z.enum(["DRAFT", "AUTO"]),
+  businessContext: z.string().trim().max(2500),
+  guidelines: z.string().trim().max(2500),
+  questions: z.array(z.string().trim().min(1).max(200)).max(8),
+  handoffMessage: z.string().trim().max(500).nullable(),
+  maxReplies: z.number().int().min(1).max(20),
+});
+
+/** Save the agent of one account. Workspace admins only. */
+export async function PUT(request: NextRequest) {
+  const context = await getCurrentWorkspaceContext();
+  if (!context) return fail("unauthorized", 401);
+  if (!canManageWorkspace(context.role)) return fail("forbidden", 403);
+
+  const parsed = saveSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return fail("invalid", 400);
+  const { accountId, ...settings } = parsed.data;
+
+  const account = await prisma.instagramAccount.findFirst({
+    where: { id: accountId, workspaceId: context.workspaceId },
+    select: { id: true },
+  });
+  if (!account) return fail("not-found", 404);
+
+  const agent = await prisma.sdrAgent.upsert({
+    where: { instagramAccountId: account.id },
+    create: { workspaceId: context.workspaceId, instagramAccountId: account.id, ...settings },
+    update: settings,
+  });
+  return NextResponse.json({ success: true, data: agent });
+}

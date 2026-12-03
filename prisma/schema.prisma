@@ -92,6 +92,9 @@ model Workspace {
   webhookEvents     WebhookEvent[]
   operationalEvents OperationalEvent[]
   serviceKeys       ServiceKey[]
+  contacts          Contact[]
+  sdrAgents         SdrAgent[]
+  sdrConversations  SdrConversation[]
 
   @@index([ownerId])
 }
@@ -170,6 +173,8 @@ model InstagramAccount {
   dmLogs      DmLog[]
   linkClicks  LinkClick[]
   followerSnapshots FollowerSnapshot[]
+  contacts    Contact[]
+  sdrAgent    SdrAgent?
 
   @@index([workspaceId])
 }
@@ -461,4 +466,102 @@ model InstanceSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// A person who interacted with a connected Instagram account. Instagram does
+/// not say who follows or who liked, so a contact exists from the first
+/// comment or message onwards.
+model Contact {
+  id                 String   @id @default(cuid())
+  workspaceId        String
+  instagramAccountId String
+  igUserId           String
+  username           String?
+  comments           Int      @default(0)
+  messages           Int      @default(0)
+  firstSeenAt        DateTime @default(now())
+  lastSeenAt         DateTime @default(now())
+
+  workspace        Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instagramAccount InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  events           ContactEvent[]
+
+  @@unique([instagramAccountId, igUserId])
+  @@index([workspaceId, lastSeenAt])
+}
+
+/// One interaction, kept so a retried job never counts twice.
+model ContactEvent {
+  id         String   @id @default(cuid())
+  contactId  String
+  kind       String // "comment" | "message"
+  externalId String
+  createdAt  DateTime @default(now())
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, kind, externalId])
+}
+
+/// SDR Reply: the agent that warms up a lead by DM for one Instagram account.
+model SdrAgent {
+  id                 String   @id @default(cuid())
+  workspaceId        String
+  instagramAccountId String   @unique
+  enabled            Boolean  @default(false)
+  // "DRAFT": replies wait for a person to approve. "AUTO": replies are sent.
+  mode               String   @default("DRAFT")
+  businessContext    String   @default("")
+  guidelines         String   @default("")
+  questions          String[] @default([])
+  handoffMessage     String?
+  maxReplies         Int      @default(8)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instagramAccount InstagramAccount  @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  conversations    SdrConversation[]
+
+  @@index([workspaceId])
+}
+
+model SdrConversation {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  agentId       String
+  igUserId      String
+  username      String?
+  // ACTIVE | QUALIFIED | NOT_INTERESTED | NEEDS_HUMAN | PAUSED
+  status        String   @default("ACTIVE")
+  summary       String?
+  answers       Json?
+  replies       Int      @default(0)
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  agent     SdrAgent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  messages  SdrMessage[]
+
+  @@unique([agentId, igUserId])
+  @@index([workspaceId, lastMessageAt])
+}
+
+model SdrMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String // "LEAD" | "SDR"
+  text           String
+  // The Instagram message id of a lead's message; makes a retried job a no-op.
+  externalId     String?  @unique
+  // RECEIVED | DRAFT | SENT | FAILED | DISCARDED
+  status         String   @default("RECEIVED")
+  error          String?
+  createdAt      DateTime @default(now())
+
+  conversation SdrConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

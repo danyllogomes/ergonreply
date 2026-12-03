@@ -1,3 +1,5 @@
+import { recordInteraction } from "@/lib/engagement/record";
+import { handleLeadMessage } from "@/lib/sdr/handle";
 import {
   classifySendError,
   hasLegacyUnconfirmedDelivery,
@@ -398,6 +400,14 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     originalMediaId,
   } = job.data;
   const requeueAttempt = job.data.requeueAttempt ?? 0;
+
+  await recordInteraction({
+    instagramId: instagramAccountId,
+    igUserId: commenterId,
+    username: commenterName,
+    kind: "comment",
+    externalId: commentId,
+  });
 
   const automations = await prisma.automation.findMany({
     where: {
@@ -1470,6 +1480,13 @@ async function processFollowUp(job: Job<ProcessFollowUpJob>): Promise<void> {
 async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
   const { instagramAccountId, messageId, messageText, senderId } = job.data;
 
+  await recordInteraction({
+    instagramId: instagramAccountId,
+    igUserId: senderId,
+    kind: "message",
+    externalId: messageId,
+  });
+
   const automations = await prisma.automation.findMany({
     where: {
       ...connectionScope(job.data),
@@ -1489,6 +1506,23 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
   });
 
   const dedupeId = `dm:${messageId}`;
+
+  // SDR Reply answers what no campaign claims. Decided before the loop so a
+  // message that triggers a campaign never gets two replies.
+  const claimedByCampaign = automations.some(
+    (automation) =>
+      automation.matchAnyWord ||
+      matchKeywords(messageText, automation.keywords, automation.wholeWordMatch).matched
+  );
+  if (!claimedByCampaign) {
+    await handleLeadMessage({
+      instagramId: instagramAccountId,
+      senderId,
+      messageId,
+      messageText,
+    });
+    return;
+  }
 
   for (const automation of automations) {
     const matchResult = automation.matchAnyWord

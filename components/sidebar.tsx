@@ -13,6 +13,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChartIcon,
+  FlameIcon,
+  SparkIcon,
   CommentIcon,
   HomeIcon,
   InboxIcon,
@@ -34,6 +36,12 @@ const navGroups = [
       { label: "Inbox", href: "/inbox", icon: InboxIcon },
       { label: "Comments", href: "/comments", icon: CommentIcon },
       { label: "DM Logs", href: "/logs", icon: ListIcon },
+    ],
+  },
+  {
+    items: [
+      { label: "Engagement", href: "/engagement", icon: FlameIcon },
+      { label: "SDR Reply", href: "/sdr", icon: SparkIcon },
     ],
   },
   {

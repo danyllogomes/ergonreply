@@ -1,0 +1,51 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { nextSdrTurn } from "@/lib/sdr/agent";
+import { aiErrorCode } from "@/lib/sdr/errors";
+import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const schema = z.object({
+  settings: z.object({
+    businessContext: z.string().max(2500),
+    guidelines: z.string().max(2500),
+    questions: z.array(z.string().max(200)).max(8),
+    handoffMessage: z.string().max(500).nullable(),
+  }),
+  maxReplies: z.number().int().min(1).max(20),
+  history: z
+    .array(z.object({ role: z.enum(["LEAD", "SDR"]), text: z.string().min(1).max(800) }))
+    .min(1)
+    .max(40),
+});
+
+/** Try the agent on a made-up conversation. Nothing is sent to Instagram. */
+export async function POST(request: NextRequest) {
+  const context = await getCurrentWorkspaceContext();
+  if (!context) {
+    return NextResponse.json({ success: false, error: "unauthorized" }, { status: 401 });
+  }
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
+  }
+  const { settings, history, maxReplies } = parsed.data;
+  const sent = history.filter((message) => message.role === "SDR").length;
+
+  try {
+    const turn = await nextSdrTurn({
+      workspaceId: context.workspaceId,
+      settings,
+      history,
+      repliesLeft: Math.max(1, maxReplies - sent),
+      budget: "interactive",
+    });
+    return NextResponse.json({ success: true, data: turn });
+  } catch (error) {
+    const { code, status } = aiErrorCode(error);
+    if (code === "unavailable") console.error("[sdr] simulate failed:", error);
+    return NextResponse.json({ success: false, error: code }, { status });
+  }
+}
