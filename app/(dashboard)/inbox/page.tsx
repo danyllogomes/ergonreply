@@ -453,7 +453,9 @@ export default function InboxPage() {
             ) : (
               pageConversations.map((c) => {
                 const isActive = c.id === activeId;
-                const mark = c.sdr && LISTED.has(c.sdr.status) ? SDR_STATUS[c.sdr.status] : null;
+                const withSdr = Boolean(c.sdr && LISTED.has(c.sdr.status));
+                // "With the SDR" is what the seal by the name already says.
+                const mark = withSdr && c.sdr!.status !== "ACTIVE" ? SDR_STATUS[c.sdr!.status] : null;
                 return (
                   <button
                     key={c.id}
@@ -464,8 +466,19 @@ export default function InboxPage() {
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-sm font-medium text-foreground">
-                        {c.detailsUnavailable ? t("Details unavailable") : `@${c.contact.username ?? "unknown"}`}
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {c.detailsUnavailable ? t("Details unavailable") : `@${c.contact.username ?? "unknown"}`}
+                        </span>
+                        {withSdr && (
+                          <span
+                            title={t("With the SDR")}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-ai px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white"
+                          >
+                            <SdrMark />
+                            SDR
+                          </span>
+                        )}
                       </span>
                       <span className="shrink-0 text-[11px] text-zinc-500">
                         {formatTime(c.updatedTime, locale)}

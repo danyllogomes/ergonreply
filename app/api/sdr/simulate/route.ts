@@ -17,9 +17,17 @@ const schema = z.object({
   }),
   maxReplies: z.number().int().min(1).max(20),
   history: z
-    .array(z.object({ role: z.enum(["LEAD", "SDR"]), text: z.string().min(1).max(800) }))
+    .array(
+      z.object({
+        role: z.enum(["LEAD", "SDR"]),
+        text: z.string().min(1).max(800),
+        /** Optional time of the message, to try a lead who comes back later. */
+        createdAt: z.coerce.date().optional(),
+      }),
+    )
     .min(1)
     .max(40),
+  previousStatus: z.enum(["QUALIFIED", "NOT_INTERESTED", "NEEDS_HUMAN", "PAUSED"]).optional(),
 });
 
 /** Try the agent on a made-up conversation. Nothing is sent to Instagram. */
@@ -32,7 +40,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
   }
-  const { settings, history, maxReplies } = parsed.data;
+  const { settings, history, maxReplies, previousStatus } = parsed.data;
   const sent = history.filter((message) => message.role === "SDR").length;
 
   try {
@@ -42,6 +50,7 @@ export async function POST(request: NextRequest) {
       history,
       repliesLeft: Math.max(1, maxReplies - sent),
       budget: "interactive",
+      previousStatus,
     });
     return NextResponse.json({ success: true, data: turn });
   } catch (error) {

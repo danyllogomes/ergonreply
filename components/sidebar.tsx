@@ -32,6 +32,7 @@ const navGroups = [
   },
   {
     items: [
+      { label: "Engagement", href: "/engagement", icon: FlameIcon },
       { label: "Campaigns", href: "/campaigns", icon: MegaphoneIcon },
       { label: "Inbox", href: "/inbox", icon: InboxIcon },
       { label: "Comments", href: "/comments", icon: CommentIcon },
@@ -40,12 +41,7 @@ const navGroups = [
   },
   {
     items: [
-      { label: "Engagement", href: "/engagement", icon: FlameIcon },
       { label: "SDR Reply", href: "/sdr", icon: SparkIcon },
-    ],
-  },
-  {
-    items: [
       { label: "Diagnostics", href: "/diagnostics", icon: PulseIcon },
     ],
   },

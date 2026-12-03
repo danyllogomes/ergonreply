@@ -6,6 +6,7 @@ import {
 } from "@/lib/instagram/provider";
 import { isSampleAccount, SAMPLE_SEND_ERROR } from "@/lib/instagram/sample-data";
 import { nextSdrTurn, type SdrTurnMessage } from "./agent";
+import { decideResume } from "./resume";
 
 /**
  * A lead wrote a DM that no campaign answered. If the account has SDR Reply
@@ -59,14 +60,20 @@ export async function handleLeadMessage({
     });
     if (stored.count === 0) return; // a retry of a message already handled
 
+    // A lead the SDR already knows: continue, start a new visit, or stay out
+    // because a person is handling them.
+    const silentHours = (Date.now() - conversation.lastMessageAt.getTime()) / 3_600_000;
+    const decision = decideResume(conversation.status, silentHours);
     await prisma.sdrConversation.update({
       where: { id: conversation.id },
-      data: { lastMessageAt: new Date() },
+      data: {
+        lastMessageAt: new Date(),
+        ...(decision.reply ? { status: "ACTIVE" } : {}),
+        ...(decision.reply && decision.fresh ? { replies: 0 } : {}),
+      },
     });
-
-    // Waiting for a person to start it, taken over, or finished.
-    if (conversation.status !== "ACTIVE") return;
-    await writeSdrReply(conversation.id);
+    if (!decision.reply) return;
+    await writeSdrReply(conversation.id, "background", conversation.status);
   } catch (error) {
     console.error("[sdr] could not handle lead message", error);
   }
@@ -80,6 +87,8 @@ export async function handleLeadMessage({
 export async function writeSdrReply(
   conversationId: string,
   budget: "background" | "interactive" = "background",
+  /** What the conversation was marked as before it was reopened. */
+  previousStatus?: string,
 ): Promise<void> {
   const conversation = await prisma.sdrConversation.findUnique({
     where: { id: conversationId },
@@ -98,7 +107,7 @@ export async function writeSdrReply(
   const history = await prisma.sdrMessage.findMany({
     where: { conversationId, status: { in: ["RECEIVED", "SENT"] } },
     orderBy: { createdAt: "asc" },
-    select: { role: true, text: true },
+    select: { role: true, text: true, createdAt: true },
   });
   if (history.length === 0) return;
 
@@ -108,7 +117,22 @@ export async function writeSdrReply(
     history: history as SdrTurnMessage[],
     repliesLeft: agent.maxReplies - conversation.replies,
     budget,
+    previousStatus,
   });
+
+  // Nothing worth saying (a thank-you after the handoff): the conversation
+  // goes back to what it was, unless the agent decided otherwise.
+  if (!turn.reply.trim()) {
+    await prisma.sdrConversation.update({
+      where: { id: conversationId },
+      data: {
+        summary: turn.summary,
+        answers: turn.answers,
+        status: turn.status === "ACTIVE" && previousStatus ? previousStatus : turn.status,
+      },
+    });
+    return;
+  }
 
   const reply = await prisma.sdrMessage.create({
     data: { conversationId, role: "SDR", text: turn.reply, status: "DRAFT" },

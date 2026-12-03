@@ -21,6 +21,17 @@ export interface SdrSettings {
 export interface SdrTurnMessage {
   role: "LEAD" | "SDR";
   text: string;
+  /** When it was sent, so the agent can tell a pause from a new visit. */
+  createdAt?: Date;
+}
+
+const HOUR = 60 * 60 * 1000;
+
+/** "3 hours", "2 days": how long the conversation was silent. */
+function silence(ms: number): string {
+  const hours = Math.round(ms / HOUR);
+  if (hours < 48) return `${hours} hours`;
+  return `${Math.round(hours / 24)} days`;
 }
 
 const turnSchema = z.object({
@@ -69,6 +80,14 @@ How to set status:
 - NOT_INTERESTED: the lead said no, asked to stop, or is clearly not a buyer. Your reply is a short, polite goodbye.
 - NEEDS_HUMAN: the lead asks for a person, complains, or asks something you cannot answer from the business information. Your reply says a person will answer shortly.
 
+When the lead comes back:
+The conversation shows how long it was silent, as lines like "[12 days of silence]". A lead may write again after the conversation ended or went quiet. Decide what makes sense:
+- They continue the same subject: pick up exactly where it stopped. Do not greet them as a stranger, do not repeat questions they already answered, and keep those answers.
+- They bring a new subject (another product, another need, a new question): talk about that. Answer it, and qualify them for this new interest from the start. Drop earlier answers that no longer apply and keep the ones that still do.
+- They come back after you handed them to a seller or said goodbye, with something new to ask or say: help them again. If they are qualified again, hand over again.
+- Their message needs no answer (a thank-you, an emoji, an "ok" after you already handed over or said goodbye): return an empty reply and keep the status the conversation had.
+After a long silence a short, warm acknowledgement that they are back is welcome, once.
+
 summary: one or two sentences for the seller, in the lead's language: who this is and where they stand.
 answers: each qualifying question the lead has answered so far, with their answer in a few words.`;
 
@@ -78,21 +97,28 @@ export async function nextSdrTurn({
   history,
   repliesLeft,
   budget = "background",
+  previousStatus,
 }: {
   workspaceId: string;
   settings: SdrSettings;
   history: SdrTurnMessage[];
   repliesLeft: number;
   budget?: AiBudget;
+  /** What the conversation was marked as before the lead's latest message. */
+  previousStatus?: string;
 }): Promise<SdrTurn> {
   const questions = (settings.questions.length ? settings.questions : DEFAULT_QUESTIONS)
     .map((question, index) => `${index + 1}. ${quote(question, 200)}`)
     .join("\n");
-  const conversation = history
-    .slice(-30)
-    .map((message) =>
-      message.role === "LEAD" ? `<lead>${quote(message.text, 800)}</lead>` : `You: ${quote(message.text, 800)}`,
-    )
+  const recent = history.slice(-30);
+  const conversation = recent
+    .flatMap((message, index) => {
+      const line =
+        message.role === "LEAD" ? `<lead>${quote(message.text, 800)}</lead>` : `You: ${quote(message.text, 800)}`;
+      const before = recent[index - 1]?.createdAt;
+      const gap = before && message.createdAt ? message.createdAt.getTime() - before.getTime() : 0;
+      return gap >= 6 * HOUR ? [`[${silence(gap)} of silence]`, line] : [line];
+    })
     .join("\n");
 
   return askModel({
@@ -121,7 +147,11 @@ You can send ${repliesLeft} more message${repliesLeft === 1 ? "" : "s"} in this 
       repliesLeft <= 1 ? "This is your last one: end with QUALIFIED, NOT_INTERESTED or NEEDS_HUMAN." : ""
     }
 
-Conversation so far:
+${
+      previousStatus && previousStatus !== "ACTIVE"
+        ? `Before the lead's latest message, this conversation was marked ${previousStatus}.\n\n`
+        : ""
+    }Conversation so far:
 ${conversation}
 
 Write your next message.`,
