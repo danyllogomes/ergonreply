@@ -72,6 +72,8 @@ const saveSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(200)).max(8),
   handoffMessage: z.string().trim().max(500).nullable(),
   maxReplies: z.number().int().min(1).max(20),
+  proactive: z.boolean().default(false),
+  commentRepliesPerDay: z.number().int().min(0).max(200).default(20),
 });
 
 /** Save the agent of one account. Workspace admins only. */

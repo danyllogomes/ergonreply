@@ -713,5 +713,17 @@
   "Interactions": "Interacciones",
   "Direct, 24 h": "Directo, 24 h",
   "Comment, 7 days": "Comentario, 7 días",
-  "Closed": "Cerrada"
+  "Closed": "Cerrada",
+  "Proactive mode": "Modo proactivo",
+  "The SDR acts by itself instead of waiting for you. Its messages go out in the account's name without anyone reading them first.": "El SDR actúa solo en vez de esperarte. Sus mensajes salen en nombre de la cuenta sin que nadie los lea antes.",
+  "Joins every direct message no campaign answered, without being started.": "Entra en cada mensaje directo que ninguna campaña respondió, sin que lo actives.",
+  "Follows up once on a lead who stopped answering, before the 24-hour window closes.": "Retoma una vez la conversación con el lead que dejó de responder, antes de que cierre la ventana de 24 horas.",
+  "Reminds once whoever asked for an offer and never opened the link.": "Recuerda una vez a quien pidió una oferta y nunca abrió el enlace.",
+  "Answers by DM the comments that show buying intent and that no campaign answered.": "Responde por DM los comentarios que muestran intención de compra y que ninguna campaña respondió.",
+  "Follow-ups and reminders never go out between 9 pm and 8 am, never twice in the same visit, and never to someone who said no.": "Los seguimientos y recordatorios nunca salen entre las 21 h y las 8 h, nunca dos veces en la misma visita y nunca a quien dijo que no.",
+  "Comment replies per day, at most": "Respuestas a comentarios por día, como máximo",
+  "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "Instagram limita cuántas respuestas privadas envía una cuenta. Este tope deja espacio para tus campañas. Cero desactiva las respuestas a comentarios.",
+  "What the account already knows about the lead (optional)": "Lo que la cuenta ya sabe del lead (opcional)",
+  "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "Ejemplo: comentó \"¿cuánto es la cuota?\" en el post del SUV ayer. Pidió la guía de financiación y no abrió el enlace.",
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "En las conversaciones reales el SDR lo obtiene solo: lo que la persona comentó, las ofertas que pidió y los enlaces que abrió."
 }

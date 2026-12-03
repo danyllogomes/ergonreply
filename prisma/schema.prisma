@@ -496,6 +496,10 @@ model ContactEvent {
   contactId  String
   kind       String // "comment" | "message"
   externalId String
+  // What they wrote and, for a comment, on which post: what the SDR reads to
+  // know a lead before answering.
+  text       String?
+  mediaId    String?
   createdAt  DateTime @default(now())
 
   contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
@@ -522,6 +526,13 @@ model SdrAgent {
   questions          String[] @default([])
   handoffMessage     String?
   maxReplies         Int      @default(8)
+  // Proactive: it starts on every lead by itself, follows up once before
+  // Instagram's 24-hour window closes, and answers comments that show buying
+  // intent. Off unless the workspace turns it on.
+  proactive            Boolean @default(false)
+  // Ceiling of private replies to comments per day, so the SDR never uses up
+  // what the account's campaigns need.
+  commentRepliesPerDay Int     @default(20)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -543,6 +554,12 @@ model SdrConversation {
   summary       String?
   answers       Json?
   replies       Int      @default(0)
+  // What the account already knew about the lead when the SDR started:
+  // comments, offers asked for, links opened. See lib/sdr/brief.ts.
+  brief         String?
+  briefAt       DateTime?
+  // The last proactive message: at most one per visit of the lead.
+  nudgedAt      DateTime?
   lastMessageAt DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -565,6 +582,11 @@ model SdrMessage {
   // RECEIVED | DRAFT | SENT | FAILED | DISCARDED
   status         String   @default("RECEIVED")
   error          String?
+  // Set on what did not come from the ordinary exchange of direct messages:
+  // "nudge" (a follow-up the SDR sent unasked), "offer" (a reminder of an
+  // offer never opened) or "comment:<comment id>" (a comment, and the private
+  // reply to it).
+  origin         String?
   createdAt      DateTime @default(now())
 
   conversation SdrConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

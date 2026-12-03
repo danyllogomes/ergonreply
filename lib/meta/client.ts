@@ -309,6 +309,36 @@ export async function sendDirectMessageWithButton(
  * false, or `null` when Meta does not return the field — so callers can decide
  * how to treat the unverifiable case.
  */
+/**
+ * The little Instagram tells a business about someone who wrote to it: name,
+ * handle, follower count, and whether they follow the account. Not their
+ * bio, posts or interests, which the API does not give.
+ */
+export async function getUserProfile(
+  auth: MetaAuth,
+  recipientId: string
+): Promise<{ name: string | null; username: string | null; followers: number | null; follows: boolean | null; verified: boolean | null } | null> {
+  const url = new URL(`${instagramGraphBase(auth)}/${recipientId}`);
+  url.searchParams.set("fields", "name,username,follower_count,is_user_follow_business,is_verified_user");
+  try {
+    const response = await fetch(url.toString(), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${tokenOf(auth)}` },
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return {
+      name: typeof data?.name === "string" ? data.name : null,
+      username: typeof data?.username === "string" ? data.username : null,
+      followers: typeof data?.follower_count === "number" ? data.follower_count : null,
+      follows: typeof data?.is_user_follow_business === "boolean" ? data.is_user_follow_business : null,
+      verified: typeof data?.is_verified_user === "boolean" ? data.is_verified_user : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getUserFollowStatus(
   auth: MetaAuth,
   recipientId: string

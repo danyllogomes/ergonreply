@@ -1,5 +1,6 @@
 import { recordInteraction } from "@/lib/engagement/record";
 import { handleLeadMessage } from "@/lib/sdr/handle";
+import { handleCommentForSdr } from "@/lib/sdr/proactive";
 import {
   classifySendError,
   hasLegacyUnconfirmedDelivery,
@@ -407,6 +408,8 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     username: commenterName,
     kind: "comment",
     externalId: commentId,
+    text: commentText,
+    mediaId: originalMediaId ?? mediaId,
   });
 
   const automations = await prisma.automation.findMany({
@@ -445,6 +448,9 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
   // later (the requeued job runs every campaign again) or another job already
   // holds its slot. Public replies still go out for the remaining campaigns.
   let dmDeferred = false;
+  // Whether any campaign took this comment. One nobody took is the SDR's to
+  // consider, when it is proactive.
+  let claimedByCampaign = false;
 
   for (const automation of automations) {
     // "Any word" campaigns fire on every comment; otherwise require a keyword hit.
@@ -470,6 +476,7 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     if (!matchResult.matched) {
       continue;
     }
+    claimedByCampaign = true;
 
     const existingLog = await prisma.dmLog.findUnique({
       where: {
@@ -998,6 +1005,16 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
       throw sendError;
     }
   }
+
+  if (!claimedByCampaign) {
+    await handleCommentForSdr({
+      instagramId: instagramAccountId,
+      commentId,
+      commentText,
+      commenterId,
+      commenterName,
+    });
+  }
 }
 
 async function sendPostbackOnce({
@@ -1485,6 +1502,7 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
     igUserId: senderId,
     kind: "message",
     externalId: messageId,
+    text: messageText,
   });
 
   const automations = await prisma.automation.findMany({

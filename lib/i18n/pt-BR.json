@@ -713,5 +713,17 @@
   "Interactions": "Interações",
   "Direct, 24 h": "Direct, 24 h",
   "Comment, 7 days": "Comentário, 7 dias",
-  "Closed": "Fechada"
+  "Closed": "Fechada",
+  "Proactive mode": "Modo proativo",
+  "The SDR acts by itself instead of waiting for you. Its messages go out in the account's name without anyone reading them first.": "O SDR age sozinho em vez de esperar por você. As mensagens saem em nome da conta sem que ninguém as leia antes.",
+  "Joins every direct message no campaign answered, without being started.": "Entra em toda mensagem direta que nenhuma campanha respondeu, sem precisar ser acionado.",
+  "Follows up once on a lead who stopped answering, before the 24-hour window closes.": "Retoma uma vez a conversa com o lead que parou de responder, antes de a janela de 24 horas fechar.",
+  "Reminds once whoever asked for an offer and never opened the link.": "Lembra uma vez quem pediu uma oferta e nunca abriu o link.",
+  "Answers by DM the comments that show buying intent and that no campaign answered.": "Responde por DM os comentários que mostram intenção de compra e que nenhuma campanha respondeu.",
+  "Follow-ups and reminders never go out between 9 pm and 8 am, never twice in the same visit, and never to someone who said no.": "Retomadas e lembretes nunca saem entre 21h e 8h, nunca duas vezes na mesma visita e nunca para quem disse que não.",
+  "Comment replies per day, at most": "Respostas a comentários por dia, no máximo",
+  "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "O Instagram limita quantas respostas privadas uma conta envia. Este teto guarda espaço para as suas campanhas. Zero desliga as respostas a comentários.",
+  "What the account already knows about the lead (optional)": "O que a conta já sabe do lead (opcional)",
+  "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "Exemplo: comentou \"qual o valor da parcela?\" no post do SUV ontem. Pediu o guia de financiamento e não abriu o link.",
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "Nas conversas reais o SDR obtém isso sozinho: o que a pessoa comentou, as ofertas que pediu e os links que abriu."
 }

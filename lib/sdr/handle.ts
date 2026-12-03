@@ -3,9 +3,11 @@ import {
   createInstagramContext,
   hasInstagramCredentials,
   sendDirectMessage,
+  sendPrivateReply,
 } from "@/lib/instagram/provider";
 import { isSampleAccount } from "@/lib/instagram/sample-data";
-import { nextSdrTurn, type SdrTurnMessage } from "./agent";
+import { nextSdrTurn, type SdrMoment, type SdrTurnMessage } from "./agent";
+import { conversationBrief } from "./brief";
 import { decideResume } from "./resume";
 
 /**
@@ -48,8 +50,9 @@ export async function handleLeadMessage({
         workspaceId: agent.workspaceId,
         agentId: agent.id,
         igUserId: senderId,
-        // With a manual trigger the lead waits until a person starts the SDR.
-        status: agent.trigger === "AUTO" ? "ACTIVE" : "WAITING",
+        // With a manual trigger the lead waits until a person starts the SDR,
+        // unless the SDR is proactive and starts by itself.
+        status: agent.trigger === "AUTO" || agent.proactive ? "ACTIVE" : "WAITING",
       },
       update: {},
     });
@@ -63,7 +66,9 @@ export async function handleLeadMessage({
     // A lead the SDR already knows: continue, start a new visit, or stay out
     // because a person is handling them.
     const silentHours = (Date.now() - conversation.lastMessageAt.getTime()) / 3_600_000;
-    const decision = decideResume(conversation.status, silentHours);
+    // A proactive SDR does not wait to be started on a lead.
+    const status = conversation.status === "WAITING" && agent.proactive ? "ACTIVE" : conversation.status;
+    const decision = decideResume(status, silentHours);
     await prisma.sdrConversation.update({
       where: { id: conversation.id },
       data: {
@@ -73,7 +78,7 @@ export async function handleLeadMessage({
       },
     });
     if (!decision.reply) return;
-    await writeSdrReply(conversation.id, "background", conversation.status);
+    await writeSdrReply(conversation.id, "background", status);
   } catch (error) {
     console.error("[sdr] could not handle lead message", error);
   }
@@ -89,6 +94,8 @@ export async function writeSdrReply(
   budget: "background" | "interactive" = "background",
   /** What the conversation was marked as before it was reopened. */
   previousStatus?: string,
+  /** Set when the SDR writes first. `commentId` is the comment it answers. */
+  { moment = "reply", commentId, offerLink }: { moment?: SdrMoment; commentId?: string; offerLink?: string } = {},
 ): Promise<void> {
   const conversation = await prisma.sdrConversation.findUnique({
     where: { id: conversationId },
@@ -103,9 +110,12 @@ export async function writeSdrReply(
     orderBy: { createdAt: "asc" },
     select: { role: true, text: true, createdAt: true },
   });
-  if (history.length === 0) return;
+  if (history.length === 0 && moment !== "offer") return;
 
   const turn = await nextSdrTurn({
+    brief: await conversationBrief(conversationId),
+    moment,
+    offerLink,
     workspaceId: agent.workspaceId,
     settings: agent,
     history: history as SdrTurnMessage[],
@@ -117,6 +127,8 @@ export async function writeSdrReply(
   // Nothing worth saying (a thank-you after the handoff): the conversation
   // goes back to what it was, unless the agent decided otherwise.
   if (!turn.reply.trim()) {
+    // Asked to write first and it chose not to: nothing changes.
+    if (moment !== "reply") return;
     await prisma.sdrConversation.update({
       where: { id: conversationId },
       data: {
@@ -129,7 +141,13 @@ export async function writeSdrReply(
   }
 
   const reply = await prisma.sdrMessage.create({
-    data: { conversationId, role: "SDR", text: turn.reply, status: "DRAFT" },
+    data: {
+      conversationId,
+      role: "SDR",
+      text: turn.reply,
+      status: "DRAFT",
+      origin: moment === "comment" && commentId ? `comment:${commentId}` : moment === "reply" ? null : moment,
+    },
   });
   await prisma.sdrConversation.update({
     where: { id: conversationId },
@@ -137,7 +155,8 @@ export async function writeSdrReply(
   });
 
   const problem = await deliverSdrMessage(reply.id);
-  if (problem) {
+  // A message nobody was waiting for that did not go out needs no person.
+  if (problem && moment === "reply") {
     await prisma.sdrConversation.update({ where: { id: conversationId }, data: { status: "NEEDS_HUMAN" } });
   }
 }
@@ -159,12 +178,29 @@ export async function deliverSdrMessage(messageId: string): Promise<string | nul
     if (!isSampleAccount(account)) {
       if (!hasInstagramCredentials(account)) throw new Error("No Instagram access token available");
       const context = await createInstagramContext(account, `sdr:${message.id}`);
-      await sendDirectMessage({
-        context,
-        instagramAccountId: account.instagramId,
-        userId: conversation.igUserId,
-        message: message.text,
-      });
+      const commentId = message.origin?.startsWith("comment:") ? message.origin.slice("comment:".length) : null;
+      if (commentId) {
+        // The lead only commented: the one way to reach them is the private
+        // reply to that comment.
+        const comment = await prisma.contactEvent.findFirst({
+          where: { kind: "comment", externalId: commentId },
+          select: { mediaId: true },
+        });
+        await sendPrivateReply({
+          context,
+          instagramAccountId: account.instagramId,
+          commentId,
+          message: message.text,
+          postId: comment?.mediaId ?? undefined,
+        });
+      } else {
+        await sendDirectMessage({
+          context,
+          instagramAccountId: account.instagramId,
+          userId: conversation.igUserId,
+          message: message.text,
+        });
+      }
     }
     await prisma.$transaction([
       prisma.sdrMessage.update({ where: { id: message.id }, data: { status: "SENT", error: null } }),

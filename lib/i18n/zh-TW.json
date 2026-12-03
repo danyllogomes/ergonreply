@@ -713,5 +713,17 @@
   "Interactions": "互動",
   "Direct, 24 h": "私訊，24 小時",
   "Comment, 7 days": "留言，7 天",
-  "Closed": "已關閉"
+  "Closed": "已關閉",
+  "Proactive mode": "主動模式",
+  "The SDR acts by itself instead of waiting for you. Its messages go out in the account's name without anyone reading them first.": "SDR 會自行行動，不必等你。訊息會以帳號名義送出，事前無人審閱。",
+  "Joins every direct message no campaign answered, without being started.": "只要沒有活動回覆的私訊，它都會自動加入，無需啟動。",
+  "Follows up once on a lead who stopped answering, before the 24-hour window closes.": "對不再回覆的潛在客戶，在 24 小時視窗關閉前跟進一次。",
+  "Reminds once whoever asked for an offer and never opened the link.": "對索取優惠卻從未開啟連結的人提醒一次。",
+  "Answers by DM the comments that show buying intent and that no campaign answered.": "對顯示購買意願且沒有活動回覆的留言，以私訊回覆。",
+  "Follow-ups and reminders never go out between 9 pm and 8 am, never twice in the same visit, and never to someone who said no.": "跟進與提醒不會在晚上 9 點到早上 8 點之間送出，同一次來訪不會送兩次，也不會送給已拒絕的人。",
+  "Comment replies per day, at most": "每日留言回覆上限",
+  "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "Instagram 會限制帳號可送出的私下回覆數量。此上限可為你的活動保留額度。設為 0 即關閉留言回覆。",
+  "What the account already knows about the lead (optional)": "帳號已知的潛在客戶資訊（選填）",
+  "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "範例：昨天在 SUV 貼文留言「月付多少？」。索取了貸款指南但尚未開啟連結。",
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "在實際對話中，SDR 會自行取得這些資訊：對方的留言、索取過的優惠與開啟過的連結。"
 }

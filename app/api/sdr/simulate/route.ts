@@ -28,6 +28,10 @@ const schema = z.object({
     .min(1)
     .max(40),
   previousStatus: z.enum(["QUALIFIED", "NOT_INTERESTED", "NEEDS_HUMAN", "PAUSED"]).optional(),
+  /** What the account already knows about the lead, to try the SDR with it. */
+  brief: z.string().max(2000).optional(),
+  /** Try a message the SDR writes first: a follow-up or the reply to a comment. */
+  moment: z.enum(["reply", "nudge", "comment"]).optional(),
 });
 
 /** Try the agent on a made-up conversation. Nothing is sent to Instagram. */
@@ -40,7 +44,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
   }
-  const { settings, history, maxReplies, previousStatus } = parsed.data;
+  const { settings, history, maxReplies, previousStatus, brief, moment } = parsed.data;
   const sent = history.filter((message) => message.role === "SDR").length;
 
   try {
@@ -51,6 +55,8 @@ export async function POST(request: NextRequest) {
       repliesLeft: Math.max(1, maxReplies - sent),
       budget: "interactive",
       previousStatus,
+      brief,
+      moment,
     });
     return NextResponse.json({ success: true, data: turn });
   } catch (error) {

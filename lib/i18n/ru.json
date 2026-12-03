@@ -713,5 +713,17 @@
   "Interactions": "Взаимодействия",
   "Direct, 24 h": "Директ, 24 ч",
   "Comment, 7 days": "Комментарий, 7 дней",
-  "Closed": "Закрыто"
+  "Closed": "Закрыто",
+  "Proactive mode": "Проактивный режим",
+  "The SDR acts by itself instead of waiting for you. Its messages go out in the account's name without anyone reading them first.": "SDR действует сам, не дожидаясь вас. Его сообщения уходят от имени аккаунта, и никто не читает их заранее.",
+  "Joins every direct message no campaign answered, without being started.": "Вступает в каждый диалог, на который не ответила кампания, без запуска вручную.",
+  "Follows up once on a lead who stopped answering, before the 24-hour window closes.": "Один раз напоминает о себе лиду, который перестал отвечать, пока не закрылось 24-часовое окно.",
+  "Reminds once whoever asked for an offer and never opened the link.": "Один раз напоминает тем, кто запросил предложение и не открыл ссылку.",
+  "Answers by DM the comments that show buying intent and that no campaign answered.": "Отвечает в директ на комментарии с намерением купить, на которые не ответила кампания.",
+  "Follow-ups and reminders never go out between 9 pm and 8 am, never twice in the same visit, and never to someone who said no.": "Напоминания не уходят с 21:00 до 8:00, не повторяются за один визит и не отправляются тем, кто отказался.",
+  "Comment replies per day, at most": "Ответов на комментарии в день, не более",
+  "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "Instagram ограничивает число личных ответов аккаунта. Этот лимит оставляет место для кампаний. Ноль отключает ответы на комментарии.",
+  "What the account already knows about the lead (optional)": "Что аккаунт уже знает о лиде (необязательно)",
+  "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "Пример: вчера оставил комментарий «какой платёж в месяц?» под постом о внедорожнике. Запросил гид по кредиту и не открыл ссылку.",
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "В реальных диалогах SDR получает это сам: что человек комментировал, какие предложения запрашивал и какие ссылки открывал."
 }

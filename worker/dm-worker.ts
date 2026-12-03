@@ -2,6 +2,7 @@ import { createDMWorker } from "@/lib/queue/dm-worker";
 import { recordWorkerHeartbeat } from "@/lib/ops/worker-health";
 import { reconcileComments } from "@/lib/polling/comment-reconciler";
 import { attachPendingNextReels } from "@/lib/automation/attach-next-reel";
+import { runProactiveSweep } from "@/lib/sdr/proactive";
 import os from "node:os";
 
 const worker = createDMWorker();
@@ -41,6 +42,17 @@ async function poll() {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[DM Worker] Comment reconciliation failed:", message);
+  }
+  // On its own, so a failed comment sweep never holds back a follow-up that
+  // has only hours left to go out.
+  try {
+    const sdr = await runProactiveSweep();
+    if (sdr.started + sdr.nudged + sdr.reminded > 0) {
+      console.log("[DM Worker] Proactive SDR:", sdr);
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[DM Worker] Proactive SDR sweep failed:", message);
   }
 }
 
