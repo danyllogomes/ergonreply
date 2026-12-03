@@ -54,17 +54,15 @@ export default function Home() {
       <main id="main">
         {/* Hero */}
         <section className="wrap hero">
-          <a className="hero-chip" href="#fluxo">
-            <i /> Feito para agências de marketing e vendas
-          </a>
           <h1 className="heading-1">
-            Transforme comentários do Instagram
+            Transforme comentários e directs
             <br className="desktop-break" /> em{" "}
-            <span className="pill-word">respostas privadas</span>.
+            <span className="pill-word">vendas</span>.
           </h1>
           <p className="hero-sub body-3">
-            Quando alguém comenta uma palavra-chave no seu post ou reel, o
-            ErgonReply envia uma DM automaticamente.
+            Quem comenta recebe a sua oferta por DM na hora. Quem chama no
+            direct é atendido pelo SDR, que faz as perguntas certas e entrega
+            o lead pronto para o seu vendedor.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg button-md" href="/login">
@@ -372,9 +370,10 @@ export default function Home() {
         {/* Closing */}
         <section className="closing wrap">
           <Reveal>
-            <h2 className="heading-3">Configure a sua primeira campanha</h2>
+            <h2 className="heading-3">Comece a vender pelos comentários e directs</h2>
             <p className="body-3">
-              Conecte o Instagram e escreva a sua primeira resposta.
+              Conecte o Instagram, crie a primeira campanha e deixe o SDR
+              cuidar de quem chamar.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary btn-lg button-md" href="/login">

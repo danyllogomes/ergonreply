@@ -11,9 +11,9 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "ErgonReply - Automação de comentário para DM no Instagram",
+  title: "ErgonReply - Transforme comentários e directs do Instagram em vendas",
   description:
-    "Envie uma DM no Instagram automaticamente quando alguém comenta uma palavra-chave no seu post ou reel, pela API oficial da Meta.",
+    "Responda por DM quem comenta, qualifique quem chama no direct com um SDR de IA e entregue o lead pronto para o vendedor, pela API oficial da Meta.",
   keywords: [
     "instagram automation",
     "comment to DM",
