@@ -28,14 +28,14 @@ function MetricCard({
   helper: string;
 }) {
   return (
-    <div className="border border-white/10 bg-white/[0.035] p-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+    <div className="panel p-5">
+      <p className="text-xs font-medium text-muted">
         {label}
       </p>
-      <p className="mt-3 text-3xl font-black tracking-tight text-white">
+      <p className="figure mt-2 text-3xl font-semibold tracking-tight text-foreground">
         {value}
       </p>
-      <p className="mt-2 text-xs leading-5 text-zinc-400">{helper}</p>
+      <p className="mt-2 text-xs leading-5 text-muted">{helper}</p>
     </div>
   );
 }
@@ -76,18 +76,18 @@ export default async function ReportPage({ params }: ReportPageProps) {
   );
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <section className="border-b border-white/10 bg-zinc-950/70">
-        <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-background text-foreground rise">
+      <section className="bg-note-peach">
+        <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-cyan-200">
+              <p className="inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#6b3a12]">
                 {t("Client campaign report")}
               </p>
-              <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight text-white sm:text-5xl">
+              <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-[#2b1a0c] sm:text-5xl">
                 {report.campaign.name}
               </h1>
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+              <div className="mt-5 flex flex-wrap items-center gap-2 font-serif text-base text-[#6b4a2f]">
                 <span>@{report.campaign.instagramUsername}</span>
                 {report.campaign.goal && (
                   <>
@@ -102,18 +102,18 @@ export default async function ReportPage({ params }: ReportPageProps) {
               </div>
             </div>
 
-            <div className="border border-white/10 bg-white/[0.035] p-4 text-sm text-zinc-300 md:min-w-64">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <div className="rounded-xl bg-white p-5 text-sm text-foreground md:min-w-64">
+              <p className="text-xs font-medium text-muted">
                 {t("Workspace")}
               </p>
-              <p className="mt-2 font-bold text-white">{report.workspace.name}</p>
-              <p className="mt-4 text-xs text-zinc-500">
+              <p className="mt-2 text-base font-semibold text-foreground">{report.workspace.name}</p>
+              <p className="mt-3 text-xs text-muted">
                 {t("Generated")} {formatDate(report.generatedAt, { locale, t })}
               </p>
               {report.branded && (
                 <Link
                   href="/"
-                  className="mt-4 inline-flex items-center justify-center border border-cyan-200/20 bg-cyan-300/10 px-3 py-2 text-xs font-semibold text-cyan-100 transition hover:border-cyan-200/40"
+                  className="mt-4 inline-flex items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted transition hover:border-border-hover hover:text-foreground"
                 >
                   {t("Powered by ErgonReply")}
                 </Link>
@@ -124,7 +124,7 @@ export default async function ReportPage({ params }: ReportPageProps) {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="rise-children grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <MetricCard
             label={t("DMs sent")}
             value={report.metrics.sent}
@@ -153,17 +153,17 @@ export default async function ReportPage({ params }: ReportPageProps) {
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-          <section className="border border-white/10 bg-white/[0.035] p-4 sm:p-6">
+          <section className="panel p-5 sm:p-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-xl font-black text-white">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   {t("Last 7 Days")}
                 </h2>
-                <p className="mt-2 text-sm text-zinc-400">
+                <p className="mt-2 text-sm text-muted">
                   {t("Sent replies and tracked clicks by day.")}
                 </p>
               </div>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-muted">
                 {t("Last send:")} {formatDate(report.metrics.latestSentAt, { locale, t })}
               </p>
             </div>
@@ -172,56 +172,56 @@ export default async function ReportPage({ params }: ReportPageProps) {
                 <div key={day.date} className="flex h-full flex-col justify-end gap-2">
                   <div className="flex min-h-0 flex-1 items-end gap-1">
                     <div
-                      className="w-full bg-cyan-300/75"
+                      className="grow-bar w-full rounded-t-md rounded-b-sm bg-accent"
                       style={{
                         height: `${Math.max((day.sent / maxDaily) * 100, 4)}%`,
                       }}
                       title={t("{count} sent", { count: day.sent })}
                     />
                     <div
-                      className="w-full bg-emerald-300/75"
+                      className="grow-bar w-full rounded-t-md rounded-b-sm bg-note-night/80"
                       style={{
                         height: `${Math.max((day.clicks / maxDaily) * 100, 4)}%`,
                       }}
                       title={t("{count} clicks", { count: day.clicks })}
                     />
                   </div>
-                  <p className="truncate text-center text-[11px] text-zinc-500">
+                  <p className="truncate text-center text-[11px] text-muted">
                     {day.date}
                   </p>
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap gap-4 text-xs text-zinc-400">
+            <div className="mt-5 flex flex-wrap gap-4 text-xs text-muted">
               <span className="inline-flex items-center gap-2">
-                <span className="h-2 w-2 bg-cyan-300" />
+                <span className="h-2 w-2 rounded-full bg-accent" />
                 {t("Sent replies")}
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="h-2 w-2 bg-emerald-300" />
+                <span className="h-2 w-2 rounded-full bg-note-night/80" />
                 {t("Link clicks")}
               </span>
             </div>
           </section>
 
           <aside className="space-y-6">
-            <section className="border border-white/10 bg-white/[0.035] p-4 sm:p-6">
-              <h2 className="text-xl font-black text-white">{t("Top Keywords")}</h2>
+            <section className="panel p-5 sm:p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">{t("Top Keywords")}</h2>
               <div className="mt-5 space-y-3">
                 {report.topKeywords.length === 0 && (
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-muted">
                     {t("No matched keyword data yet.")}
                   </p>
                 )}
                 {report.topKeywords.map((keyword) => (
                   <div
                     key={keyword.keyword}
-                    className="flex items-center justify-between gap-4 border-b border-white/10 pb-3 last:border-0 last:pb-0"
+                    className="flex items-center justify-between gap-4 border-b border-border pb-3 last:border-0 last:pb-0"
                   >
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-semibold text-foreground">
                       {keyword.keyword}
                     </span>
-                    <span className="text-sm text-zinc-400">
+                    <span className="text-sm text-muted">
                       {keyword.count}
                     </span>
                   </div>
@@ -229,11 +229,11 @@ export default async function ReportPage({ params }: ReportPageProps) {
               </div>
             </section>
 
-            <section className="border border-white/10 bg-white/[0.035] p-4 sm:p-6">
-              <h2 className="text-xl font-black text-white">{t("Tracked Links")}</h2>
+            <section className="panel p-5 sm:p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">{t("Tracked Links")}</h2>
               <div className="mt-5 space-y-3">
                 {report.trackedLinks.length === 0 && (
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-muted">
                     {t("This campaign does not have a tracked link.")}
                   </p>
                 )}
@@ -242,10 +242,10 @@ export default async function ReportPage({ params }: ReportPageProps) {
                     key={link.slug}
                     className="flex items-center justify-between gap-4"
                   >
-                    <span className="min-w-0 truncate text-sm text-zinc-300">
+                    <span className="min-w-0 truncate text-sm text-foreground">
                       {link.destinationHost}
                     </span>
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-semibold text-foreground">
                       {link.clicks}
                     </span>
                   </div>
@@ -255,18 +255,18 @@ export default async function ReportPage({ params }: ReportPageProps) {
           </aside>
         </div>
 
-        <section className="mt-8 border border-white/10 bg-white/[0.035] p-4 sm:p-6">
-          <h2 className="text-xl font-black text-white">{t("Campaign Setup")}</h2>
+        <section className="panel mt-8 p-5 sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">{t("Campaign Setup")}</h2>
           <div className="mt-5 grid gap-5 md:grid-cols-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="text-xs font-medium text-muted">
                 {t("Keywords")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {report.campaign.keywords.map((keyword) => (
                   <span
                     key={keyword}
-                    className="border border-white/10 bg-zinc-950 px-2 py-1 text-xs font-semibold text-zinc-300"
+                    className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-hover"
                   >
                     {keyword}
                   </span>
@@ -274,15 +274,15 @@ export default async function ReportPage({ params }: ReportPageProps) {
               </div>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="text-xs font-medium text-muted">
                 {t("Created")}
               </p>
-              <p className="mt-3 text-sm text-zinc-300">
+              <p className="mt-3 text-sm text-foreground">
                 {formatDate(report.campaign.createdAt, { locale, t })}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="text-xs font-medium text-muted">
                 {t("Source post")}
               </p>
               {report.campaign.postUrl ? (
@@ -290,19 +290,19 @@ export default async function ReportPage({ params }: ReportPageProps) {
                   href={report.campaign.postUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex text-sm font-semibold text-cyan-200 transition hover:text-cyan-100"
+                  className="mt-3 inline-flex text-sm font-semibold text-accent-hover underline-offset-4 transition hover:underline"
                 >
                   {t("View Instagram post")}
                 </a>
               ) : (
-                <p className="mt-3 text-sm text-zinc-400">{t("Not attached")}</p>
+                <p className="mt-3 text-sm text-muted">{t("Not attached")}</p>
               )}
             </div>
           </div>
         </section>
 
         {report.branded && (
-          <footer className="mt-8 border-t border-white/10 pt-6 text-center text-xs text-zinc-500">
+          <footer className="mt-8 border-t border-border pt-6 text-center text-xs text-muted">
             {t("Built with ErgonReply, the Instagram comment-to-DM campaign OS.")}
           </footer>
         )}
