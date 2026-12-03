@@ -673,5 +673,16 @@
   "Starting...": "啟動中…",
   "Start the SDR on this lead": "對此潛在客戶啟動 SDR",
   "See what to do next": "查看下一步建議",
-  "Waiting for you to start": "等待你啟動"
+  "Waiting for you to start": "等待你啟動",
+  "SDR notes": "SDR 筆記",
+  "Reply the SDR suggests": "SDR 建議的回覆",
+  "The SDR replies when the lead writes again.": "潛在客戶再次來訊時，SDR 會回覆。",
+  "With the SDR": "SDR 處理中",
+  "Leads waiting for you": "等你處理的潛在客戶",
+  "{count} waiting for the seller": "{count} 位等待業務",
+  "Open": "開啟",
+  "Reply to approve": "待核准的回覆",
+  "Per page": "每頁",
+  "Pages": "頁碼",
+  "You start the SDR on each conversation, from the inbox.": "你在收件匣中逐一對話啟動 SDR。"
 }

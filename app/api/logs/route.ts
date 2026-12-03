@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10));
   const limit = Math.min(
-    50,
+    100,
     Math.max(1, Number.parseInt(searchParams.get("limit") ?? "20", 10))
   );
   const status = searchParams.get("status");

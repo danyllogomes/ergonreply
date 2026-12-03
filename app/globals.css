@@ -15,6 +15,9 @@
   --color-accent: #f97316;
   --color-accent-hover: #ea580c;
   --color-accent-soft: #fff0e3;
+  /* Anything written or run by AI: the SDR, the writing pen. */
+  --color-ai: #7c3aed;
+  --color-ai-soft: #f1eafe;
   --color-success: #15803d;
   --color-error: #dc2626;
   --color-warning: #b45309;

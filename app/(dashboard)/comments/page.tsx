@@ -8,6 +8,7 @@
  * read first.
  */
 
+import { Paged } from "@/components/pagination";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
@@ -249,8 +250,15 @@ export default function CommentsPage() {
                   </button>
                 ))}
               </div>
+              <Paged
+                items={visible}
+                storageKey="comments"
+                resetKey={`${postId}|${filter}`}
+                pagerClassName="border-t border-border pt-3"
+              >
+                {(pageComments) => (
               <ul className="divide-y divide-border">
-                {visible.map((comment) => {
+                {pageComments.map((comment) => {
                   const category = CATEGORIES.find((c) => c.id === comment.category) ?? CATEGORIES[5];
                   return (
                     <li key={comment.id} className="flex items-start gap-3 py-3">
@@ -273,6 +281,8 @@ export default function CommentsPage() {
                   );
                 })}
               </ul>
+                )}
+              </Paged>
               <p className="mt-4 text-xs text-muted">
                 {t("Sorted by AI, which can get a comment wrong. Shows up to 100 comments from the last 60 days.")}
               </p>

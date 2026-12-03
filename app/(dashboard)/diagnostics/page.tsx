@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/pagination";
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useState } from "react";
 import StatusBadge from "@/components/status-badge";
@@ -201,8 +202,10 @@ export default function DiagnosticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={t("Campaign DM Failures And Skips")}>
           {data?.dmFailures.length ? (
+            <Paged items={data.dmFailures} storageKey="diagnostics-dmFailures" defaultSize={10} pagerClassName="pt-3">
+            {(rows) => (
             <div className="space-y-3">
-              {data.dmFailures.map((item) => (
+              {rows.map((item) => (
                 <div key={item.id} className="border-b border-border pb-3 last:border-0">
                   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                     <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
@@ -219,6 +222,8 @@ export default function DiagnosticsPage() {
                 </div>
               ))}
             </div>
+            )}
+            </Paged>
           ) : (
             <EmptyState label={t("No DM failures or skips.")} />
           )}
@@ -226,8 +231,10 @@ export default function DiagnosticsPage() {
 
         <Section title={t("Webhook Failures")}>
           {data?.webhookFailures.length ? (
+            <Paged items={data.webhookFailures} storageKey="diagnostics-webhookFailures" defaultSize={10} pagerClassName="pt-3">
+            {(rows) => (
             <div className="space-y-3">
-              {data.webhookFailures.map((event) => (
+              {rows.map((event) => (
                 <div key={event.id} className="border-b border-border pb-3 last:border-0">
                   <p className="text-sm font-semibold text-foreground">
                     {event.object ?? t("Instagram webhook")}
@@ -241,6 +248,8 @@ export default function DiagnosticsPage() {
                 </div>
               ))}
             </div>
+            )}
+            </Paged>
           ) : (
             <EmptyState label={t("No failed webhook events.")} />
           )}
@@ -250,8 +259,10 @@ export default function DiagnosticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={t("Token Refresh Failures")}>
           {data?.tokenRefreshFailures.length ? (
+            <Paged items={data.tokenRefreshFailures} storageKey="diagnostics-tokenRefreshFailures" defaultSize={10} pagerClassName="pt-3">
+            {(rows) => (
             <div className="space-y-3">
-              {data.tokenRefreshFailures.map((event) => (
+              {rows.map((event) => (
                 <div key={event.id} className="border-b border-border pb-3 last:border-0">
                   <p className="text-sm font-semibold text-foreground">
                     {event.message}
@@ -262,6 +273,8 @@ export default function DiagnosticsPage() {
                 </div>
               ))}
             </div>
+            )}
+            </Paged>
           ) : (
             <EmptyState label={t("No token refresh failures.")} />
           )}
@@ -271,8 +284,10 @@ export default function DiagnosticsPage() {
 
       <Section title={t("Operational Event Timeline")}>
         {data?.operationalEvents.length ? (
+          <Paged items={data.operationalEvents} storageKey="diagnostics-operationalEvents" defaultSize={10} pagerClassName="pt-3">
+          {(rows) => (
           <div className="space-y-3">
-            {data.operationalEvents.map((event) => (
+            {rows.map((event) => (
               <div key={event.id} className="grid gap-2 border-b border-border pb-3 last:border-0 sm:grid-cols-[140px_1fr_auto]">
                 <p className="text-xs font-semibold text-muted">{event.source}</p>
                 <p className="text-sm text-foreground">{event.message}</p>
@@ -280,6 +295,8 @@ export default function DiagnosticsPage() {
               </div>
             ))}
           </div>
+          )}
+          </Paged>
         ) : (
           <EmptyState label={t("No operational events recorded.")} />
         )}

@@ -8,6 +8,10 @@
  * (Meta only exposes the 20 most recent per thread) and refreshed by polling.
  * Sending is subject to Instagram's 24-hour messaging window — Meta's error is
  * surfaced verbatim when it applies.
+ *
+ * SDR Reply lives here too: a conversation it is part of carries a marker in
+ * the list, and the open thread shows what it learned, the reply it drafted,
+ * and the buttons to start it, take over or hand the lead back.
  */
 
 import type { Locale } from "@/lib/i18n";
@@ -17,6 +21,21 @@ import AccountSelect, { type AccountOption } from "@/components/account-select";
 import { readCache, writeCache } from "@/lib/client-cache";
 import type { ConversationListItem } from "@/app/api/instagram/conversations/route";
 import type { ThreadMessage } from "@/app/api/instagram/conversations/[id]/route";
+import type { SdrThread } from "@/app/api/sdr/conversations/route";
+import { Paged } from "@/components/pagination";
+import { useAiError } from "@/components/ai-tools";
+import type { StaticMessageKey } from "@/lib/i18n";
+
+const SDR_STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
+  WAITING: { label: "Waiting for you to start", tone: "bg-surface-hover text-muted" },
+  ACTIVE: { label: "With the SDR", tone: "bg-ai-soft text-ai" },
+  QUALIFIED: { label: "Ready for the seller", tone: "bg-success/10 text-success" },
+  NEEDS_HUMAN: { label: "Needs a person", tone: "bg-warning/10 text-warning" },
+  NOT_INTERESTED: { label: "Not interested", tone: "bg-surface-hover text-muted" },
+  PAUSED: { label: "Taken over by a person", tone: "bg-surface-hover text-muted" },
+};
+// The states worth a marker in the list: the SDR is talking, or it is your turn.
+const LISTED = new Set(["ACTIVE", "QUALIFIED", "NEEDS_HUMAN"]);
 
 const POLL_MS = 12_000;
 // Cached list/threads are shown instantly on revisit, then revalidated in the
@@ -37,6 +56,15 @@ function formatTime(iso: string | null, locale: Locale): string {
     : d.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
+/** The small spark that marks anything the SDR is doing. */
+function SdrMark() {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3 shrink-0" aria-hidden="true">
+      <path d="M8 0l1.6 4.9L14.5 6.5 9.6 8.1 8 13 6.4 8.1 1.5 6.5l4.9-1.6L8 0Z" />
+    </svg>
+  );
+}
+
 export default function InboxPage() {
   const { t, locale } = useI18n();
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
@@ -44,8 +72,23 @@ export default function InboxPage() {
   // conversation list immediately, before the account list even loads.
   const [selectedAccountId, setSelectedAccountId] = useState(() => {
     if (typeof window === "undefined") return "";
-    return window.sessionStorage.getItem("inbox:selectedAccount") ?? "";
+    return (
+      new URLSearchParams(window.location.search).get("account") ??
+      window.sessionStorage.getItem("inbox:selectedAccount") ??
+      ""
+    );
   });
+  // A link from the dashboard names the lead to open once the list arrives.
+  const wantedLead = useRef<string | null>(
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("lead")
+  );
+  const explain = useAiError();
+  const [sdr, setSdr] = useState<SdrThread | null>(null);
+  const [sdrBusy, setSdrBusy] = useState(false);
+  const [sdrError, setSdrError] = useState<string | null>(null);
+  const [draftEdit, setDraftEdit] = useState<{ id: string; text: string } | null>(null);
 
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
   const [convLoading, setConvLoading] = useState(true);
@@ -107,6 +150,14 @@ export default function InboxPage() {
           setConversations(data.data.conversations);
           writeCache(convCacheKey(selectedAccountId), data.data.conversations);
           setConvError(null);
+          if (wantedLead.current) {
+            const lead = wantedLead.current;
+            wantedLead.current = null;
+            const found = (data.data.conversations as ConversationListItem[]).find(
+              (conversation) => conversation.contact.id === lead
+            );
+            if (found) setActiveId(found.id);
+          }
         } else if (!silent) {
           setConvError(data.error ?? "Failed to load conversations");
         }
@@ -167,6 +218,102 @@ export default function InboxPage() {
     },
     [selectedAccountId]
   );
+
+  const activeContactId = active?.contact.id ?? "";
+  const loadSdr = useCallback(async () => {
+    if (!selectedAccountId || !activeContactId) return setSdr(null);
+    try {
+      const res = await fetch(
+        `/api/sdr/conversations?instagramAccountId=${selectedAccountId}&igUserId=${encodeURIComponent(activeContactId)}`,
+        { cache: "no-store" }
+      );
+      const data = await res.json();
+      if (data.success) setSdr(data.data.sdr);
+    } catch {
+      // keep whatever is shown
+    }
+  }, [selectedAccountId, activeContactId]);
+
+  // What the SDR knows about the open conversation, refreshed with the thread.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSdr(null);
+    setSdrError(null);
+    setDraftEdit(null);
+    if (!activeContactId) return;
+    void loadSdr();
+    const timer = window.setInterval(() => void loadSdr(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [activeContactId, loadSdr]);
+
+  /** Refresh everything an SDR action can change. */
+  async function afterSdr() {
+    await loadSdr();
+    if (activeId) void loadMessages(activeId, true);
+    void loadConversations(true);
+  }
+
+  // Start the SDR here, or hand the conversation back to it.
+  async function startSdr() {
+    if (!active?.contact.id || sdrBusy) return;
+    setSdrBusy(true);
+    setSdrError(null);
+    try {
+      const res = await fetch("/api/sdr/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          instagramAccountId: selectedAccountId,
+          igUserId: active.contact.id,
+          username: active.contact.username,
+          history: messages
+            .filter((m) => !m.id.startsWith("optimistic-"))
+            .slice(-20)
+            .map((m) => ({ fromMe: m.fromMe, text: m.text })),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) setSdr(data.data.sdr);
+      else setSdrError(explain(String(data.error)));
+    } catch {
+      setSdrError(explain("unavailable"));
+    }
+    await afterSdr();
+    setSdrBusy(false);
+  }
+
+  async function takeOver() {
+    if (!sdr || sdrBusy) return;
+    setSdrBusy(true);
+    await fetch(`/api/sdr/conversations/${sdr.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "PAUSED" }),
+    }).catch(() => null);
+    await afterSdr();
+    setSdrBusy(false);
+  }
+
+  async function decideDraft(action: "send" | "discard") {
+    if (!sdr?.draft || sdrBusy) return;
+    const edited = draftEdit?.id === sdr.draft.id ? draftEdit.text.trim() : "";
+    setSdrBusy(true);
+    setSdrError(null);
+    try {
+      const res = await fetch(`/api/sdr/messages/${sdr.draft.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(action === "send" && edited ? { action, text: edited } : { action }),
+      });
+      const data = await res.json();
+      if (!data.success) setSdrError(data.detail ?? t("Failed to send message"));
+      else setDraftEdit(null);
+    } catch {
+      setSdrError(t("Failed to send message"));
+    }
+    await afterSdr();
+    setSdrBusy(false);
+  }
 
   // Load + poll the open thread. Cached messages render instantly while a fresh
   // copy loads silently; opening a thread never shows a blank pane on revisit.
@@ -240,6 +387,8 @@ export default function InboxPage() {
       if (data.success) {
         await loadMessages(active.id, true);
         void loadConversations(true);
+        // Answering by hand takes the conversation over from the SDR.
+        void loadSdr();
       } else {
         // Roll the optimistic message back and restore the draft so it's not lost.
         setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
@@ -287,6 +436,13 @@ export default function InboxPage() {
           <div className="shrink-0 border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
             {t("Conversations")}
           </div>
+          <Paged
+            items={convLoading || convError ? [] : conversations}
+            storageKey="inbox"
+            compact
+            pagerClassName="shrink-0 border-t border-border px-3 py-2"
+          >
+            {(pageConversations) => (
           <div className="min-h-0 flex-1 overflow-y-auto">
             {convLoading ? (
               <p className="px-4 py-6 text-sm text-muted">{t("Loading…")}</p>
@@ -295,8 +451,9 @@ export default function InboxPage() {
             ) : conversations.length === 0 ? (
               <p className="px-4 py-6 text-sm text-muted">{t("No conversations yet.")}</p>
             ) : (
-              conversations.map((c) => {
+              pageConversations.map((c) => {
                 const isActive = c.id === activeId;
+                const mark = c.sdr && LISTED.has(c.sdr.status) ? SDR_STATUS[c.sdr.status] : null;
                 return (
                   <button
                     key={c.id}
@@ -323,11 +480,28 @@ export default function InboxPage() {
                         {c.lastMessage.text || t("(no text)")}
                       </p>
                     )}
+                    {(mark || c.sdr?.toApprove) && (
+                      <span className="mt-1.5 flex flex-wrap gap-1.5">
+                        {mark && (
+                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${mark.tone}`}>
+                            <SdrMark />
+                            {t(mark.label)}
+                          </span>
+                        )}
+                        {c.sdr?.toApprove && (
+                          <span className="rounded-full bg-ai px-2 py-0.5 text-[11px] font-semibold text-white">
+                            {t("To approve")}
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </button>
                 );
               })
             )}
           </div>
+            )}
+          </Paged>
         </div>
 
         {/* Thread. On mobile it is only shown once a conversation is open and
@@ -353,6 +527,12 @@ export default function InboxPage() {
                 <span className="truncate">
                   {active.detailsUnavailable ? t("Details unavailable") : `@${active.contact.username ?? "unknown"}`}
                 </span>
+                {sdr && (
+                  <span className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${(SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).tone}`}>
+                    <SdrMark />
+                    {t((SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).label)}
+                  </span>
+                )}
               </div>
 
               <div ref={scrollRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
@@ -390,6 +570,81 @@ export default function InboxPage() {
                   ))
                 )}
               </div>
+
+              {!active.detailsUnavailable && active.contact.id && (
+                <div className="shrink-0 space-y-2.5 border-t border-border bg-ai-soft/40 px-4 py-3">
+                  {sdr && (sdr.summary || sdr.answers.length > 0) && (
+                    <details className="text-xs">
+                      <summary className="cursor-pointer text-foreground">
+                        <span className="font-semibold text-ai">{t("SDR notes")}</span>
+                        {sdr.summary ? ` · ${sdr.summary}` : ""}
+                      </summary>
+                      {sdr.answers.length > 0 && (
+                        <ul className="mt-2 space-y-1.5 pl-3">
+                          {sdr.answers.map((answer, index) => (
+                            <li key={index}>
+                              <span className="text-muted">{answer.question}</span>{" "}
+                              <span className="font-medium text-foreground">{answer.answer}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <p className="mt-2 pl-3 text-muted">
+                        {t("{sent} of {max} SDR replies used.", { sent: sdr.replies, max: sdr.maxReplies })}
+                      </p>
+                    </details>
+                  )}
+
+                  {sdr?.draft && (
+                    <div className="rounded-xl border border-ai/25 bg-surface p-2.5">
+                      <p className="text-[11px] font-semibold text-ai">
+                        {sdr.draft.failed ? t("Could not send") : t("Reply the SDR suggests")}
+                      </p>
+                      <textarea
+                        rows={2}
+                        maxLength={900}
+                        value={draftEdit?.id === sdr.draft.id ? draftEdit.text : sdr.draft.text}
+                        onChange={(e) => setDraftEdit({ id: sdr.draft!.id, text: e.target.value })}
+                        aria-label={t("Reply the SDR suggests")}
+                        className="mt-1 w-full resize-y border-0 bg-transparent p-0 text-sm text-foreground focus:outline-none"
+                      />
+                      {sdr.draft.failed && sdr.draft.error && !sdrError && (
+                        <p className="text-xs text-error">{sdr.draft.error}</p>
+                      )}
+                      <div className="mt-1.5 flex justify-end gap-3 text-xs">
+                        <button type="button" disabled={sdrBusy} onClick={() => void decideDraft("discard")} className="font-medium text-muted hover:text-foreground disabled:opacity-50">
+                          {t("Discard")}
+                        </button>
+                        <button type="button" disabled={sdrBusy} onClick={() => void decideDraft("send")} className="rounded-lg bg-ai px-3 py-1 font-semibold text-white hover:opacity-90 disabled:opacity-50">
+                          {sdr.draft.failed ? t("Try again") : t("Approve and send")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {sdrError && <p className="text-xs text-error">{sdrError}</p>}
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {sdr && LISTED.has(sdr.status) ? (
+                      <button type="button" disabled={sdrBusy} onClick={() => void takeOver()} className="rounded-lg border border-border bg-surface px-3 py-1.5 font-semibold hover:border-border-hover disabled:opacity-50">
+                        {t("Take over this conversation")}
+                      </button>
+                    ) : (
+                      <button type="button" disabled={sdrBusy || threadLoading} onClick={() => void startSdr()} className="inline-flex items-center gap-1.5 rounded-lg bg-ai px-3 py-1.5 font-semibold text-white hover:opacity-90 disabled:opacity-50">
+                        <SdrMark />
+                        {sdrBusy
+                          ? t("Starting...")
+                          : sdr?.status === "PAUSED"
+                            ? t("Give it back to the SDR")
+                            : t("Start the SDR on this lead")}
+                      </button>
+                    )}
+                    {sdr?.status === "ACTIVE" && !sdr.draft && (
+                      <span className="text-muted">{t("The SDR replies when the lead writes again.")}</span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="shrink-0 border-t border-border p-3">
                 {sendError && (

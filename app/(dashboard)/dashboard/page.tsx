@@ -12,6 +12,7 @@ import AccountSelect, { type AccountOption } from "@/components/account-select";
 import StatCard from "@/components/stat-card";
 import StatusBadge from "@/components/status-badge";
 import { AiRecommendations } from "@/components/ai-panels";
+import LeadsWaiting from "@/components/leads-waiting";
 import {
   AlertIcon,
   CursorIcon,
@@ -122,6 +123,8 @@ export default function DashboardPage() {
           />
         )}
       </div>
+
+      <LeadsWaiting accountId={selectedAccountId} />
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">

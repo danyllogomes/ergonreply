@@ -6,6 +6,7 @@
  * Shows all campaigns as cards with toggle and delete.
  */
 
+import { Paged } from "@/components/pagination";
 import { useI18n } from "@/lib/i18n/provider";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -364,8 +365,16 @@ export default function CampaignsPage() {
       )}
 
       {/* Campaign cards */}
+      <Paged
+        items={filtered}
+        storageKey="campaigns"
+        defaultSize={10}
+        resetKey={[query, statusFilter, selectedAccountId].join("|")}
+        pagerClassName="pt-1"
+      >
+        {(pageCampaigns) => (
       <div className="space-y-3">
-        {filtered.map((auto) => {
+        {pageCampaigns.map((auto) => {
           const videoUrl = auto.postId ? videos[auto.postId] : undefined;
           return (
           <div
@@ -577,6 +586,8 @@ export default function CampaignsPage() {
           );
         })}
       </div>
+        )}
+      </Paged>
 
       {/* Reel lightbox */}
       {playingVideo && (

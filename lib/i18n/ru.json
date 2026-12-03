@@ -673,5 +673,16 @@
   "Starting...": "Запуск...",
   "Start the SDR on this lead": "Запустить SDR для этого лида",
   "See what to do next": "Показать, что делать дальше",
-  "Waiting for you to start": "Ждёт запуска"
+  "Waiting for you to start": "Ждёт запуска",
+  "SDR notes": "Заметки SDR",
+  "Reply the SDR suggests": "Ответ, предложенный SDR",
+  "The SDR replies when the lead writes again.": "SDR ответит, когда лид напишет снова.",
+  "With the SDR": "У SDR",
+  "Leads waiting for you": "Лиды ждут вас",
+  "{count} waiting for the seller": "{count} ждут продавца",
+  "Open": "Открыть",
+  "Reply to approve": "Ответ на одобрение",
+  "Per page": "На странице",
+  "Pages": "Страницы",
+  "You start the SDR on each conversation, from the inbox.": "Вы запускаете SDR в каждом диалоге из входящих."
 }

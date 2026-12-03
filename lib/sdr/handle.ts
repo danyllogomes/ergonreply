@@ -4,6 +4,7 @@ import {
   hasInstagramCredentials,
   sendDirectMessage,
 } from "@/lib/instagram/provider";
+import { isSampleAccount, SAMPLE_SEND_ERROR } from "@/lib/instagram/sample-data";
 import { nextSdrTurn, type SdrTurnMessage } from "./agent";
 
 /**
@@ -132,6 +133,7 @@ export async function deliverSdrMessage(messageId: string): Promise<string | nul
   const { conversation } = message;
   const account = conversation.agent.instagramAccount;
   try {
+    if (isSampleAccount(account)) throw new Error(SAMPLE_SEND_ERROR);
     if (!hasInstagramCredentials(account)) throw new Error("No Instagram access token available");
     const context = await createInstagramContext(account, `sdr:${message.id}`);
     await sendDirectMessage({

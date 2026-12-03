@@ -11,6 +11,7 @@ import { useEffect, useState, useCallback } from "react";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import StatusBadge from "@/components/status-badge";
 import { FailureExplainer } from "@/components/ai-panels";
+import { Pager, usePageSize } from "@/components/pagination";
 
 interface DmLog {
   id: string;
@@ -50,10 +51,11 @@ export default function LogsPage() {
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
   const [selectedAccountId, setSelectedAccountId] = useState("all");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("logs", 25);
 
   const fetchLogs = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ page: String(page), limit: "20" });
+      const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (statusFilter !== "ALL") params.set("status", statusFilter);
       if (selectedAccountId !== "all") {
         params.set("instagramAccountId", selectedAccountId);
@@ -70,7 +72,7 @@ export default function LogsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, selectedAccountId]);
+  }, [page, pageSize, statusFilter, selectedAccountId]);
 
   useEffect(() => {
     fetch("/api/dashboard/stats")
@@ -203,42 +205,22 @@ export default function LogsPage() {
           </table>
         </div>
 
-        {/* Pagination */}
-        {pagination && pagination.totalPages > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 border-t border-border sm:px-6">
-            <p className="text-xs text-muted">
-              {t("Showing {start}–{end} of {total}", {
-                start: (pagination.page - 1) * pagination.limit + 1,
-                end: Math.min(pagination.page * pagination.limit, pagination.total),
-                total: pagination.total,
-              })}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1}
-                onClick={() => {
-                  setLoading(true);
-                  setPage(page - 1);
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted border border-border hover:text-foreground hover:border-border-hover transition-all disabled:opacity-30 disabled:pointer-events-none"
-              >
-                {t("Previous")}
-              </button>
-              <span className="text-xs text-muted px-2">
-                {page} / {pagination.totalPages}
-              </span>
-              <button
-                disabled={page >= pagination.totalPages}
-                onClick={() => {
-                  setLoading(true);
-                  setPage(page + 1);
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted border border-border hover:text-foreground hover:border-border-hover transition-all disabled:opacity-30 disabled:pointer-events-none"
-              >
-                {t("Next")}
-              </button>
-            </div>
-          </div>
+        {pagination && (
+          <Pager
+            page={pagination.page}
+            pageSize={pageSize}
+            total={pagination.total}
+            className="border-t border-border px-4 py-3 sm:px-6"
+            onPage={(next) => {
+              setLoading(true);
+              setPage(next);
+            }}
+            onPageSize={(size) => {
+              setLoading(true);
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
         )}
       </div>
     </div>

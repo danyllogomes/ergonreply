@@ -673,5 +673,16 @@
   "Starting...": "Activando...",
   "Start the SDR on this lead": "Activar el SDR con este lead",
   "See what to do next": "Ver qué hacer ahora",
-  "Waiting for you to start": "Esperando que lo actives"
+  "Waiting for you to start": "Esperando que lo actives",
+  "SDR notes": "Notas del SDR",
+  "Reply the SDR suggests": "Respuesta sugerida por el SDR",
+  "The SDR replies when the lead writes again.": "El SDR responde cuando el lead vuelva a escribir.",
+  "With the SDR": "Con el SDR",
+  "Leads waiting for you": "Leads esperándote",
+  "{count} waiting for the seller": "{count} esperando al vendedor",
+  "Open": "Abrir",
+  "Reply to approve": "Respuesta por aprobar",
+  "Per page": "Por página",
+  "Pages": "Páginas",
+  "You start the SDR on each conversation, from the inbox.": "Activas el SDR en cada conversación, desde la bandeja de entrada."
 }

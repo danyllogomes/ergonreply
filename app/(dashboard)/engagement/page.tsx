@@ -7,6 +7,7 @@
  * each placed in the stage they are in right now.
  */
 
+import { Paged } from "@/components/pagination";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
@@ -204,6 +205,13 @@ export default function EngagementPage() {
         )}
 
         {data && rows.length > 0 && (
+          <Paged
+            items={rows}
+            storageKey="engagement"
+            resetKey={[stage, account, seen, did, sort, query].join("|")}
+            pagerClassName="border-t border-border px-5 py-3"
+          >
+            {(pageRows) => (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
@@ -219,7 +227,7 @@ export default function EngagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((contact) => {
+                {pageRows.map((contact) => {
                   const info = STAGE_INFO[contact.stage];
                   const name = contact.username ?? contact.igUserId;
                   return (
@@ -262,6 +270,8 @@ export default function EngagementPage() {
               </tbody>
             </table>
           </div>
+            )}
+          </Paged>
         )}
       </div>
     </div>

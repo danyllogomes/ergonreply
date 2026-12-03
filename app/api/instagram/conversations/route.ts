@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
+import { prisma } from "@/lib/db/client";
 import {
   getConversations,
   sendDirectMessage,
@@ -23,6 +24,70 @@ export interface ConversationListItem {
     fromMe: boolean;
     createdTime: string | null;
   } | null;
+  /** Where SDR Reply stands with this person, when it knows them. */
+  sdr?: { id: string; status: string; toApprove: boolean } | null;
+}
+
+/**
+ * Mark the conversations SDR Reply is part of, and add the ones it holds that
+ * Instagram's list did not return, so every lead is reachable from the inbox.
+ */
+async function withSdr(
+  accountId: string,
+  conversations: ConversationListItem[]
+): Promise<ConversationListItem[]> {
+  const talks = await prisma.sdrConversation.findMany({
+    where: { agent: { instagramAccountId: accountId } },
+    orderBy: { lastMessageAt: "desc" },
+    take: 300,
+    include: {
+      messages: {
+        where: { status: { not: "DISCARDED" } },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+        select: { role: true, text: true, status: true, createdAt: true },
+      },
+    },
+  });
+  if (talks.length === 0) return conversations;
+
+  const byLead = new Map(talks.map((talk) => [talk.igUserId, talk]));
+  const state = (talk: (typeof talks)[number]) => ({
+    id: talk.id,
+    status: talk.status,
+    toApprove: talk.messages.some(
+      (message) => message.role === "SDR" && message.status !== "SENT"
+    ),
+  });
+  const seen = new Set<string>();
+  const merged = conversations.map((conversation) => {
+    const talk = byLead.get(conversation.contact.id);
+    if (!talk) return conversation;
+    seen.add(talk.igUserId);
+    return { ...conversation, sdr: state(talk) };
+  });
+  for (const talk of talks) {
+    if (seen.has(talk.igUserId)) continue;
+    const last = talk.messages.find(
+      (message) => message.status === "SENT" || message.status === "RECEIVED"
+    );
+    merged.push({
+      id: `sdr:${talk.id}`,
+      contact: { id: talk.igUserId, username: talk.username },
+      updatedTime: talk.lastMessageAt.toISOString(),
+      lastMessage: last
+        ? {
+            text: last.text,
+            fromMe: last.role === "SDR",
+            createdTime: last.createdAt.toISOString(),
+          }
+        : null,
+      sdr: state(talk),
+    });
+  }
+  return merged.sort((a, b) =>
+    (b.updatedTime ?? "").localeCompare(a.updatedTime ?? "")
+  );
 }
 
 export interface ConversationsResponse {
@@ -53,7 +118,7 @@ export async function GET(request: NextRequest) {
 
   if (isSampleAccount(account)) {
     const data: ConversationsResponse = {
-      conversations: getSampleConversations(),
+      conversations: await withSdr(account.id, getSampleConversations()),
       account: {
         id: account.id,
         username: account.username,
@@ -95,7 +160,7 @@ export async function GET(request: NextRequest) {
     });
 
     const data: ConversationsResponse = {
-      conversations,
+      conversations: await withSdr(account.id, conversations),
       account: {
         id: account.id,
         username: account.username,
@@ -174,6 +239,38 @@ export async function POST(request: NextRequest) {
       userId: body.recipientId,
       message: text,
     });
+    // A person answered by hand: the SDR steps back from this conversation
+    // and keeps the reply in its history, in case it is handed back later.
+    const talk = await prisma.sdrConversation.findFirst({
+      where: {
+        igUserId: body.recipientId,
+        agent: { instagramAccountId: account.id },
+      },
+      select: { id: true, status: true },
+    });
+    if (talk) {
+      await prisma.$transaction([
+        prisma.sdrMessage.updateMany({
+          where: { conversationId: talk.id, status: "DRAFT" },
+          data: { status: "DISCARDED" },
+        }),
+        prisma.sdrMessage.create({
+          data: {
+            conversationId: talk.id,
+            role: "SDR",
+            text: text.slice(0, 900),
+            status: "SENT",
+          },
+        }),
+        prisma.sdrConversation.update({
+          where: { id: talk.id },
+          data: {
+            lastMessageAt: new Date(),
+            ...(talk.status === "PAUSED" ? {} : { status: "PAUSED" }),
+          },
+        }),
+      ]);
+    }
     return NextResponse.json({ success: true, data: result });
   } catch (err) {
     console.error("[Conversations] Send error:", err);

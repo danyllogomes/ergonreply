@@ -1,0 +1,143 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/db/client";
+import { DEFAULT_QUESTIONS } from "@/lib/sdr/agent";
+import { aiErrorCode } from "@/lib/sdr/errors";
+import { writeSdrReply } from "@/lib/sdr/handle";
+import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const fail = (error: string, status: number) =>
+  NextResponse.json({ success: false, error }, { status });
+
+export interface SdrThread {
+  id: string;
+  status: string;
+  summary: string | null;
+  answers: Array<{ question: string; answer: string }>;
+  replies: number;
+  maxReplies: number;
+  /** A reply the SDR wrote that a person has not approved yet. */
+  draft: { id: string; text: string; failed: boolean; error: string | null } | null;
+}
+
+async function thread(workspaceId: string, accountId: string, igUserId: string): Promise<SdrThread | null> {
+  const conversation = await prisma.sdrConversation.findFirst({
+    where: { workspaceId, igUserId, agent: { instagramAccountId: accountId } },
+    include: {
+      agent: { select: { maxReplies: true } },
+      messages: {
+        where: { role: "SDR", status: { in: ["DRAFT", "FAILED"] } },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+  if (!conversation) return null;
+  const draft = conversation.messages[0];
+  return {
+    id: conversation.id,
+    status: conversation.status,
+    summary: conversation.summary,
+    answers: Array.isArray(conversation.answers)
+      ? (conversation.answers as Array<{ question: string; answer: string }>)
+      : [],
+    replies: conversation.replies,
+    maxReplies: conversation.agent.maxReplies,
+    draft: draft
+      ? { id: draft.id, text: draft.text, failed: draft.status === "FAILED", error: draft.error }
+      : null,
+  };
+}
+
+/** What the SDR knows about one person of one account, for the inbox. */
+export async function GET(request: NextRequest) {
+  const context = await getCurrentWorkspaceContext();
+  if (!context) return fail("unauthorized", 401);
+  const accountId = request.nextUrl.searchParams.get("instagramAccountId") ?? "";
+  const igUserId = request.nextUrl.searchParams.get("igUserId") ?? "";
+  if (!accountId || !igUserId) return fail("invalid", 400);
+  return NextResponse.json({
+    success: true,
+    data: { sdr: await thread(context.workspaceId, accountId, igUserId) },
+  });
+}
+
+const startSchema = z.object({
+  instagramAccountId: z.string().min(1),
+  igUserId: z.string().min(1).max(120),
+  username: z.string().max(120).nullable().optional(),
+  /** What the inbox shows of the conversation so far, oldest first. */
+  history: z
+    .array(z.object({ fromMe: z.boolean(), text: z.string().max(4000) }))
+    .max(40)
+    .default([]),
+});
+
+/**
+ * A person starts the SDR on a conversation from the inbox. Works on a lead
+ * the SDR never saw: the thread so far becomes its history.
+ */
+export async function POST(request: NextRequest) {
+  const context = await getCurrentWorkspaceContext();
+  if (!context) return fail("unauthorized", 401);
+  const parsed = startSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return fail("invalid", 400);
+  const { instagramAccountId, igUserId, username, history } = parsed.data;
+
+  const account = await prisma.instagramAccount.findFirst({
+    where: { id: instagramAccountId, workspaceId: context.workspaceId },
+    select: { id: true },
+  });
+  if (!account) return fail("not-found", 404);
+
+  // No guidelines saved yet: the SDR still works, on its basic skill.
+  const agent = await prisma.sdrAgent.upsert({
+    where: { instagramAccountId: account.id },
+    create: { workspaceId: context.workspaceId, instagramAccountId: account.id, questions: DEFAULT_QUESTIONS },
+    update: {},
+  });
+
+  const conversation = await prisma.sdrConversation.upsert({
+    where: { agentId_igUserId: { agentId: agent.id, igUserId } },
+    create: {
+      workspaceId: context.workspaceId,
+      agentId: agent.id,
+      igUserId,
+      username: username ?? null,
+      status: "ACTIVE",
+    },
+    update: { status: "ACTIVE", ...(username ? { username } : {}) },
+  });
+
+  const known = await prisma.sdrMessage.count({ where: { conversationId: conversation.id } });
+  if (known === 0) {
+    const lines = history.filter((line) => line.text.trim()).slice(-20);
+    const start = Date.now() - lines.length * 1000;
+    if (lines.length > 0) {
+      await prisma.sdrMessage.createMany({
+        data: lines.map((line, index) => ({
+          conversationId: conversation.id,
+          role: line.fromMe ? "SDR" : "LEAD",
+          text: line.text.trim().slice(0, 900),
+          status: line.fromMe ? "SENT" : "RECEIVED",
+          createdAt: new Date(start + index * 1000),
+        })),
+      });
+    }
+  }
+
+  try {
+    await writeSdrReply(conversation.id, "interactive");
+  } catch (error) {
+    const { code, status } = aiErrorCode(error);
+    if (code === "unavailable") console.error("[sdr] start failed:", error);
+    return fail(code, status);
+  }
+  return NextResponse.json({
+    success: true,
+    data: { sdr: await thread(context.workspaceId, account.id, igUserId) },
+  });
+}

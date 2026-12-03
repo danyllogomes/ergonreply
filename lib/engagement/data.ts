@@ -121,5 +121,5 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
   });
 
   rows.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
-  return { contacts: rows.slice(0, 500), total: rows.length, stages };
+  return { contacts: rows, total: rows.length, stages };
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
+import { prisma } from "@/lib/db/client";
 import {
   getConversationMessages,
   MetaApiError,
@@ -43,6 +44,32 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
       { success: false, error: "Instagram account not connected." },
       { status: 400 }
     );
+  }
+
+  // A conversation only SDR Reply holds: its own record is the history.
+  if (conversationId.startsWith("sdr:")) {
+    const stored = await prisma.sdrMessage.findMany({
+      where: {
+        status: { in: ["RECEIVED", "SENT"] },
+        conversation: {
+          id: conversationId.slice(4),
+          workspaceId,
+          agent: { instagramAccountId: account.id },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+    });
+    const data: ThreadResponse = {
+      messages: stored.map((message) => ({
+        id: message.id,
+        text: message.text,
+        fromMe: message.role === "SDR",
+        fromUsername: null,
+        createdTime: message.createdAt.toISOString(),
+      })),
+    };
+    return NextResponse.json({ success: true, data });
   }
 
   if (isSampleAccount(account)) {

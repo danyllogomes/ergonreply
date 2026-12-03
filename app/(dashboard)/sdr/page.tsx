@@ -137,14 +137,14 @@ function AiPen({
   }
 
   return (
-    <span className="relative">
+    <span className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={t("Write with AI")}
         title={t("Write with AI")}
-        className={`grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent-hover ${open ? "bg-accent-soft text-accent-hover" : ""}`}
+        className={`grid h-9 w-9 place-items-center rounded-lg bg-ai-soft text-ai hover:bg-ai hover:text-white ${open ? "bg-ai text-white" : ""}`}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
           <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" />
@@ -176,7 +176,7 @@ function AiPen({
             type="button"
             onClick={write}
             disabled={busy}
-            className="mt-2 w-full bg-foreground px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            className="mt-2 w-full rounded-lg bg-ai px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
           >
             {busy ? t("Writing...") : t("Write with AI")}
           </button>
@@ -201,7 +201,7 @@ function Bubble({ role, children, faded }: { role: "LEAD" | "SDR"; children: Rea
 }
 
 export default function SdrPage() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const explain = useAiError();
   const [data, setData] = useState<SdrData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -216,10 +216,6 @@ export default function SdrPage() {
   const [chatTurn, setChatTurn] = useState<Turn | null>(null);
   const [chatError, setChatError] = useState<string | null>(null);
 
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [busyMessage, setBusyMessage] = useState<string | null>(null);
-  const [starting, setStarting] = useState<string | null>(null);
-  const [startError, setStartError] = useState<{ id: string; text: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -320,48 +316,9 @@ export default function SdrPage() {
     setChatBusy(false);
   }
 
-  async function act(messageId: string, action: "send" | "discard") {
-    setBusyMessage(messageId);
-    await fetch(`/api/sdr/messages/${messageId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
-    }).catch(() => null);
-    await load();
-    setBusyMessage(null);
-  }
-
-  async function start(conversationId: string) {
-    setStarting(conversationId);
-    setStartError(null);
-    try {
-      const res = await fetch(`/api/sdr/conversations/${conversationId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "ACTIVE" }),
-      });
-      const payload = await res.json();
-      if (!payload.success) setStartError({ id: conversationId, text: explain(String(payload.error)) });
-    } catch {
-      setStartError({ id: conversationId, text: explain("unavailable") });
-    }
-    await load();
-    setStarting(null);
-  }
-
-  async function setStatus(conversationId: string, status: string) {
-    await fetch(`/api/sdr/conversations/${conversationId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    }).catch(() => null);
-    await load();
-  }
-
   if (failed) return <p className="py-16 text-center text-sm text-error">{t("Could not load SDR Reply. Try again in a moment.")}</p>;
   if (!data) return <div className="loading-block h-64" />;
 
-  const conversations = data.conversations.filter((conversation) => conversation.accountId === accountId);
   const chatDone = chatTurn && chatTurn.status !== "ACTIVE";
 
   return (
@@ -414,7 +371,7 @@ export default function SdrPage() {
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 {(
                   [
-                    ["MANUAL", "Only when I start it", "Direct messages wait in the list below until you start the SDR on each one."],
+                    ["MANUAL", "Only when I start it", "You start the SDR on each conversation, from the inbox."],
                     ["AUTO", "On every new direct message", "It joins any direct message that no campaign answered."],
                   ] as const
                 ).map(([trigger, title, hint]) => (
@@ -472,12 +429,12 @@ export default function SdrPage() {
             <div className="block">
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {t("About the business")}
-                {canManage && <AiPen field="businessContext" current={agent.businessContext} businessContext={agent.businessContext} onText={(text) => edit({ businessContext: text })} />}
               </span>
               <span className="mt-0.5 block text-xs text-muted">
                 {t("What you sell, for whom, opening hours, how a sale happens. The SDR only states what is written here.")}
               </span>
-              <textarea
+              <div className="mt-2 flex items-start gap-2">
+                <textarea
                 rows={4}
                 maxLength={2500}
                 value={agent.businessContext}
@@ -485,19 +442,21 @@ export default function SdrPage() {
                 onChange={(event) => edit({ businessContext: event.target.value })}
                 placeholder={t("Example: Car dealership in Curitiba. New and used cars, trade-ins accepted, financing through partner banks. Open Monday to Saturday, 9am to 6pm.")}
                 aria-label={t("About the business")}
-                className={`mt-2 ${field}`}
+                className={field}
               />
+                {canManage && <AiPen field="businessContext" current={agent.businessContext} businessContext={agent.businessContext} onText={(text) => edit({ businessContext: text })} />}
+              </div>
             </div>
 
             <div className="block">
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {t("How it should behave")}
-                {canManage && <AiPen field="guidelines" current={agent.guidelines} businessContext={agent.businessContext} onText={(text) => edit({ guidelines: text })} />}
               </span>
               <span className="mt-0.5 block text-xs text-muted">
                 {t("Tone, what it must never say, when to call a person.")}
               </span>
-              <textarea
+              <div className="mt-2 flex items-start gap-2">
+                <textarea
                 rows={4}
                 maxLength={2500}
                 value={agent.guidelines}
@@ -505,27 +464,31 @@ export default function SdrPage() {
                 onChange={(event) => edit({ guidelines: event.target.value })}
                 placeholder={t("Example: Be casual and brief. Never quote prices or promise discounts. If the lead wants a test drive, hand over to a seller.")}
                 aria-label={t("How it should behave")}
-                className={`mt-2 ${field}`}
+                className={field}
               />
+                {canManage && <AiPen field="guidelines" current={agent.guidelines} businessContext={agent.businessContext} onText={(text) => edit({ guidelines: text })} />}
+              </div>
             </div>
 
             <div className="block">
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {t("Skill: how it conducts the conversation")}
-                {canManage && <AiPen field="skill" current={agent.skill || data.defaultSkill} businessContext={agent.businessContext} onText={(text) => edit({ skill: text })} />}
               </span>
               <span className="mt-0.5 block text-xs text-muted">
                 {t("A basic skill comes ready. Your sales team can calibrate it here later.")}
               </span>
-              <textarea
+              <div className="mt-2 flex items-start gap-2">
+                <textarea
                 rows={8}
                 maxLength={3000}
                 value={agent.skill || data.defaultSkill}
                 disabled={!canManage}
                 onChange={(event) => edit({ skill: event.target.value })}
                 aria-label={t("Skill: how it conducts the conversation")}
-                className={`mt-2 ${field}`}
+                className={field}
               />
+                {canManage && <AiPen field="skill" current={agent.skill || data.defaultSkill} businessContext={agent.businessContext} onText={(text) => edit({ skill: text })} />}
+              </div>
               {canManage && agent.skill.trim() !== "" && agent.skill.trim() !== data.defaultSkill.trim() && (
                 <button type="button" onClick={() => edit({ skill: "" })} className="mt-1 text-xs font-medium text-muted hover:text-foreground">
                   {t("Back to the basic skill")}
@@ -599,8 +562,8 @@ export default function SdrPage() {
               <div className="block">
                 <span className="flex items-center justify-between gap-2 text-sm font-medium">
                   {t("Message when the lead is ready")}
-                  {canManage && <AiPen field="handoffMessage" current={agent.handoffMessage ?? ""} businessContext={agent.businessContext} onText={(text) => edit({ handoffMessage: text })} />}
                 </span>
+                <div className="mt-2 flex items-start gap-2">
                 <input
                   aria-label={t("Message when the lead is ready")}
                   value={agent.handoffMessage ?? ""}
@@ -608,8 +571,10 @@ export default function SdrPage() {
                   disabled={!canManage}
                   onChange={(event) => edit({ handoffMessage: event.target.value })}
                   placeholder={t("Example: Perfect! One of our sellers will message you here in a few minutes.")}
-                  className={`mt-2 ${field}`}
+                  className={field}
                 />
+                {canManage && <AiPen field="handoffMessage" current={agent.handoffMessage ?? ""} businessContext={agent.businessContext} onText={(text) => edit({ handoffMessage: text })} />}
+              </div>
               </div>
               <label className="block">
                 <span className="text-sm font-medium">{t("Replies per lead, at most")}</span>
@@ -727,147 +692,6 @@ export default function SdrPage() {
             </form>
           </section>
         </div>
-      )}
-
-      {/* Real conversations */}
-      {agent && (
-        <section className="panel overflow-hidden">
-          <div className="border-b border-border px-5 py-4">
-            <h2 className="text-base font-semibold tracking-tight">{t("Leads in conversation")}</h2>
-          </div>
-          {conversations.length === 0 && (
-            <p className="px-5 py-12 text-center text-sm text-muted">
-              {saved?.enabled
-                ? t("No lead has written yet. Direct messages show up here as soon as someone writes.")
-                : t("Switch the SDR on and save. Conversations with leads will show up here.")}
-            </p>
-          )}
-          {conversations.map((conversation) => {
-            const status = STATUS[conversation.status] ?? STATUS.ACTIVE;
-            const open = openId === conversation.id;
-            const name = conversation.username ? `@${conversation.username}` : t("Unnamed profile");
-            const pending = conversation.messages.filter((message) => message.role === "SDR" && message.status !== "SENT");
-            return (
-              <div key={conversation.id} className="border-b border-border last:border-0">
-                <button
-                  type="button"
-                  onClick={() => setOpenId(open ? null : conversation.id)}
-                  aria-expanded={open}
-                  className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-surface-hover"
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase">
-                    {(conversation.username ?? "?").charAt(0)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{name}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {conversation.summary ?? conversation.messages.at(-1)?.text ?? ""}
-                    </span>
-                  </span>
-                  {pending.length > 0 && (
-                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">
-                      {t("To approve")}
-                    </span>
-                  )}
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${status.tone}`}>
-                    {t(status.label)}
-                  </span>
-                  <span className="hidden shrink-0 text-xs text-muted sm:block">
-                    {new Date(conversation.lastMessageAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}
-                  </span>
-                </button>
-
-                {open && (
-                  <div className="grid gap-5 bg-background px-5 py-5 lg:grid-cols-[1.3fr_0.7fr]">
-                    <div className="space-y-2.5">
-                      {conversation.messages.map((message) => {
-                        const waiting = message.role === "SDR" && message.status !== "SENT";
-                        return (
-                          <div key={message.id}>
-                            <Bubble role={message.role} faded={waiting}>
-                              {message.text}
-                            </Bubble>
-                            {waiting && (
-                              <div className="mt-1.5 flex items-center justify-end gap-3 text-xs">
-                                {message.status === "FAILED" && (
-                                  <span className="text-error">{t("Could not send")}</span>
-                                )}
-                                <button
-                                  type="button"
-                                  disabled={busyMessage === message.id}
-                                  onClick={() => act(message.id, "discard")}
-                                  className="font-medium text-muted hover:text-foreground"
-                                >
-                                  {t("Discard")}
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={busyMessage === message.id}
-                                  onClick={() => act(message.id, "send")}
-                                  className="bg-accent px-3 py-1 font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-                                >
-                                  {message.status === "FAILED" ? t("Try again") : t("Approve and send")}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="space-y-4 text-sm">
-                      {conversation.answers && conversation.answers.length > 0 && (
-                        <div>
-                          <p className="text-xs font-medium text-muted">{t("What the lead said")}</p>
-                          <ul className="mt-2 space-y-2">
-                            {conversation.answers.map((answer, index) => (
-                              <li key={index}>
-                                <span className="block text-xs text-muted">{answer.question}</span>
-                                <span className="font-medium">{answer.answer}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      <div className="flex flex-wrap gap-2">
-                        {conversation.status === "WAITING" && (
-                          <button
-                            type="button"
-                            disabled={starting === conversation.id}
-                            onClick={() => start(conversation.id)}
-                            className="bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-                          >
-                            {starting === conversation.id ? t("Starting...") : t("Start the SDR on this lead")}
-                          </button>
-                        )}
-                        {conversation.status === "WAITING" ? null : conversation.status === "PAUSED" ? (
-                          <button
-                            type="button"
-                            onClick={() => setStatus(conversation.id, "ACTIVE")}
-                            className="border border-border px-3 py-1.5 text-xs font-semibold hover:border-border-hover"
-                          >
-                            {t("Give it back to the SDR")}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setStatus(conversation.id, "PAUSED")}
-                            className="border border-border px-3 py-1.5 text-xs font-semibold hover:border-border-hover"
-                          >
-                            {t("Take over this conversation")}
-                          </button>
-                        )}
-                      </div>
-                      {startError?.id === conversation.id && <p className="text-xs text-error">{startError.text}</p>}
-                      <p className="text-xs leading-5 text-muted">
-                        {t("{sent} of {max} SDR replies used.", { sent: conversation.replies, max: agent.maxReplies })}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
       )}
     </div>
   );
