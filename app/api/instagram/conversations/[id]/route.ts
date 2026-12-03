@@ -6,6 +6,7 @@ import {
   MetaApiError,
 } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
+import { getSampleMessages, isSampleAccount } from "@/lib/instagram/sample-data";
 
 export interface ThreadMessage {
   id: string;
@@ -42,6 +43,13 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
       { success: false, error: "Instagram account not connected." },
       { status: 400 }
     );
+  }
+
+  if (isSampleAccount(account)) {
+    const data: ThreadResponse = {
+      messages: getSampleMessages(conversationId, account.username),
+    };
+    return NextResponse.json({ success: true, data });
   }
 
   try {

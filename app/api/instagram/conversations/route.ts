@@ -7,6 +7,11 @@ import {
   MetaApiError,
 } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
+import {
+  getSampleConversations,
+  isSampleAccount,
+  SAMPLE_SEND_ERROR,
+} from "@/lib/instagram/sample-data";
 
 export interface ConversationListItem {
   id: string;
@@ -44,6 +49,18 @@ export async function GET(request: NextRequest) {
       { success: false, error: "Instagram account not connected." },
       { status: 400 }
     );
+  }
+
+  if (isSampleAccount(account)) {
+    const data: ConversationsResponse = {
+      conversations: getSampleConversations(),
+      account: {
+        id: account.id,
+        username: account.username,
+        instagramId: account.instagramId,
+      },
+    };
+    return NextResponse.json({ success: true, data });
   }
 
   try {
@@ -138,6 +155,13 @@ export async function POST(request: NextRequest) {
   if (!account) {
     return NextResponse.json(
       { success: false, error: "Instagram account not connected." },
+      { status: 400 }
+    );
+  }
+
+  if (isSampleAccount(account)) {
+    return NextResponse.json(
+      { success: false, error: SAMPLE_SEND_ERROR },
       { status: 400 }
     );
   }

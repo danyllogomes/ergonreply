@@ -3,6 +3,7 @@ import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { getAllUserMedia, getUserMedia } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
+import { getSampleMedia, isSampleAccount } from "@/lib/instagram/sample-data";
 
 export async function GET(request: NextRequest) {
   const workspaceId = await getCurrentWorkspaceId();
@@ -27,6 +28,21 @@ export async function GET(request: NextRequest) {
       },
       { status: 400 }
     );
+  }
+
+  if (isSampleAccount(account)) {
+    const posts = getSampleMedia(account, 300).map((post) => ({
+      id: post.id,
+      caption: post.caption,
+      media_type: post.media_type,
+      media_product_type: post.media_product_type,
+      media_url: post.media_url,
+      thumbnail_url: post.thumbnail_url,
+      timestamp: post.timestamp,
+      like_count: post.like_count,
+      comments_count: post.comments_count,
+    }));
+    return NextResponse.json({ success: true, data: posts, provider: account.provider, limitations: [] });
   }
 
   try {

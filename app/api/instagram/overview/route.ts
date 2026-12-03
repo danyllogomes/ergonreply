@@ -9,6 +9,7 @@ import {
   type InstagramMedia,
 } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
+import { getSampleMedia, isSampleAccount } from "@/lib/instagram/sample-data";
 import {
   ensureFollowerHistory,
   getFollowerHistory,
@@ -121,7 +122,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const accessToken = await createInstagramContext(account);
+    const sample = isSampleAccount(account);
+    // A sample account has no token; everything below reads sample data for it.
+    const accessToken = sample ? null : await createInstagramContext(account);
 
     // `count` is either "all" or a positive integer (last N posts).
     const countParam = request.nextUrl.searchParams.get("count");
@@ -137,7 +140,9 @@ export async function GET(request: NextRequest) {
       ? MAX_POSTS
       : Math.min(requestedCount as number, MAX_POSTS);
 
-    const media = await getAllUserMedia({ context: accessToken, max: target });
+    const sampleMedia = sample ? getSampleMedia(account, target) : null;
+    const media: InstagramMedia[] =
+      sampleMedia ?? (await getAllUserMedia({ context: accessToken!, max: target }));
     const truncated =
       media.length >= MAX_POSTS ||
       (account.provider === "ZERNIO" && media.length >= 25);
@@ -152,13 +157,17 @@ export async function GET(request: NextRequest) {
     const insights = await mapWithConcurrency(
       media,
       INSIGHTS_CONCURRENCY,
-      async (m) => {
+      async (m, index) => {
+        if (sampleMedia) {
+          insightsAvailable = true;
+          return sampleMedia[index].insights;
+        }
         const metrics = isVideoLike(m)
           ? ["views", "reach", "saved", "shares", "total_interactions"]
           : ["reach", "saved", "shares", "total_interactions"];
         try {
           const data = await getMediaInsights({
-            context: accessToken,
+            context: accessToken!,
             mediaId: m.id,
             metrics: metrics,
           });
@@ -228,11 +237,16 @@ export async function GET(request: NextRequest) {
     let followers: number | null = null;
     let followerHistory: FollowerHistoryPoint[] = [];
     try {
-      followers = await ensureFollowerHistory(
-        { id: account.id, instagramId: account.instagramId },
-        accessToken
-      );
+      if (accessToken) {
+        followers = await ensureFollowerHistory(
+          { id: account.id, instagramId: account.instagramId },
+          accessToken
+        );
+      }
       followerHistory = await getFollowerHistory(account.id);
+      if (sample) {
+        followers = followerHistory.at(-1)?.followers ?? null;
+      }
     } catch (err) {
       console.warn(
         "[Instagram Overview] Follower history unavailable:",
