@@ -17,14 +17,14 @@ export const siteClass = `site ${geist.className} ${inter.variable}`;
 export async function SiteHeader({ active }: { active?: string }) {
   const stars = await getGitHubStars();
   const links: NavLink[] = [
-    { label: "How it works", href: "/#how" },
-    { label: "Self-host it", href: "/#setup" },
+    { label: "Como funciona", href: "/#how" },
+    { label: "Como hospedar", href: "/#setup" },
     {
-      label: "Contributors",
+      label: "Contribuidores",
       href: "/contributors",
       current: active === "contributors",
     },
-    { label: "Sponsors", href: "/sponsors", current: active === "sponsors" },
+    { label: "Patrocinadores", href: "/sponsors", current: active === "sponsors" },
   ];
   return <SiteNav links={links} githubUrl={GITHUB_URL} stars={stars} />;
 }
@@ -40,7 +40,7 @@ export function SiteFooter() {
               <span>OpenReply</span>
             </Link>
             <p className="caption-5">
-              Open source Instagram comment-to-DM automation.
+              Automação open source de comentário para DM no Instagram.
             </p>
             <ul className="footer-social">
               <li>
@@ -75,25 +75,25 @@ export function SiteFooter() {
               </li>
             </ul>
           </div>
-          <nav className="footer-cols" aria-label="Footer navigation">
+          <nav className="footer-cols" aria-label="Navegação do rodapé">
             <div className="footer-col">
-              <h4>Project</h4>
+              <h4>Projeto</h4>
               <a href={GITHUB_URL}>GitHub</a>
-              <a href={SETUP_DOCS_URL}>Setup guide</a>
-              <Link href="/templates">Templates</Link>
-              <Link href="/brand">Brand</Link>
+              <a href={SETUP_DOCS_URL}>Guia de instalação</a>
+              <Link href="/templates">Modelos</Link>
+              <Link href="/brand">Marca</Link>
             </div>
             <div className="footer-col">
               <h4>Legal</h4>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
-              <Link href="/data-deletion">Data deletion</Link>
+              <Link href="/privacy">Privacidade</Link>
+              <Link href="/terms">Termos</Link>
+              <Link href="/data-deletion">Exclusão de dados</Link>
             </div>
           </nav>
         </div>
         <div className="footer-bottom caption-5">
           <span>
-            MIT licensed · Built by{" "}
+            Licença MIT · Criado por{" "}
             <a className="link-strong" href="https://diwenhuang.ca">
               Diwen Huang
             </a>
@@ -115,7 +115,7 @@ export function SitePage({
   return (
     <div className={siteClass}>
       <a className="skip button-sm" href="#main">
-        Skip to content
+        Pular para o conteúdo
       </a>
       <SiteHeader active={active} />
       <main id="main">{children}</main>

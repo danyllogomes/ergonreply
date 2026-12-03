@@ -76,7 +76,7 @@ export function Carousel({
             key={index}
             type="button"
             className="carousel-dot"
-            aria-label={`Show ${index + 1} of ${count}`}
+            aria-label={`Mostrar ${index + 1} de ${count}`}
             aria-current={index === active}
             onClick={() => go(index)}
           />

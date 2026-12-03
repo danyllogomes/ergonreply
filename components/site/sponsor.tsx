@@ -9,7 +9,7 @@ export function SponsorCredit({ placement }: { placement: string }) {
       target="_blank"
       rel="sponsored noopener noreferrer"
     >
-      <span>Supported by</span>
+      <span>Com o apoio de</span>
       <span className="sponsor-logo">
         <Image
           src="/brand/zernio-primary.svg"

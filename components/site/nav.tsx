@@ -68,7 +68,7 @@ export function SiteNav({
             <Link
               href="/"
               className="wordmark"
-              aria-label="OpenReply home"
+              aria-label="Página inicial do OpenReply"
               onClick={() => setOpen(false)}
             >
               <LogoMark className="wordmark-mark" />
@@ -79,13 +79,13 @@ export function SiteNav({
               href={githubUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label="View OpenReply on GitHub"
+              aria-label="Ver o OpenReply no GitHub"
             >
               <GithubIcon />
-              {stars !== null && <span>{formatStars(stars)} stars</span>}
+              {stars !== null && <span>{formatStars(stars)} estrelas</span>}
             </a>
           </div>
-          <nav className="nav-links" aria-label="Main navigation">
+          <nav className="nav-links" aria-label="Navegação principal">
             {links.map((link) =>
               link.external ? (
                 <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
@@ -104,17 +104,17 @@ export function SiteNav({
           </nav>
           <div className="nav-cta">
             <Link className="nav-signin" href="/login">
-              Sign in
+              Entrar
             </Link>
             <Link className="btn button-sm nav-get-started" href="/login">
-              Get started <ArrowUpRightIcon />
+              Começar <ArrowUpRightIcon />
             </Link>
             <button
               type="button"
               className="nav-toggle"
               aria-expanded={open}
               aria-controls="nav-panel"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? "Fechar menu" : "Abrir menu"}
               onClick={() => setOpen((value) => !value)}
             >
               <span />
@@ -129,7 +129,7 @@ export function SiteNav({
         data-open={open}
         aria-hidden={!open}
       >
-        <nav className="nav-panel-links" aria-label="Mobile navigation">
+        <nav className="nav-panel-links" aria-label="Navegação no celular">
           {links.map((link, i) =>
             link.external ? (
               <a
@@ -163,7 +163,7 @@ export function SiteNav({
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
           >
-            Get started <ArrowUpRightIcon />
+            Começar <ArrowUpRightIcon />
           </Link>
           <Link
             href="/login"
@@ -171,7 +171,7 @@ export function SiteNav({
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
           >
-            Sign in
+            Entrar
           </Link>
         </div>
       </div>

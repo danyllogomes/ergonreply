@@ -68,15 +68,15 @@ export function PostGraphic({ compact = false }: { compact?: boolean }) {
     <div
       className={`ig-graphic ${compact ? "ig-graphic-compact" : ""}`}
       role="img"
-      aria-label="Post graphic: Comment GUIDE below and I’ll send you the link."
+      aria-label="Arte do post: Comente GUIA aqui embaixo e eu te envio o link."
     >
       <span className="ig-graphic-sun" aria-hidden="true" />
       <span className="ig-graphic-arch" aria-hidden="true" />
-      <span className="ig-graphic-kicker">New drop</span>
+      <span className="ig-graphic-kicker">Novo lançamento</span>
       <span className="ig-graphic-title">
-        Comment GUIDE below and I’ll send you the link.
+        Comente GUIA aqui embaixo e eu te envio o link.
       </span>
-      <span className="ig-graphic-pill">Keyword: GUIDE</span>
+      <span className="ig-graphic-pill">Palavra-chave: GUIA</span>
     </div>
   );
 }
@@ -102,7 +102,7 @@ function Comment({
       <div className="ig-comment-body">
         <p>
           <strong>{name}</strong>
-          {owner && <em className="ig-creator">Creator</em>} {text}
+          {owner && <em className="ig-creator">Criador</em>} {text}
         </p>
         <span>
           {time} · Reply
@@ -121,7 +121,7 @@ function Comment({
 export function InstagramPost({ showReply = true }: { showReply?: boolean }) {
   return (
     <Phone
-      label="Instagram post from sunday.studio with comments asking for the guide"
+      label="Post do Instagram de sunday.studio com comentários pedindo o guia"
       className="phone-post"
     >
       <div className="ig">
@@ -141,28 +141,28 @@ export function InstagramPost({ showReply = true }: { showReply?: boolean }) {
           <BookmarkIcon className="ig-actions-end" />
         </div>
         <div className="ig-caption">
-          <strong>sunday.studio</strong> New drop. Comment GUIDE below and I’ll
-          send you the link.
+          <strong>sunday.studio</strong> Novo lançamento. Comente GUIA aqui
+          embaixo e eu te envio o link.
         </div>
         <div className="ig-comments">
           <Comment
             name="maya.creates"
             tone="#7a5c8a"
-            text="GUIDE! need this 😍"
+            text="GUIA! preciso disso 😍"
             time="2m"
           />
           <Comment
             name="jordan.wells"
             tone="#4a6b73"
-            text="GUIDE please"
+            text="GUIA por favor"
             time="1m"
           />
           {showReply && (
             <Comment
               name="sunday.studio"
               tone="#5b4636"
-              text="@maya.creates Sent! Check your DMs."
-              time="Just now"
+              text="@maya.creates Enviado! Olha a sua DM."
+              time="Agora"
               owner
               liked
             />
@@ -180,7 +180,7 @@ export function DmHeader({ name = "sunday.studio" }: { name?: string }) {
       <Avatar letter={name[0].toUpperCase()} tone="#5b4636" size={32} />
       <div className="dm-header-text">
         <strong>{name}</strong>
-        <span>Active now</span>
+        <span>Online agora</span>
       </div>
       <PhoneIcon />
       <VideoIcon />
@@ -195,7 +195,7 @@ export function DmComposer() {
       <span className="dm-composer-cam">
         <CameraIcon />
       </span>
-      <span className="dm-composer-input">Message...</span>
+      <span className="dm-composer-input">Mensagem...</span>
       <MicrophoneIcon />
       <ImageSqIcon />
       <SmileyIcon />
@@ -226,28 +226,28 @@ function CardMessage({
 export function InstagramDm({ followGate = false }: { followGate?: boolean }) {
   return (
     <Phone
-      label="Instagram direct message from sunday.studio with a link button"
+      label="Mensagem direta do Instagram de sunday.studio com um botão de link"
       className="phone-dm"
     >
       <div className="ig dm">
         <DmHeader />
         <div className="dm-thread">
-          <div className="dm-time">Today 9:41 AM</div>
+          <div className="dm-time">Hoje 9:41</div>
           <div className="dm-reply-ref">
-            <span>sunday.studio replied to your comment</span>
-            <em>“GUIDE! need this 😍”</em>
+            <span>sunday.studio respondeu ao seu comentário</span>
+            <em>“GUIA! preciso disso 😍”</em>
           </div>
           {followGate ? (
             <>
-              <CardMessage buttons={["I’m following"]}>
-                Hey maya.creates! Follow @sunday.studio, then tap below and
-                I’ll send the link.
+              <CardMessage buttons={["Já estou seguindo"]}>
+                Oi, maya.creates! Siga @sunday.studio, toque aqui embaixo e eu
+                te envio o link.
               </CardMessage>
-              <div className="dm-out">I’m following</div>
+              <div className="dm-out">Já estou seguindo</div>
             </>
           ) : null}
-          <CardMessage buttons={["Shop the new drop"]}>
-            Hey maya.creates! Here’s the link 👇
+          <CardMessage buttons={["Comprar o lançamento"]}>
+            Oi, maya.creates! Aqui está o link 👇
           </CardMessage>
         </div>
         <DmComposer />
@@ -277,15 +277,15 @@ export function DmBubbles({
     return (
       <div className="dm-mini">
         <div className="dm-story-ref">
-          <span>You replied to their story</span>
+          <span>Você respondeu ao story</span>
           <span className="dm-story-thumb" aria-hidden="true">
             <i />
             <b />
           </span>
         </div>
-        <div className="dm-in">GUIDE</div>
-        <CardMessage buttons={["Shop the new drop"]}>
-          Hey maya.creates! Here’s the link 👇
+        <div className="dm-in">GUIA</div>
+        <CardMessage buttons={["Comprar o lançamento"]}>
+          Oi, maya.creates! Aqui está o link 👇
         </CardMessage>
       </div>
     );
@@ -293,12 +293,12 @@ export function DmBubbles({
   if (variant === "follow") {
     return (
       <div className="dm-mini">
-        <CardMessage buttons={["I’m following"]}>
-          Follow @sunday.studio, then tap below and I’ll send the link.
+        <CardMessage buttons={["Já estou seguindo"]}>
+          Siga @sunday.studio, toque aqui embaixo e eu te envio o link.
         </CardMessage>
-        <div className="dm-out">I’m following</div>
-        <CardMessage buttons={["Shop the new drop"]}>
-          Thanks for following! Here’s the link 👇
+        <div className="dm-out">Já estou seguindo</div>
+        <CardMessage buttons={["Comprar o lançamento"]}>
+          Obrigado por seguir! Aqui está o link 👇
         </CardMessage>
       </div>
     );
@@ -306,11 +306,11 @@ export function DmBubbles({
   return (
     <div className="dm-mini">
       <div className="dm-reply-ref">
-        <span>sunday.studio replied to your comment</span>
-        <em>“GUIDE! need this 😍”</em>
+        <span>sunday.studio respondeu ao seu comentário</span>
+        <em>“GUIA! preciso disso 😍”</em>
       </div>
-      <CardMessage buttons={["Shop the new drop", "Read the guide"]}>
-        Hey maya.creates! Here’s the link 👇
+      <CardMessage buttons={["Comprar o lançamento", "Ler o guia"]}>
+        Oi, maya.creates! Aqui está o link 👇
       </CardMessage>
     </div>
   );
@@ -319,16 +319,16 @@ export function DmBubbles({
 /** Instagram inbox list, used for the inbox feature. */
 export function InboxList() {
   const rows = [
-    ["M", "maya.creates", "Thanks! Got it 🙌", "2m", "#7a5c8a", true],
-    ["J", "jordan.wells", "Is this still in stock?", "14m", "#4a6b73", true],
-    ["T", "tessa.lin", "You: Here’s the link 👇", "1h", "#8a5c4a", false],
-    ["R", "rafael.n", "Sent a reel", "3h", "#5c7a4a", false],
+    ["M", "maya.creates", "Obrigada! Recebi 🙌", "2 min", "#7a5c8a", true],
+    ["J", "jordan.wells", "Ainda tem em estoque?", "14 min", "#4a6b73", true],
+    ["T", "tessa.lin", "Você: Aqui está o link 👇", "1h", "#8a5c4a", false],
+    ["R", "rafael.n", "Enviou um reel", "3h", "#5c7a4a", false],
   ] as const;
   return (
     <div className="inbox-mini">
       <div className="inbox-mini-head">
-        <strong>Messages</strong>
-        <span>Primary</span>
+        <strong>Mensagens</strong>
+        <span>Principal</span>
       </div>
       {rows.map(([letter, name, preview, time, tone, unread]) => (
         <div key={name} className="inbox-row">

@@ -18,14 +18,6 @@ export function proxy(request: NextRequest) {
   );
   const isAuthenticated = hasSessionCookie(request);
 
-  // This instance has no public landing page: the root goes to the dashboard,
-  // which sends a visitor without a session on to the login page.
-  if (pathname === "/") {
-    return NextResponse.redirect(
-      new URL(isAuthenticated ? "/dashboard" : "/login", request.url)
-    );
-  }
-
   if (isProtected && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
@@ -43,6 +35,5 @@ export const config = {
     "/automations/:path*",
     "/logs/:path*",
     "/settings/:path*",
-    "/",
   ],
 };
