@@ -3,16 +3,11 @@ import { redirect } from "next/navigation";
 import { auth, CREDENTIALS_PROVIDER_ID, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
-import { DemoNotice } from "@/components/demo-notice";
-import { isPublicDemoHost } from "@/lib/env";
 import { LogoMark } from "@/components/site/logo";
 import { siteClass } from "@/components/site/shell";
 import Link from "next/link";
-import { ArrowUpRightIcon, CaretLeftIcon } from "@/components/site/icons";
+import { CaretLeftIcon } from "@/components/site/icons";
 import "../site.css";
-
-const GITHUB_URL = "https://github.com/diwenne/openreply";
-const SETUP_DOCS_URL = `${GITHUB_URL}/blob/main/docs/setup.md`;
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -32,34 +27,6 @@ export default async function LoginPage({
   }>;
 }) {
   const { t } = await getI18n();
-  if (await isPublicDemoHost()) {
-    return (
-      <div className={`${siteClass} auth`}>
-        <Link href="/" className="auth-back body-5">
-          <CaretLeftIcon /> Back to home
-        </Link>
-        <div className="auth-card">
-          <div>
-            <div className="auth-head">
-              <h1 className="heading-5">{t("Sign-in is off on this demo")}</h1>
-              <p className="body-6">
-                {t("This is the public demo — it doesn’t create real accounts or send DMs. To use OpenReply for real, clone it and run your own instance with your own Meta app and domain.")}
-              </p>
-            </div>
-            <a
-              href={SETUP_DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-primary button-md"
-            >
-              {t("Clone it yourself")} <ArrowUpRightIcon />
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const params = await searchParams;
   const failed = params.error === "1";
   const selectedTemplate = getCampaignTemplate(params.template);
@@ -103,7 +70,6 @@ export default async function LoginPage({
         <CaretLeftIcon /> {t("Back to home")}
       </Link>
       <div style={{ width: "100%", maxWidth: 416 }}>
-        <DemoNotice variant="panel" />
         <div className="auth-card">
           <div>
             <div className="auth-head">

@@ -57,7 +57,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   ).slice(0, 3);
 
   return (
-    <SitePage active="templates">
+    <SitePage>
       <section className="wrap page-hero">
         <Link href="/templates" className="link button-sm back-link" style={{ display: "inline-flex" }}>
           <CaretLeftIcon /> Back to templates

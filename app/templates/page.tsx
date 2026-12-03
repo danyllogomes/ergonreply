@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function TemplatesPage() {
   return (
-    <SitePage active="templates">
+    <SitePage>
       <section className="wrap page-hero">
         <div className="page-hero-grid">
           <div>

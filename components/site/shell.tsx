@@ -1,32 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { geist, inter } from "./font";
-import {
-  GITHUB_URL,
-  SETUP_DOCS_URL,
-  getGitHubStars,
-} from "./github";
-import { DiscordIcon, GithubIcon, XLogoIcon } from "./icons";
 import { LogoMark } from "./logo";
 import { SiteNav, type NavLink } from "./nav";
-import { SponsorCredit } from "./sponsor";
 import "@/app/site.css";
 
 export const siteClass = `site ${geist.className} ${inter.variable}`;
 
-export async function SiteHeader({ active }: { active?: string }) {
-  const stars = await getGitHubStars();
+export function SiteHeader() {
   const links: NavLink[] = [
     { label: "Como funciona", href: "/#how" },
-    { label: "Como hospedar", href: "/#setup" },
-    {
-      label: "Contribuidores",
-      href: "/contributors",
-      current: active === "contributors",
-    },
-    { label: "Patrocinadores", href: "/sponsors", current: active === "sponsors" },
+    { label: "Recursos", href: "/#features" },
   ];
-  return <SiteNav links={links} githubUrl={GITHUB_URL} stars={stars} />;
+  return <SiteNav links={links} />;
 }
 
 export function SiteFooter() {
@@ -40,48 +26,14 @@ export function SiteFooter() {
               <span>OpenReply</span>
             </Link>
             <p className="caption-5">
-              Automação open source de comentário para DM no Instagram.
+              Automação de comentário para DM no Instagram.
             </p>
-            <ul className="footer-social">
-              <li>
-                <a
-                  href="https://github.com/diwennee"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                >
-                  <GithubIcon />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://x.com/diwennee"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="X"
-                >
-                  <XLogoIcon />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://discord.gg/p8DCB3USpM"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Discord"
-                >
-                  <DiscordIcon />
-                </a>
-              </li>
-            </ul>
           </div>
           <nav className="footer-cols" aria-label="Navegação do rodapé">
             <div className="footer-col">
-              <h4>Projeto</h4>
-              <a href={GITHUB_URL}>GitHub</a>
-              <a href={SETUP_DOCS_URL}>Guia de instalação</a>
+              <h4>Produto</h4>
+              <Link href="/#how">Como funciona</Link>
               <Link href="/templates">Modelos</Link>
-              <Link href="/brand">Marca</Link>
             </div>
             <div className="footer-col">
               <h4>Legal</h4>
@@ -91,33 +43,18 @@ export function SiteFooter() {
             </div>
           </nav>
         </div>
-        <div className="footer-bottom caption-5">
-          <span>
-            Licença MIT · Criado por{" "}
-            <a className="link-strong" href="https://diwenhuang.ca">
-              Diwen Huang
-            </a>
-          </span>
-          <SponsorCredit placement="landing-footer" />
-        </div>
       </div>
     </footer>
   );
 }
 
-export function SitePage({
-  children,
-  active,
-}: {
-  children: ReactNode;
-  active?: string;
-}) {
+export function SitePage({ children }: { children: ReactNode }) {
   return (
     <div className={siteClass}>
       <a className="skip button-sm" href="#main">
         Pular para o conteúdo
       </a>
-      <SiteHeader active={active} />
+      <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
     </div>

@@ -67,8 +67,8 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">Contact</h2>
         <p className="mt-3">
-          For privacy questions, contact the repository owner through GitHub or
-          the support email configured for the hosted OpenReply service.
+          For privacy questions, contact the support email of the OpenReply
+          service.
         </p>
       </section>
     </LegalShell>

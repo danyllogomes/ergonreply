@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { GITHUB_API_REPO, parseStars } from "./github-shared";
 import { LogoMark } from "./logo";
-import { ArrowUpRightIcon, GithubIcon } from "./icons";
+import { ArrowUpRightIcon } from "./icons";
 
 export interface NavLink {
   label: string;
@@ -13,39 +12,8 @@ export interface NavLink {
   current?: boolean;
 }
 
-function formatStars(count: number): string {
-  return count >= 1000 ? `${(count / 1000).toFixed(1)}K` : count.toLocaleString();
-}
-
-export function SiteNav({
-  links,
-  githubUrl,
-  stars: serverStars,
-}: {
-  links: NavLink[];
-  githubUrl: string;
-  stars: number | null;
-}) {
+export function SiteNav({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
-  // The server could not reach GitHub (rate limited, usually), so ask from the
-  // visitor's browser instead.
-  const [browserStars, setBrowserStars] = useState<number | null>(null);
-  const stars = serverStars ?? browserStars;
-
-  useEffect(() => {
-    if (serverStars !== null) return;
-    let cancelled = false;
-    fetch(GITHUB_API_REPO, { headers: { Accept: "application/vnd.github+json" } })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const count = parseStars(data);
-        if (!cancelled && count !== null) setBrowserStars(count);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [serverStars]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,16 +42,6 @@ export function SiteNav({
               <LogoMark className="wordmark-mark" />
               <span>OpenReply</span>
             </Link>
-            <a
-              className="nav-stars"
-              href={githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Ver o OpenReply no GitHub"
-            >
-              <GithubIcon />
-              {stars !== null && <span>{formatStars(stars)} estrelas</span>}
-            </a>
           </div>
           <nav className="nav-links" aria-label="Navegação principal">
             {links.map((link) =>
