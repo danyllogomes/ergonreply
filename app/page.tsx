@@ -1,4 +1,5 @@
 import { ScrollStory } from "@/components/site/scroll-story";
+import { SdrStory } from "@/components/site/sdr-story";
 import type { Metadata } from "next";
 import {
   ArrowDownIcon,
@@ -127,6 +128,9 @@ export default function Home() {
 
         {/* The whole flow, told by the scroll bar */}
         <ScrollStory />
+
+        {/* SDR Reply at work */}
+        <SdrStory />
 
         {/* How it works */}
         <section id="how" className="section wrap" style={{ scrollMarginTop: 96 }}>
