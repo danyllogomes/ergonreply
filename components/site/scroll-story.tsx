@@ -34,7 +34,6 @@ function stepFor(progress: number) {
 
 export function ScrollStory() {
   const sectionRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const postRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const outRef = useRef<SVGPathElement>(null);
@@ -45,13 +44,12 @@ export function ScrollStory() {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const stage = stageRef.current;
     const post = postRef.current;
     const panel = panelRef.current;
     const out = outRef.current;
     const back = backRef.current;
     const plane = planeRef.current;
-    if (!section || !stage || !post || !panel || !out || !back || !plane) return;
+    if (!section || !post || !panel || !out || !back || !plane) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
@@ -59,7 +57,7 @@ export function ScrollStory() {
     // The two flight paths run between the facing edges of the post and the
     // panel, wherever the layout has put them (side by side, or stacked).
     const layout = () => {
-      const s = stage.getBoundingClientRect();
+      const s = (out.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
       const a = post.getBoundingClientRect();
       const b = panel.getBoundingClientRect();
       const stacked = b.top >= a.bottom - 8;
@@ -122,7 +120,10 @@ export function ScrollStory() {
     // is an ordinary block showing the finished state.
     frame = requestAnimationFrame(() => {
       setPinned(true);
-      requestAnimationFrame(relayout);
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        relayout();
+      });
     });
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", relayout);
@@ -142,7 +143,7 @@ export function ScrollStory() {
       className={`story ${pinned ? "story-pinned" : ""}`}
       aria-label="Como um comentário vira uma conversa"
     >
-      <div ref={stageRef} className="story-stage">
+      <div className="story-stage">
         <div className="story-head">
           <p className="story-count">
             {String(step + 1).padStart(2, "0")} <span>/ {String(STEPS.length).padStart(2, "0")}</span>
