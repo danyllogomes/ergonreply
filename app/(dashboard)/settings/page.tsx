@@ -106,10 +106,6 @@ export default function SettingsPage() {
   }
 
   const accounts = data?.instagramAccounts ?? [];
-  const canManageMembers =
-    membersData?.currentUserRole === "OWNER" ||
-    membersData?.currentUserRole === "ADMIN";
-
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Surfaces the ?instagram= code the OAuth routes redirect back with.
