@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import CampaignPreview, { type PreviewTab } from "@/components/campaign-preview";
+import { CampaignAiSummary } from "@/components/ai-panels";
 
 interface Campaign {
   id: string;
@@ -193,6 +194,8 @@ export default function CampaignDetailPage() {
             {campaign.isActive ? t("LIVE") : t("Paused")}
           </span>
         </div>
+
+        <CampaignAiSummary automationId={campaign.id} />
 
         <Summary title={t("When someone comments on")}>
           <div className="flex items-center gap-3">

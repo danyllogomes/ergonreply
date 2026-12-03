@@ -40,6 +40,7 @@ import {
   type InstagramContext,
 } from "@/lib/instagram/provider";
 import { matchKeywords } from "@/lib/utils/keyword-matcher";
+import { commentAsksForOffer } from "@/lib/ai/intent";
 
 // Only consider comments from the last few days — older ones are outside
 // Instagram's private-reply window anyway, so a DM to them would just fail.
@@ -88,6 +89,9 @@ export async function reconcileComments(): Promise<void> {
       matchAnyWord: true,
       keywords: true,
       wholeWordMatch: true,
+      aiIntentMatch: true,
+      goal: true,
+      dmMessage: true,
       publicReplyEnabled: true,
       workspaceId: true,
       instagramAccount: {
@@ -140,6 +144,10 @@ async function sweepCampaign({
     matchAnyWord: boolean;
     keywords: string[];
     wholeWordMatch: boolean;
+    aiIntentMatch: boolean;
+    goal: string | null;
+    dmMessage: string;
+    workspaceId: string;
     publicReplyEnabled: boolean;
     instagramAccount: {
       id: string;
@@ -218,29 +226,40 @@ async function sweepCampaign({
 
     // Keep only comments that (a) aren't the account's own, (b) match the
     // keyword, and (c) have no reply from the account owner yet.
-    const needsAction = comments.filter((c) => {
+    const needsAction: InstagramComment[] = [];
+    for (const c of comments) {
       const authorId = c.from?.id;
-      if (!authorId || authorId === account.instagramId) return false;
+      if (!authorId || authorId === account.instagramId) continue;
 
-      const matched = automation.matchAnyWord
+      const ownerReplied = (c.replies?.data ?? []).some(
+        (r) => r.from?.id === account.instagramId
+      );
+
+      let matched = automation.matchAnyWord
         ? true
         : matchKeywords(
             c.text ?? "",
             automation.keywords,
             automation.wholeWordMatch
           ).matched;
-      if (!matched) return false;
+      // Same rule as the worker: a comment that asks for the offer without the
+      // keyword counts when the campaign allows it. Asked only for comments
+      // still waiting for an answer, and the answer is remembered per comment.
+      if (!matched && automation.aiIntentMatch && !ownerReplied) {
+        matched = await commentAsksForOffer(automation, {
+          id: c.id,
+          text: c.text ?? "",
+        });
+      }
+      if (!matched) continue;
       stat.matched += 1;
 
-      const ownerReplied = (c.replies?.data ?? []).some(
-        (r) => r.from?.id === account.instagramId
-      );
       if (ownerReplied) {
         stat.alreadyReplied += 1;
-        return false;
+        continue;
       }
-      return true;
-    });
+      needsAction.push(c);
+    }
     if (needsAction.length === 0) continue;
 
     // Second guard against races: skip comments this campaign has already fully

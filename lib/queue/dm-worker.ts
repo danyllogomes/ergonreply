@@ -40,6 +40,7 @@ import {
   type InstagramContext,
 } from "@/lib/instagram/provider";
 import { matchKeywords } from "@/lib/utils/keyword-matcher";
+import { AI_MATCH_LABEL, commentAsksForOffer } from "@/lib/ai/intent";
 import {
   ACCOUNT_BLOCK_PAUSE_MS,
   pauseDMSends,
@@ -437,13 +438,24 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
 
   for (const automation of automations) {
     // "Any word" campaigns fire on every comment; otherwise require a keyword hit.
-    const matchResult = automation.matchAnyWord
+    let matchResult = automation.matchAnyWord
       ? { matched: true, matchedKeyword: null }
       : matchKeywords(
           commentText,
           automation.keywords,
           automation.wholeWordMatch
         );
+
+    // No keyword, but the campaign also accepts comments that plainly ask for
+    // the offer. The account's own comments never count.
+    if (
+      !matchResult.matched &&
+      automation.aiIntentMatch &&
+      commenterId !== instagramAccountId &&
+      (await commentAsksForOffer(automation, { id: commentId, text: commentText }))
+    ) {
+      matchResult = { matched: true, matchedKeyword: AI_MATCH_LABEL };
+    }
 
     if (!matchResult.matched) {
       continue;

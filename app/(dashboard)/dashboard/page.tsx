@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import StatCard from "@/components/stat-card";
 import StatusBadge from "@/components/status-badge";
+import { AiRecommendations } from "@/components/ai-panels";
 
 interface DashboardStats {
   userName: string | null;
@@ -126,6 +127,8 @@ export default function DashboardPage() {
         <StatCard label={t("Clicks")} value={stats?.clicksThisMonth ?? 0} />
         <StatCard label={t("CTR")} value={`${stats?.ctrThisMonth ?? 0}%`} />
       </div>
+
+      <AiRecommendations />
 
       {/* Chart + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-6 gap-4 sm:gap-6">

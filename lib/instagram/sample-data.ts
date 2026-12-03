@@ -238,3 +238,49 @@ export function getSampleMessages(
     createdTime: new Date(end - (count - 1 - position) * 4 * 60 * 1000).toISOString(),
   }));
 }
+
+const SAMPLE_COMMENTS: Array<{ username: string; text: string }> = [
+  { username: "ana.souza", text: "Como faço pra receber?" },
+  { username: "bruno.lima", text: "Quanto custa o plano mensal?" },
+  { username: "carla.mendes", text: "Amei esse conteúdo, muito útil 👏" },
+  { username: "diego.rocha_br", text: "Tenho interesse, pode me mandar?" },
+  { username: "fernanda.alves", text: "Comentei ontem e até agora não recebi nada no direct" },
+  { username: "gabriel.costa", text: "@joao.pedro olha isso aqui" },
+  { username: "helena.martins.adv", text: "Funciona para escritório de advocacia?" },
+  { username: "igor.santos", text: "🔥🔥🔥" },
+  { username: "ganhe.seguidores.ja", text: "Ganhe 10 mil seguidores em 24h, link no meu perfil!!!" },
+  { username: "julia.ferreira", text: "Melhor explicação que já vi sobre o assunto" },
+  { username: "lucas.oliveira", text: "Vocês atendem em Recife?" },
+  { username: "mariana.dias", text: "Manda o link por favor" },
+  { username: "nathalia.reis", text: "O link que chegou pra mim está dando erro" },
+  { username: "otavio.pires", text: "Tem versão para quem está começando do zero?" },
+  { username: "paula.ribeiro", text: "Obrigada por compartilhar 🙏" },
+  { username: "renda.extra.oficial", text: "Trabalhe de casa e ganhe R$ 500 por dia, me chama" },
+  { username: "rafael.teixeira", text: "Achei o preço alto para o que entrega" },
+  { username: "sabrina.lopes", text: "Quero muito!" },
+  { username: "thiago.barros", text: "Até quando vai a promoção?" },
+  { username: "vanessa.cardoso", text: "Salvei pra ver depois" },
+  { username: "wesley.nunes", text: "Dá pra parcelar?" },
+  { username: "yasmin.moraes", text: "Top demais, parabéns pelo trabalho" },
+  { username: "andre.vieira", text: "Já sou cliente e o suporte demorou 3 dias pra me responder" },
+  { username: "bianca.farias", text: "Me manda também 🙋‍♀️" },
+];
+
+export interface SampleComment {
+  id: string;
+  text: string;
+  username: string;
+  timestamp: string;
+}
+
+/** Comments under a sample post, newest first. */
+export function getSampleComments(mediaId: string): SampleComment[] {
+  const random = generator(mediaId);
+  const now = Date.now();
+  return SAMPLE_COMMENTS.map((comment, index) => ({
+    id: `${mediaId}_comment_${index + 1}`,
+    text: comment.text,
+    username: comment.username,
+    timestamp: new Date(now - (index * 3 + random() * 3) * HOUR).toISOString(),
+  }));
+}

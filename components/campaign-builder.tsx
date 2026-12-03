@@ -14,6 +14,7 @@
 
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useMemo, useState } from "react";
+import { AiButton, askAi, ToneChips, useAiError } from "@/components/ai-tools";
 import { useRouter } from "next/navigation";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import PostPicker from "@/components/post-picker";
@@ -38,6 +39,8 @@ interface LoadedCampaign {
   keywords: string[];
   matchAnyWord: boolean;
   wholeWordMatch?: boolean;
+  aiIntentMatch?: boolean;
+  goal?: string | null;
   dmTriggerEnabled: boolean;
   dmMessage: string;
   openingDmEnabled: boolean;
@@ -161,6 +164,14 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   const [matchMode, setMatchMode] = useState<MatchMode>("specific");
   const [keywordText, setKeywordText] = useState("");
   const [wholeWordMatch, setWholeWordMatch] = useState(true);
+  const [aiIntentMatch, setAiIntentMatch] = useState(false);
+  // What the campaign is for. Feeds every AI helper on this page.
+  const [goal, setGoal] = useState("");
+  const [aiBusy, setAiBusy] = useState<"campaign" | "keywords" | "replies" | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiDrafted, setAiDrafted] = useState(false);
+  const [keywordIdeas, setKeywordIdeas] = useState<string[]>([]);
+  const explainAiError = useAiError();
   const [dmTriggerEnabled, setDmTriggerEnabled] = useState(false);
 
   const [publicReplyEnabled, setPublicReplyEnabled] = useState(false);
@@ -263,6 +274,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
         setMatchMode(c.matchAnyWord ? "any" : "specific");
         setKeywordText(c.keywords.join(", "));
         setWholeWordMatch(c.wholeWordMatch ?? true);
+        setAiIntentMatch(c.aiIntentMatch ?? false);
+        setGoal(c.goal ?? "");
         setDmTriggerEnabled(c.dmTriggerEnabled ?? false);
         setPublicReplyEnabled(c.publicReplyEnabled);
         setPublicReplyMessages(
@@ -388,6 +401,89 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
     setDmMessage((cur) => (cur.includes("{link}") ? cur : `${cur.trim()} {link}`.trim()));
   }
 
+  async function writeCampaignWithAi() {
+    if (
+      dmMessage.trim() &&
+      !confirm(t("Replace the messages already written with a new AI draft?"))
+    ) {
+      return;
+    }
+    setAiBusy("campaign");
+    setAiError(null);
+    const result = await askAi<{
+      name: string;
+      keywords: string[];
+      publicReplies: string[];
+      dmMessage: string;
+      linkButtonLabel: string;
+      openingDmMessage: string;
+      openingDmButtonLabel: string;
+      followPromptMessage: string;
+      followPromptButtonLabel: string;
+      followUpMessage: string;
+    }>({
+      action: "campaign",
+      goal,
+      postCaption: postCaption || undefined,
+      username,
+    });
+    setAiBusy(null);
+    if (!result.ok) return setAiError(explainAiError(result.error));
+
+    const draft = result.data;
+    if (!name.trim()) setName(draft.name);
+    if (draft.keywords.length) {
+      setMatchMode("specific");
+      setKeywordText(draft.keywords.join(", "));
+    }
+    if (draft.publicReplies.length) {
+      setPublicReplyEnabled(true);
+      setPublicReplyMessages(draft.publicReplies);
+    }
+    setDmMessage(draft.dmMessage);
+    if (draft.linkButtonLabel) setLinkButtonLabel(draft.linkButtonLabel);
+    // Written even while their switches are off, so turning one on shows a
+    // message that already matches the rest of the campaign.
+    setOpeningDmMessage(draft.openingDmMessage);
+    setOpeningDmButtonLabel(draft.openingDmButtonLabel);
+    setFollowPromptMessage(draft.followPromptMessage);
+    if (draft.followPromptButtonLabel) setFollowPromptButtonLabel(draft.followPromptButtonLabel);
+    setFollowUpMessage(draft.followUpMessage);
+    setKeywordIdeas([]);
+    setAiDrafted(true);
+  }
+
+  async function suggestKeywordsWithAi() {
+    setAiBusy("keywords");
+    setAiError(null);
+    const result = await askAi<{ keywords: string[] }>({
+      action: "keywords",
+      goal: goal || undefined,
+      postCaption: postCaption || undefined,
+      existing: keywords,
+    });
+    setAiBusy(null);
+    if (!result.ok) return setAiError(explainAiError(result.error));
+    setKeywordIdeas(result.data.keywords);
+  }
+
+  async function writeRepliesWithAi() {
+    const written = publicReplyMessages.map((m) => m.trim()).filter(Boolean);
+    if (written.length >= 10) return;
+    setAiBusy("replies");
+    setAiError(null);
+    const result = await askAi<{ replies: string[] }>({
+      action: "replies",
+      goal: goal || undefined,
+      postCaption: postCaption || undefined,
+      existing: written,
+      count: Math.min(5, 10 - written.length),
+    });
+    setAiBusy(null);
+    if (!result.ok) return setAiError(explainAiError(result.error));
+    setPublicReplyMessages([...written, ...result.data.replies].slice(0, 10));
+  }
+
   async function handleSubmit(activeValue: boolean) {
     setError(null);
 
@@ -412,6 +508,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
       matchAnyWord: matchMode === "any",
       keywords: matchMode === "any" ? [] : keywords,
       wholeWordMatch,
+      aiIntentMatch: matchMode === "specific" && aiIntentMatch,
+      goal: goal.trim() || null,
       dmTriggerEnabled,
       dmMessage,
       openingDmEnabled,
@@ -642,6 +740,34 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           </div>
         )}
 
+        <div className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-3">
+          <label className="text-sm font-semibold text-foreground">
+            <span aria-hidden>✦</span> {t("Create with AI")}
+          </label>
+          <textarea
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
+            placeholder={t("What is this campaign for? e.g. get sign-ups for Thursday's free class")}
+            rows={3}
+            maxLength={600}
+            className="w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none"
+          />
+          <AiButton
+            variant="solid"
+            onClick={writeCampaignWithAi}
+            busy={aiBusy === "campaign"}
+            disabled={goal.trim().length < 8 || aiBusy !== null}
+          >
+            {t("Write the campaign")}
+          </AiButton>
+          <p className="text-xs text-muted">
+            {aiDrafted
+              ? t("Draft ready: keywords, replies and messages are filled in below. Review them before you publish.")
+              : t("Fills in the keywords, the public replies and every message. Picking the post first gives a better result.")}
+          </p>
+          {aiError && <p className="text-xs text-error">{aiError}</p>}
+        </div>
+
         <div className="space-y-3">
           <label className="text-sm font-semibold text-foreground">
             {t("Campaign name")}{" "}
@@ -719,6 +845,47 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                 className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none"
               />
               <p className="text-xs text-muted">{t("Use commas to separate words")}</p>
+              <div className="flex flex-wrap items-center gap-1.5 py-1">
+                <AiButton
+                  onClick={suggestKeywordsWithAi}
+                  busy={aiBusy === "keywords"}
+                  disabled={aiBusy !== null || (!goal.trim() && !postCaption.trim())}
+                >
+                  {t("Suggest keywords")}
+                </AiButton>
+                {keywordIdeas.map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    onClick={() => {
+                      setKeywordText(keywords.length ? `${keywords.join(", ")}, ${idea}` : idea);
+                      setKeywordIdeas((prev) => prev.filter((k) => k !== idea));
+                    }}
+                    className="rounded-full border border-border px-2 py-0.5 text-xs text-foreground hover:border-accent/40 hover:text-accent"
+                  >
+                    + {idea}
+                  </button>
+                ))}
+              </div>
+              {!goal.trim() && !postCaption.trim() && (
+                <p className="text-xs text-muted">
+                  {t("Pick a post or describe the campaign above to get suggestions.")}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+                <span className="text-sm text-foreground">
+                  {t("Also answer comments that ask for it without the keyword")}
+                </span>
+                <Toggle
+                  on={aiIntentMatch}
+                  onToggle={() => setAiIntentMatch(!aiIntentMatch)}
+                />
+              </div>
+              {aiIntentMatch && (
+                <p className="text-xs text-muted">
+                  {t("AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.")}
+                </p>
+              )}
               <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
                 <span className="text-sm text-foreground">{t("Match part of a word")}</span>
                 <Toggle
@@ -807,6 +974,17 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   {t("+ Add another reply")}
                 </button>
               )}
+              {publicReplyMessages.filter((m) => m.trim()).length < 10 && (
+                <div>
+                  <AiButton
+                    onClick={writeRepliesWithAi}
+                    busy={aiBusy === "replies"}
+                    disabled={aiBusy !== null}
+                  >
+                    {t("Write variations")}
+                  </AiButton>
+                </div>
+              )}
               <p className="text-xs text-muted">
                 {t("One is picked at random each time, so replies don't look identical.")}
               </p>
@@ -833,6 +1011,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none resize-none"
                   maxLength={1000}
                 />
+                <ToneChips value={openingDmMessage} onChange={setOpeningDmMessage} />
                 <input
                   value={openingDmButtonLabel}
                   onChange={(e) => setOpeningDmButtonLabel(e.target.value)}
@@ -863,6 +1042,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none resize-none"
                   maxLength={1000}
                 />
+                <ToneChips value={followPromptMessage} onChange={setFollowPromptMessage} />
                 <input
                   value={followPromptButtonLabel}
                   onChange={(e) => setFollowPromptButtonLabel(e.target.value)}
@@ -889,6 +1069,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none resize-none"
               maxLength={1000}
             />
+            <ToneChips value={dmMessage} onChange={setDmMessage} />
             {linkOpen ? (
               <div className="space-y-2">
                 <input
@@ -964,6 +1145,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none resize-none"
                   maxLength={1000}
                 />
+                <ToneChips value={followUpMessage} onChange={setFollowUpMessage} />
                 <div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
                   <span className="text-xs text-muted">{t("Send it")}</span>
                   <input

@@ -229,6 +229,9 @@ model Automation {
   publicReplyMessages String[] @default([])
   isActive       Boolean @default(true)
   wholeWordMatch Boolean @default(true)
+  // Also answer comments that ask for the offer without using a keyword. A
+  // model reads those comments; see lib/ai/intent.ts. Comments only, not DMs.
+  aiIntentMatch  Boolean @default(false)
   reportShareSlug    String? @unique
   reportShareEnabled Boolean @default(true)
 
