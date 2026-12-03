@@ -113,7 +113,7 @@ export function Pager({
                 aria-current={item === page ? "page" : undefined}
                 className={
                   item === page
-                    ? "figure grid h-8 min-w-8 place-items-center rounded-lg bg-foreground px-2 text-xs font-semibold text-white"
+                    ? "figure grid h-8 min-w-8 place-items-center rounded-lg bg-foreground px-2 text-xs font-semibold text-background"
                     : `figure ${step}`
                 }
               >

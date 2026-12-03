@@ -684,5 +684,10 @@
   "Reply to approve": "Resposta para aprovar",
   "Per page": "Por página",
   "Pages": "Páginas",
-  "You start the SDR on each conversation, from the inbox.": "Você aciona o SDR em cada conversa, pela caixa de entrada."
+  "You start the SDR on each conversation, from the inbox.": "Você aciona o SDR em cada conversa, pela caixa de entrada.",
+  "The SDR could not send its reply: {error}": "O SDR não conseguiu enviar a resposta: {error}",
+  "Theme": "Tema",
+  "Light": "Claro",
+  "Dark": "Escuro",
+  "System": "Sistema"
 }

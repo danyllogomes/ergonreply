@@ -1,5 +1,6 @@
 import { I18nProvider } from "@/lib/i18n/provider";
 import { getI18n } from "@/lib/i18n/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
@@ -37,9 +38,13 @@ export default async function DashboardLayout({
     select: { username: true },
   });
 
+  const chosen = (await cookies()).get("theme")?.value;
+  const theme = chosen === "dark" || chosen === "system" ? chosen : "light";
+
   return (
     <I18nProvider locale={locale}>
       <DashboardShell
+        initialTheme={theme}
         account={{
           email: user?.email ?? session.user.email ?? "",
           name: user?.name ?? null,

@@ -30,13 +30,13 @@ const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKe
   engaged: {
     label: "Engaged",
     hint: "Interacts often, but never asked for an offer.",
-    tone: "bg-note-sky text-[#0b5cab]",
-    dot: "bg-[#0b5cab]",
+    tone: "bg-note-sky text-note-sky-ink",
+    dot: "bg-note-sky-ink",
   },
   new: {
     label: "New",
     hint: "Showed up for the first time this week.",
-    tone: "bg-note-yellow/50 text-[#7a5a00]",
+    tone: "bg-note-yellow/50 text-note-yellow-ink",
     dot: "bg-[#c99700]",
   },
   cooling: {

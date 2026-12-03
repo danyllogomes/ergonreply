@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GearIcon, PlugIcon } from "@/components/icons";
 import { signOutAction } from "@/lib/account-actions";
 import { useI18n } from "@/lib/i18n/provider";
+import { useTheme, type Theme } from "@/components/dashboard-shell";
 
 export interface AccountSummary {
   email: string;
@@ -23,6 +24,7 @@ export default function AccountMenu({
   onNavigate: () => void;
 }) {
   const { t } = useI18n();
+  const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const displayName = account.name?.trim() || account.email.split("@")[0];
@@ -83,6 +85,32 @@ export default function AccountMenu({
               <dd className="font-medium text-foreground">{account.instagramAccountCount}</dd>
             </div>
           </dl>
+
+          <div className="mt-3 border-t border-border pt-3">
+            <p className="text-xs text-muted">{t("Theme")}</p>
+            <div role="radiogroup" aria-label={t("Theme")} className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-surface-hover p-1">
+              {(
+                [
+                  ["light", "Light"],
+                  ["dark", "Dark"],
+                  ["system", "System"],
+                ] as const
+              ).map(([value, name]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === value}
+                  onClick={() => setTheme(value as Theme)}
+                  className={`rounded-md px-2 py-1.5 text-xs font-medium ${
+                    theme === value ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {t(name)}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="mt-3 space-y-0.5 border-t border-border pt-2">
             <Link

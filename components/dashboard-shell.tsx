@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import Sidebar from "@/components/sidebar";
 import TopBar from "@/components/top-bar";
 import type { AccountSummary } from "@/components/account-menu";
 
+export type Theme = "light" | "dark" | "system";
+
+const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => void }>({
+  theme: "light",
+  setTheme: () => {},
+});
+/** The app's colour theme and how to change it. */
+export const useTheme = () => useContext(ThemeContext);
+
 interface DashboardShellProps {
   children: React.ReactNode;
+  /** The theme the person chose, read from their cookie on the server. */
+  initialTheme: Theme;
   account: AccountSummary;
   instagramUsername: string | null;
   instagramAccountCount: number;
@@ -14,16 +25,24 @@ interface DashboardShellProps {
 
 export default function DashboardShell({
   children,
+  initialTheme,
   account,
   instagramUsername,
   instagramAccountCount,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setThemeState] = useState<Theme>(initialTheme);
+  function setTheme(next: Theme) {
+    setThemeState(next);
+    // A cookie, so the server renders the right theme and nothing flashes.
+    document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
+  }
 
   return (
     // h-dvh, not h-screen: on mobile browsers the URL bar eats into 100vh, which
     // would push the composer and pagination controls below the fold.
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <div data-theme={theme} className="app-theme flex h-dvh overflow-hidden bg-background text-foreground">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -47,5 +66,6 @@ export default function DashboardShell({
         </main>
       </div>
     </div>
+    </ThemeContext.Provider>
   );
 }

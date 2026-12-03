@@ -19,8 +19,8 @@ export interface SdrThread {
   answers: Array<{ question: string; answer: string }>;
   replies: number;
   maxReplies: number;
-  /** A reply the SDR wrote that a person has not approved yet. */
-  draft: { id: string; text: string; failed: boolean; error: string | null } | null;
+  /** Why the SDR's latest reply did not reach the lead, when it did not. */
+  sendError: string | null;
 }
 
 async function thread(workspaceId: string, accountId: string, igUserId: string): Promise<SdrThread | null> {
@@ -29,14 +29,14 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
     include: {
       agent: { select: { maxReplies: true } },
       messages: {
-        where: { role: "SDR", status: { in: ["DRAFT", "FAILED"] } },
+        where: { role: "SDR", status: { in: ["SENT", "FAILED"] } },
         orderBy: { createdAt: "desc" },
         take: 1,
       },
     },
   });
   if (!conversation) return null;
-  const draft = conversation.messages[0];
+  const last = conversation.messages[0];
   return {
     id: conversation.id,
     status: conversation.status,
@@ -46,9 +46,7 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
       : [],
     replies: conversation.replies,
     maxReplies: conversation.agent.maxReplies,
-    draft: draft
-      ? { id: draft.id, text: draft.text, failed: draft.status === "FAILED", error: draft.error }
-      : null,
+    sendError: last?.status === "FAILED" ? (last.error ?? "send failed") : null,
   };
 }
 

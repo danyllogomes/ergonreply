@@ -4,14 +4,14 @@ import {
   hasInstagramCredentials,
   sendDirectMessage,
 } from "@/lib/instagram/provider";
-import { isSampleAccount, SAMPLE_SEND_ERROR } from "@/lib/instagram/sample-data";
+import { isSampleAccount } from "@/lib/instagram/sample-data";
 import { nextSdrTurn, type SdrTurnMessage } from "./agent";
 import { decideResume } from "./resume";
 
 /**
  * A lead wrote a DM that no campaign answered. If the account has SDR Reply
- * switched on, store the message and write the next reply: sent straight away
- * in AUTO mode, kept as a draft for a person to approve in DRAFT mode.
+ * switched on, store the message and, when the conversation is the SDR's,
+ * write and send the next reply.
  *
  * Never throws: a failure here must not make the queue retry the whole job,
  * which could answer a campaign keyword twice.
@@ -80,9 +80,9 @@ export async function handleLeadMessage({
 }
 
 /**
- * Write the agent's next reply in a conversation: a draft, or sent at once
- * when the agent answers on its own. Throws when the model cannot be reached,
- * so a person who asked for it sees why.
+ * Write the agent's next reply in a conversation and send it. If it cannot be
+ * sent, the conversation is left for a person. Throws when the model cannot
+ * be reached, so a person who asked for it sees why.
  */
 export async function writeSdrReply(
   conversationId: string,
@@ -97,12 +97,6 @@ export async function writeSdrReply(
   if (!conversation || conversation.status !== "ACTIVE") return;
   const { agent } = conversation;
   if (conversation.replies >= agent.maxReplies) return;
-
-  // A draft the person never approved is out of date once the lead writes again.
-  await prisma.sdrMessage.updateMany({
-    where: { conversationId, status: "DRAFT" },
-    data: { status: "DISCARDED" },
-  });
 
   const history = await prisma.sdrMessage.findMany({
     where: { conversationId, status: { in: ["RECEIVED", "SENT"] } },
@@ -142,7 +136,10 @@ export async function writeSdrReply(
     data: { summary: turn.summary, answers: turn.answers, status: turn.status },
   });
 
-  if (agent.mode === "AUTO") await deliverSdrMessage(reply.id);
+  const problem = await deliverSdrMessage(reply.id);
+  if (problem) {
+    await prisma.sdrConversation.update({ where: { id: conversationId }, data: { status: "NEEDS_HUMAN" } });
+  }
 }
 
 /** Send a drafted reply to the lead. Returns what went wrong, or null. */
@@ -157,15 +154,18 @@ export async function deliverSdrMessage(messageId: string): Promise<string | nul
   const { conversation } = message;
   const account = conversation.agent.instagramAccount;
   try {
-    if (isSampleAccount(account)) throw new Error(SAMPLE_SEND_ERROR);
-    if (!hasInstagramCredentials(account)) throw new Error("No Instagram access token available");
-    const context = await createInstagramContext(account, `sdr:${message.id}`);
-    await sendDirectMessage({
-      context,
-      instagramAccountId: account.instagramId,
-      userId: conversation.igUserId,
-      message: message.text,
-    });
+    // A sample account has nobody on the other side: the reply is recorded
+    // as sent so the product can be tried end to end.
+    if (!isSampleAccount(account)) {
+      if (!hasInstagramCredentials(account)) throw new Error("No Instagram access token available");
+      const context = await createInstagramContext(account, `sdr:${message.id}`);
+      await sendDirectMessage({
+        context,
+        instagramAccountId: account.instagramId,
+        userId: conversation.igUserId,
+        message: message.text,
+      });
+    }
     await prisma.$transaction([
       prisma.sdrMessage.update({ where: { id: message.id }, data: { status: "SENT", error: null } }),
       prisma.sdrConversation.update({

@@ -11,9 +11,9 @@ import { useI18n } from "@/lib/i18n/provider";
 
 const TONES = {
   accent: "bg-accent-soft text-accent",
-  sky: "bg-note-sky text-[#0b5cab]",
-  peach: "bg-note-peach text-[#8a4b14]",
-  yellow: "bg-note-yellow/60 text-[#7a5200]",
+  sky: "bg-note-sky text-note-sky-ink",
+  peach: "bg-note-peach text-note-peach-ink",
+  yellow: "bg-note-yellow/60 text-note-yellow-ink",
   green: "bg-success/10 text-success",
   red: "bg-error/10 text-error",
   plain: "bg-surface-hover text-muted",

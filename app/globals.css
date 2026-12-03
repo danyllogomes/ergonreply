@@ -3,7 +3,8 @@
 /* ErgonReply — design system.
    Warm paper, white cards with a hairline, colour as punctuation. */
 
-@theme inline {
+/* Colours are real variables (not inlined) so the dark theme can swap them. */
+@theme {
   /* Warm paper under white cards. One accent, used sparingly. */
   --color-background: #f6f5f4;
   --color-foreground: #1c1b1a;
@@ -26,6 +27,13 @@
   --color-note-yellow: #ffd76a;
   --color-note-sky: #d6e9fb;
   --color-note-night: #02093a;
+  /* Text that sits on a note colour. */
+  --color-note-sky-ink: #0b5cab;
+  --color-note-peach-ink: #8a4b14;
+  --color-note-yellow-ink: #7a5200;
+}
+
+@theme inline {
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
   --font-mono: ui-monospace, monospace;
@@ -33,6 +41,66 @@
 
 html {
   color-scheme: light;
+}
+
+/* Dark theme. It lives on the signed-in app only (.app-theme), so the public
+   pages keep their own look. "system" follows the device. */
+.app-theme[data-theme="dark"] {
+  --color-background: #141312;
+  --color-foreground: #f1efec;
+  --color-surface: #1d1c1a;
+  --color-surface-hover: #292724;
+  --color-border: #33312d;
+  --color-border-hover: #4a4741;
+  --color-muted: #a59f97;
+  --color-accent-soft: #3b2412;
+  --color-accent-hover: #fb8a3c;
+  --color-ai: #8b5cf6;
+  --color-ai-soft: #2b2145;
+  --color-success: #4ade80;
+  --color-error: #f87171;
+  --color-warning: #fbbf24;
+  --color-note-peach: #4d3421;
+  --color-note-yellow: #5b4a14;
+  --color-note-sky: #1c3956;
+  --color-note-sky-ink: #a5cdf7;
+  --color-note-peach-ink: #f3c9a3;
+  --color-note-yellow-ink: #f6d97c;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .app-theme[data-theme="system"] {
+    --color-background: #141312;
+    --color-foreground: #f1efec;
+    --color-surface: #1d1c1a;
+    --color-surface-hover: #292724;
+    --color-border: #33312d;
+    --color-border-hover: #4a4741;
+    --color-muted: #a59f97;
+    --color-accent-soft: #3b2412;
+    --color-accent-hover: #fb8a3c;
+    --color-ai: #8b5cf6;
+    --color-ai-soft: #2b2145;
+    --color-success: #4ade80;
+    --color-error: #f87171;
+    --color-warning: #fbbf24;
+    --color-note-peach: #4d3421;
+    --color-note-yellow: #5b4a14;
+    --color-note-sky: #1c3956;
+    --color-note-sky-ink: #a5cdf7;
+    --color-note-peach-ink: #f3c9a3;
+    --color-note-yellow-ink: #f6d97c;
+    color-scheme: dark;
+  }
+}
+/* Purple text needs to be lighter than purple fills to read on dark. */
+.app-theme[data-theme="dark"] .text-ai {
+  color: #b79cff;
+}
+@media (prefers-color-scheme: dark) {
+  .app-theme[data-theme="system"] .text-ai {
+    color: #b79cff;
+  }
 }
 
 body {

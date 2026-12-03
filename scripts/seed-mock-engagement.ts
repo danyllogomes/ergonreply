@@ -124,7 +124,7 @@ async function main() {
       workspaceId,
       instagramAccountId: account.id,
       enabled: false,
-      mode: "DRAFT",
+      mode: "AUTO",
       businessContext:
         "Concessionária de exemplo. Carros novos e seminovos, aceitamos troca e financiamento por bancos parceiros. Aberto de segunda a sábado, das 9h às 18h.",
       guidelines:
@@ -167,7 +167,7 @@ async function main() {
         ["LEAD", "Boa tarde, vocês aceitam carro na troca?", "RECEIVED"],
         ["SDR", "Boa tarde, Otávio! Aceitamos sim 🙂 Você está pensando em trocar de carro?", "SENT"],
         ["LEAD", "Estou, quero algo mais novo", "RECEIVED"],
-        ["SDR", "Que ótimo! É para agora ou você ainda está pesquisando?", "DRAFT"],
+        ["SDR", "Que ótimo! É para agora ou você ainda está pesquisando?", "SENT"],
       ],
     },
     {

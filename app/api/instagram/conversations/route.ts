@@ -25,7 +25,7 @@ export interface ConversationListItem {
     createdTime: string | null;
   } | null;
   /** Where SDR Reply stands with this person, when it knows them. */
-  sdr?: { id: string; status: string; toApprove: boolean } | null;
+  sdr?: { id: string; status: string } | null;
 }
 
 /**
@@ -55,9 +55,6 @@ async function withSdr(
   const state = (talk: (typeof talks)[number]) => ({
     id: talk.id,
     status: talk.status,
-    toApprove: talk.messages.some(
-      (message) => message.role === "SDR" && message.status !== "SENT"
-    ),
   });
   const seen = new Set<string>();
   const merged = conversations.map((conversation) => {
@@ -250,10 +247,6 @@ export async function POST(request: NextRequest) {
     });
     if (talk) {
       await prisma.$transaction([
-        prisma.sdrMessage.updateMany({
-          where: { conversationId: talk.id, status: "DRAFT" },
-          data: { status: "DISCARDED" },
-        }),
         prisma.sdrMessage.create({
           data: {
             conversationId: talk.id,

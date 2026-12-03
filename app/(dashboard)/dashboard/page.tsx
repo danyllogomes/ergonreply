@@ -224,7 +224,7 @@ export default function DashboardPage() {
                 key={log.id}
                 className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-sky text-xs font-semibold uppercase text-[#0b5cab]">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-sky text-xs font-semibold uppercase text-note-sky-ink">
                   {(log.commenterName ?? "?").charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">

@@ -10,8 +10,8 @@
  * surfaced verbatim when it applies.
  *
  * SDR Reply lives here too: a conversation it is part of carries a marker in
- * the list, and the open thread shows what it learned, the reply it drafted,
- * and the buttons to start it, take over or hand the lead back.
+ * the list, and the open thread shows what it learned and the buttons to
+ * start it, take over or hand the lead back. The SDR sends its own replies.
  */
 
 import type { Locale } from "@/lib/i18n";
@@ -88,7 +88,6 @@ export default function InboxPage() {
   const [sdr, setSdr] = useState<SdrThread | null>(null);
   const [sdrBusy, setSdrBusy] = useState(false);
   const [sdrError, setSdrError] = useState<string | null>(null);
-  const [draftEdit, setDraftEdit] = useState<{ id: string; text: string } | null>(null);
 
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
   const [convLoading, setConvLoading] = useState(true);
@@ -239,7 +238,6 @@ export default function InboxPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSdr(null);
     setSdrError(null);
-    setDraftEdit(null);
     if (!activeContactId) return;
     void loadSdr();
     const timer = window.setInterval(() => void loadSdr(), POLL_MS);
@@ -290,27 +288,6 @@ export default function InboxPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "PAUSED" }),
     }).catch(() => null);
-    await afterSdr();
-    setSdrBusy(false);
-  }
-
-  async function decideDraft(action: "send" | "discard") {
-    if (!sdr?.draft || sdrBusy) return;
-    const edited = draftEdit?.id === sdr.draft.id ? draftEdit.text.trim() : "";
-    setSdrBusy(true);
-    setSdrError(null);
-    try {
-      const res = await fetch(`/api/sdr/messages/${sdr.draft.id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action === "send" && edited ? { action, text: edited } : { action }),
-      });
-      const data = await res.json();
-      if (!data.success) setSdrError(data.detail ?? t("Failed to send message"));
-      else setDraftEdit(null);
-    } catch {
-      setSdrError(t("Failed to send message"));
-    }
     await afterSdr();
     setSdrBusy(false);
   }
@@ -493,17 +470,12 @@ export default function InboxPage() {
                         {c.lastMessage.text || t("(no text)")}
                       </p>
                     )}
-                    {(mark || c.sdr?.toApprove) && (
+                    {mark && (
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
-                        {mark && (
+                        {(
                           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${mark.tone}`}>
                             <SdrMark />
                             {t(mark.label)}
-                          </span>
-                        )}
-                        {c.sdr?.toApprove && (
-                          <span className="rounded-full bg-ai px-2 py-0.5 text-[11px] font-semibold text-white">
-                            {t("To approve")}
                           </span>
                         )}
                       </span>
@@ -608,31 +580,10 @@ export default function InboxPage() {
                     </details>
                   )}
 
-                  {sdr?.draft && (
-                    <div className="rounded-xl border border-ai/25 bg-surface p-2.5">
-                      <p className="text-[11px] font-semibold text-ai">
-                        {sdr.draft.failed ? t("Could not send") : t("Reply the SDR suggests")}
-                      </p>
-                      <textarea
-                        rows={2}
-                        maxLength={900}
-                        value={draftEdit?.id === sdr.draft.id ? draftEdit.text : sdr.draft.text}
-                        onChange={(e) => setDraftEdit({ id: sdr.draft!.id, text: e.target.value })}
-                        aria-label={t("Reply the SDR suggests")}
-                        className="mt-1 w-full resize-y border-0 bg-transparent p-0 text-sm text-foreground focus:outline-none"
-                      />
-                      {sdr.draft.failed && sdr.draft.error && !sdrError && (
-                        <p className="text-xs text-error">{sdr.draft.error}</p>
-                      )}
-                      <div className="mt-1.5 flex justify-end gap-3 text-xs">
-                        <button type="button" disabled={sdrBusy} onClick={() => void decideDraft("discard")} className="font-medium text-muted hover:text-foreground disabled:opacity-50">
-                          {t("Discard")}
-                        </button>
-                        <button type="button" disabled={sdrBusy} onClick={() => void decideDraft("send")} className="rounded-lg bg-ai px-3 py-1 font-semibold text-white hover:opacity-90 disabled:opacity-50">
-                          {sdr.draft.failed ? t("Try again") : t("Approve and send")}
-                        </button>
-                      </div>
-                    </div>
+                  {sdr?.sendError && !sdrError && (
+                    <p className="text-xs text-error">
+                      {t("The SDR could not send its reply: {error}", { error: sdr.sendError })}
+                    </p>
                   )}
 
                   {sdrError && <p className="text-xs text-error">{sdrError}</p>}
@@ -652,7 +603,7 @@ export default function InboxPage() {
                             : t("Start the SDR on this lead")}
                       </button>
                     )}
-                    {sdr?.status === "ACTIVE" && !sdr.draft && (
+                    {sdr?.status === "ACTIVE" && (
                       <span className="text-muted">{t("The SDR replies when the lead writes again.")}</span>
                     )}
                   </div>

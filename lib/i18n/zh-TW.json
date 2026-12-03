@@ -684,5 +684,10 @@
   "Reply to approve": "待核准的回覆",
   "Per page": "每頁",
   "Pages": "頁碼",
-  "You start the SDR on each conversation, from the inbox.": "你在收件匣中逐一對話啟動 SDR。"
+  "You start the SDR on each conversation, from the inbox.": "你在收件匣中逐一對話啟動 SDR。",
+  "The SDR could not send its reply: {error}": "SDR 無法送出回覆：{error}",
+  "Theme": "主題",
+  "Light": "淺色",
+  "Dark": "深色",
+  "System": "跟隨系統"
 }

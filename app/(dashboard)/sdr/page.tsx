@@ -66,7 +66,7 @@ interface Turn {
 
 const STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
   WAITING: { label: "Waiting for you to start", tone: "bg-accent-soft text-accent-hover" },
-  ACTIVE: { label: "In conversation", tone: "bg-note-sky text-[#0b5cab]" },
+  ACTIVE: { label: "In conversation", tone: "bg-note-sky text-note-sky-ink" },
   QUALIFIED: { label: "Ready for the seller", tone: "bg-success/10 text-success" },
   NOT_INTERESTED: { label: "Not interested", tone: "bg-surface-hover text-muted" },
   NEEDS_HUMAN: { label: "Needs a person", tone: "bg-warning/10 text-warning" },
@@ -191,7 +191,7 @@ function Bubble({ role, children, faded }: { role: "LEAD" | "SDR"; children: Rea
     <div className={`flex ${role === "SDR" ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-5 ${
-          role === "SDR" ? "rounded-br-md bg-foreground text-white" : "rounded-bl-md bg-surface-hover text-foreground"
+          role === "SDR" ? "rounded-br-md bg-foreground text-background" : "rounded-bl-md bg-surface-hover text-foreground"
         } ${faded ? "opacity-60" : ""}`}
       >
         {children}
@@ -254,7 +254,7 @@ export default function SdrPage() {
         body: JSON.stringify({
           accountId,
           enabled: agent.enabled,
-          mode: agent.mode,
+          mode: "AUTO",
           trigger: agent.trigger,
           skill: agent.skill.trim() === data?.defaultSkill.trim() ? "" : agent.skill,
           businessContext: agent.businessContext,
@@ -394,36 +394,6 @@ export default function SdrPage() {
                   </label>
                 ))}
               </div>
-            </div>
-
-            <div>
-            <p className="mb-2 text-sm font-medium">{t("How replies go out")}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(
-                [
-                  ["DRAFT", "Write drafts", "A person reads and approves each reply before it goes out."],
-                  ["AUTO", "Answer on its own", "Replies go out right away. A person can take over at any time."],
-                ] as const
-              ).map(([mode, title, hint]) => (
-                <label
-                  key={mode}
-                  className={`cursor-pointer rounded-xl border p-3.5 ${
-                    agent.mode === mode ? "border-foreground bg-surface" : "border-border hover:border-border-hover"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="sdr-mode"
-                    className="sr-only"
-                    checked={agent.mode === mode}
-                    disabled={!canManage}
-                    onChange={() => edit({ mode })}
-                  />
-                  <span className="block text-sm font-semibold">{t(title)}</span>
-                  <span className="mt-1 block text-xs leading-5 text-muted">{t(hint)}</span>
-                </label>
-              ))}
-            </div>
             </div>
 
             <div className="block">
@@ -685,7 +655,7 @@ export default function SdrPage() {
               <button
                 type="submit"
                 disabled={chatBusy || Boolean(chatDone) || !chatInput.trim()}
-                className="shrink-0 bg-foreground px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                className="shrink-0 bg-foreground px-4 py-2 text-sm font-semibold text-background disabled:opacity-40"
               >
                 {t("Send")}
               </button>

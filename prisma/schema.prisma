@@ -510,7 +510,8 @@ model SdrAgent {
   instagramAccountId String   @unique
   enabled            Boolean  @default(false)
   // "DRAFT": replies wait for a person to approve. "AUTO": replies are sent.
-  mode               String   @default("DRAFT")
+  // Kept for old rows; the SDR always sends its replies now.
+  mode               String   @default("AUTO")
   // "MANUAL": a person starts the SDR on each conversation. "AUTO": it joins
   // every direct message no campaign answered.
   trigger            String   @default("MANUAL")

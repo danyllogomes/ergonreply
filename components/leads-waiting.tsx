@@ -2,8 +2,8 @@
 
 /**
  * The first thing on the dashboard: leads that are waiting on a person.
- * Ready for the seller first, then the ones that asked for someone, replies
- * to approve, and direct messages nobody started the SDR on.
+ * Ready for the seller first, then the ones that asked for someone, then
+ * direct messages nobody started the SDR on.
  */
 
 import { useEffect, useState } from "react";
@@ -15,7 +15,6 @@ import { useI18n } from "@/lib/i18n/provider";
 const REASON: Record<QueuedLead["reason"], { label: StaticMessageKey; tone: string }> = {
   QUALIFIED: { label: "Ready for the seller", tone: "bg-success/10 text-success" },
   NEEDS_HUMAN: { label: "Needs a person", tone: "bg-warning/10 text-warning" },
-  APPROVE: { label: "Reply to approve", tone: "bg-ai-soft text-ai" },
   WAITING: { label: "Waiting for you to start", tone: "bg-surface-hover text-muted" },
 };
 

@@ -10,14 +10,14 @@ export interface QueuedLead {
   account: string;
   igUserId: string;
   username: string | null;
-  /** Why a person is needed: the lead is ready, asked for someone, has a reply to approve, or was never started. */
-  reason: "QUALIFIED" | "NEEDS_HUMAN" | "APPROVE" | "WAITING";
+  /** Why a person is needed: the lead is ready, asked for someone, or was never started. */
+  reason: "QUALIFIED" | "NEEDS_HUMAN" | "WAITING";
   summary: string | null;
   lastMessage: string | null;
   lastMessageAt: string;
 }
 
-const ORDER: Record<QueuedLead["reason"], number> = { QUALIFIED: 0, NEEDS_HUMAN: 1, APPROVE: 2, WAITING: 3 };
+const ORDER: Record<QueuedLead["reason"], number> = { QUALIFIED: 0, NEEDS_HUMAN: 1, WAITING: 2 };
 
 /** Leads that are waiting on a person, most urgent first, longest wait first. */
 export async function GET() {
@@ -29,10 +29,7 @@ export async function GET() {
   const conversations = await prisma.sdrConversation.findMany({
     where: {
       workspaceId: context.workspaceId,
-      OR: [
-        { status: { in: ["QUALIFIED", "NEEDS_HUMAN", "WAITING"] } },
-        { status: "ACTIVE", messages: { some: { role: "SDR", status: { in: ["DRAFT", "FAILED"] } } } },
-      ],
+      status: { in: ["QUALIFIED", "NEEDS_HUMAN", "WAITING"] },
     },
     orderBy: { lastMessageAt: "asc" },
     take: 300,
@@ -54,7 +51,7 @@ export async function GET() {
       account: conversation.agent.instagramAccount.username,
       igUserId: conversation.igUserId,
       username: conversation.username,
-      reason: (conversation.status === "ACTIVE" ? "APPROVE" : conversation.status) as QueuedLead["reason"],
+      reason: conversation.status as QueuedLead["reason"],
       summary: conversation.summary,
       lastMessage: conversation.messages[0]?.text ?? null,
       lastMessageAt: conversation.lastMessageAt.toISOString(),
