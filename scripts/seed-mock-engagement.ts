@@ -11,6 +11,7 @@ process.env.DATABASE_URL =
   process.env.DATABASE_URL_SESSION ?? process.env.DATABASE_URL;
 
 const DAY = 24 * 60 * 60 * 1000;
+export {};
 let seed = 20261203;
 function random() {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -234,6 +235,7 @@ async function main() {
   const result = await getEngagement(workspaceId);
   console.log(`Sample engagement ready: ${contacts.length} varied, ${made} added, ${clicks.length} clicks tied.`);
   console.log(result.stages);
+  console.log("Now run seed-mock-windows.ts to open some contact windows.");
   await prisma.$disconnect();
 }
 

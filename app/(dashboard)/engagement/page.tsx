@@ -3,8 +3,8 @@
 /**
  * Engagement
  *
- * Everyone who commented, wrote or clicked, ranked by how engaged they are,
- * each placed in the stage they are in right now.
+ * Everyone who commented, wrote or clicked, each with the stage they are in,
+ * what to do about them now, and how long Instagram still lets you write.
  */
 
 import { Paged } from "@/components/pagination";
@@ -13,6 +13,48 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import type { EngagementData } from "@/lib/engagement/data";
 import type { Stage } from "@/lib/engagement/stage";
+import { ACTIONS, type NextAction } from "@/lib/engagement/action";
+
+const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMessageKey; tone: string }> = {
+  call_now: {
+    label: "Call now",
+    hint: "Ready to buy and the 24-hour window is open: a seller should write now.",
+    tone: "bg-success text-white",
+  },
+  resend: {
+    label: "Resend the offer",
+    hint: "Asked for the offer, never clicked, and can still be reached.",
+    tone: "bg-accent-soft text-accent-hover",
+  },
+  start_sdr: {
+    label: "Start the SDR",
+    hint: "Wrote in the last 24 hours and nobody is on it.",
+    tone: "bg-ai-soft text-ai",
+  },
+  with_sdr: {
+    label: "SDR is on it",
+    hint: "The SDR is talking to them. Nothing to do.",
+    tone: "bg-ai-soft text-ai",
+  },
+  private_reply: {
+    label: "Reply to the comment",
+    hint: "Commented in the last 7 days and got no DM: one private reply is left.",
+    tone: "bg-note-sky text-note-sky-ink",
+  },
+  wait: {
+    label: "Wait for a new sign",
+    hint: "Instagram no longer lets you write. They need to comment or write again.",
+    tone: "bg-surface-hover text-muted",
+  },
+  leave: {
+    label: "Leave them be",
+    hint: "Said no, or has been quiet for more than 30 days.",
+    tone: "bg-surface-hover text-muted",
+  },
+};
+const URGENCY = new Map(ACTIONS.map((action, index) => [action, index]));
+// Where each action is carried out.
+const IN_INBOX = new Set<NextAction>(["call_now", "resend", "start_sdr", "with_sdr"]);
 
 const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKey; tone: string; dot: string }> = {
   ready: {
@@ -59,7 +101,8 @@ export default function EngagementPage() {
   const [account, setAccount] = useState("all");
   const [seen, setSeen] = useState("all");
   const [did, setDid] = useState<"all" | "comments" | "messages" | "requests" | "clicks">("all");
-  const [sort, setSort] = useState<"score" | "recent" | "comments" | "clicks">("score");
+  const [sort, setSort] = useState<"todo" | "score" | "recent" | "comments" | "clicks">("todo");
+  const [action, setAction] = useState<NextAction | "all">("all");
 
   useEffect(() => {
     fetch("/api/engagement")
@@ -78,27 +121,46 @@ export default function EngagementPage() {
     const list = (data?.contacts ?? []).filter(
       (contact) =>
         (stage === "all" || contact.stage === stage) &&
+        (action === "all" || contact.action === action) &&
         (account === "all" || contact.account === account) &&
         (did === "all" || contact[did] > 0) &&
         (!since || new Date(contact.lastSeenAt).getTime() >= since) &&
         (!needle || (contact.username ?? contact.igUserId).toLowerCase().includes(needle)),
     );
+    // What to do first: the most urgent action, then the window closing soonest.
+    if (sort === "todo") {
+      list.sort(
+        (a, b) =>
+          (URGENCY.get(a.action) ?? 9) - (URGENCY.get(b.action) ?? 9) ||
+          (a.windowClosesAt ?? "9").localeCompare(b.windowClosesAt ?? "9") ||
+          b.score - a.score,
+      );
+    }
+    if (sort === "score") list.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
     if (sort === "recent") list.sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
     if (sort === "comments") list.sort((a, b) => b.comments - a.comments || b.score - a.score);
     if (sort === "clicks") list.sort((a, b) => b.clicks - a.clicks || b.score - a.score);
     return list;
-  }, [data, stage, query, account, seen, did, sort, loadedAt]);
+  }, [data, stage, action, query, account, seen, did, sort, loadedAt]);
 
   const accountNames = useMemo(
     () => [...new Set((data?.contacts ?? []).map((contact) => contact.account))].sort(),
     [data],
   );
-  const filtered = stage !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
+  const filtered = stage !== "all" || action !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
   const select = "border border-border bg-surface px-2.5 py-1.5 text-sm";
 
   const number = (value: number) => value.toLocaleString(locale);
   const when = (iso: string) =>
     new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  /** "closes in 5 h", "closes in 3 days": how long the window stays open. */
+  function closesIn(iso: string) {
+    const minutes = Math.max(1, Math.round((new Date(iso).getTime() - loadedAt) / 60_000));
+    if (minutes < 60) return t("closes in {count} min", { count: minutes });
+    const hours = Math.round(minutes / 60);
+    if (hours < 48) return t("closes in {count} h", { count: hours });
+    return t("closes in {count} days", { count: Math.round(hours / 24) });
+  }
 
   return (
     <div className="rise space-y-6">
@@ -143,6 +205,28 @@ export default function EngagementPage() {
           />
         </div>
 
+        <div className="flex flex-wrap gap-2 border-b border-border px-5 py-3">
+          {ACTIONS.map((id) => {
+            const info = ACTION_INFO[id];
+            const on = action === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setAction(on ? "all" : id)}
+                aria-pressed={on}
+                title={t(info.hint)}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${
+                  on ? "border-foreground text-foreground" : "border-border text-muted hover:border-border-hover hover:text-foreground"
+                }`}
+              >
+                {t(info.label)}
+                <span className="figure font-semibold text-foreground">{data ? number(data.actions[id]) : "–"}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
           <select aria-label={t("Stage")} value={stage} onChange={(event) => setStage(event.target.value as Stage | "all")} className={select}>
             <option value="all">{t("Every stage")}</option>
@@ -172,6 +256,7 @@ export default function EngagementPage() {
             <option value="90">{t("Seen in the last 90 days")}</option>
           </select>
           <select aria-label={t("Sort by")} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className={`${select} ml-auto`}>
+            <option value="todo">{t("Sort: what to do first")}</option>
             <option value="score">{t("Sort: most engaged")}</option>
             <option value="recent">{t("Sort: most recent")}</option>
             <option value="comments">{t("Sort: most comments")}</option>
@@ -182,6 +267,7 @@ export default function EngagementPage() {
               type="button"
               onClick={() => {
                 setStage("all");
+                setAction("all");
                 setAccount("all");
                 setSeen("all");
                 setDid("all");
@@ -208,19 +294,20 @@ export default function EngagementPage() {
           <Paged
             items={rows}
             storageKey="engagement"
-            resetKey={[stage, account, seen, did, sort, query].join("|")}
+            resetKey={[stage, action, account, seen, did, sort, query].join("|")}
             pagerClassName="border-t border-border px-5 py-3"
           >
             {(pageRows) => (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[980px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-medium text-muted">
                   <th className="px-5 py-3 font-medium">{t("Person")}</th>
+                  <th className="px-3 py-3 font-medium">{t("Next action")}</th>
+                  <th className="px-3 py-3 font-medium">{t("Window")}</th>
                   <th className="px-3 py-3 font-medium">{t("Stage")}</th>
                   <th className="px-3 py-3 font-medium">{t("Engagement")}</th>
-                  <th className="px-3 py-3 text-right font-medium">{t("Comments")}</th>
-                  <th className="px-3 py-3 text-right font-medium">{t("Messages")}</th>
+                  <th className="px-3 py-3 text-right font-medium">{t("Interactions")}</th>
                   <th className="px-3 py-3 text-right font-medium">{t("Requests")}</th>
                   <th className="px-3 py-3 text-right font-medium">{t("Clicks")}</th>
                   <th className="px-5 py-3 text-right font-medium">{t("Last seen")}</th>
@@ -230,6 +317,8 @@ export default function EngagementPage() {
                 {pageRows.map((contact) => {
                   const info = STAGE_INFO[contact.stage];
                   const name = contact.username ?? contact.igUserId;
+                  const todo = ACTION_INFO[contact.action];
+                  const badge = `inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${todo.tone}`;
                   return (
                     <tr key={contact.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
                       <td className="px-5 py-3">
@@ -246,6 +335,33 @@ export default function EngagementPage() {
                         </div>
                       </td>
                       <td className="px-3 py-3">
+                        {IN_INBOX.has(contact.action) ? (
+                          <a
+                            href={`/inbox?account=${contact.accountId}&lead=${encodeURIComponent(contact.igUserId)}`}
+                            title={t(todo.hint)}
+                            className={`${badge} hover:opacity-85`}
+                          >
+                            {t(todo.label)} →
+                          </a>
+                        ) : (
+                          <span title={t(todo.hint)} className={badge}>
+                            {t(todo.label)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-xs">
+                        {contact.windowClosesAt ? (
+                          <>
+                            <span className="block font-medium text-foreground">
+                              {contact.window === "dm" ? t("Direct, 24 h") : t("Comment, 7 days")}
+                            </span>
+                            <span className="text-muted">{closesIn(contact.windowClosesAt)}</span>
+                          </>
+                        ) : (
+                          <span className="text-muted">{t("Closed")}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
                         <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${info.tone}`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${info.dot}`} />
                           {t(info.label)}
@@ -259,8 +375,9 @@ export default function EngagementPage() {
                           <span className="figure w-7 text-xs text-muted">{contact.score}</span>
                         </div>
                       </td>
-                      <td className="figure px-3 py-3 text-right">{number(contact.comments)}</td>
-                      <td className="figure px-3 py-3 text-right">{number(contact.messages)}</td>
+                      <td className="figure px-3 py-3 text-right" title={`${t("Comments")}: ${contact.comments} · ${t("Messages")}: ${contact.messages}`}>
+                        {number(contact.comments + contact.messages)}
+                      </td>
                       <td className="figure px-3 py-3 text-right">{number(contact.requests)}</td>
                       <td className="figure px-3 py-3 text-right">{number(contact.clicks)}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-right text-muted">{when(contact.lastSeenAt)}</td>

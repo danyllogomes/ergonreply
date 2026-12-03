@@ -1,13 +1,20 @@
 import { prisma } from "@/lib/db/client";
 import { hashRecipientId } from "@/lib/tracking/server";
+import { ACTIONS, contactWindow, nextAction, type NextAction } from "./action";
 import { classifyStage, engagementScore, STAGES, type Stage } from "./stage";
 
 export interface EngagementContact {
   id: string;
   igUserId: string;
   username: string | null;
+  accountId: string;
   account: string;
   stage: Stage;
+  /** What to do about this person now. */
+  action: NextAction;
+  /** Which of Instagram's windows is open, and until when. */
+  window: "dm" | "comment" | "closed";
+  windowClosesAt: string | null;
   score: number;
   comments: number;
   messages: number;
@@ -22,6 +29,7 @@ export interface EngagementData {
   contacts: EngagementContact[];
   total: number;
   stages: Record<Stage, number>;
+  actions: Record<NextAction, number>;
 }
 
 /**
@@ -42,7 +50,7 @@ async function adoptContactsFromLogs(workspaceId: string) {
 export async function getEngagement(workspaceId: string, now = new Date()): Promise<EngagementData> {
   await adoptContactsFromLogs(workspaceId);
 
-  const [contacts, logs, clicks, qualified] = await Promise.all([
+  const [contacts, logs, clicks, talks, events] = await Promise.all([
     prisma.contact.findMany({
       where: { workspaceId },
       orderBy: { lastSeenAt: "desc" },
@@ -62,27 +70,42 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
       _max: { createdAt: true },
     }),
     prisma.sdrConversation.findMany({
-      where: { workspaceId, status: "QUALIFIED" },
-      select: { igUserId: true, agent: { select: { instagramAccountId: true } } },
+      where: { workspaceId },
+      select: { igUserId: true, status: true, agent: { select: { instagramAccountId: true } } },
+    }),
+    // When each person last commented and last wrote: what opens the windows.
+    prisma.contactEvent.groupBy({
+      by: ["contactId", "kind"],
+      where: { contact: { workspaceId } },
+      _max: { createdAt: true },
     }),
   ]);
 
-  const logsByPerson = new Map<string, { requests: number; sent: number; last: Date | null }>();
+  const logsByPerson = new Map<string, { requests: number; sent: number; last: Date | null; lastSent: Date | null }>();
   for (const row of logs) {
     const key = `${row.instagramAccountId}:${row.commenterId}`;
-    const entry = logsByPerson.get(key) ?? { requests: 0, sent: 0, last: null };
+    const entry = logsByPerson.get(key) ?? { requests: 0, sent: 0, last: null, lastSent: null };
     if (row.status !== "SKIPPED_NO_MATCH") entry.requests += row._count._all;
-    if (row.status === "SENT") entry.sent += row._count._all;
     const last = row._max.createdAt;
+    if (row.status === "SENT") {
+      entry.sent += row._count._all;
+      if (last && (!entry.lastSent || last > entry.lastSent)) entry.lastSent = last;
+    }
     if (last && (!entry.last || last > entry.last)) entry.last = last;
     logsByPerson.set(key, entry);
   }
   const clicksByHash = new Map(
     clicks.map((row) => [row.recipientHash as string, { count: row._count._all, last: row._max.createdAt }]),
   );
-  const qualifiedKeys = new Set(qualified.map((row) => `${row.agent.instagramAccountId}:${row.igUserId}`));
+  const sdrByPerson = new Map(talks.map((row) => [`${row.agent.instagramAccountId}:${row.igUserId}`, row.status]));
+  const lastEvent = new Map<string, Date>();
+  for (const row of events) {
+    if (row._max.createdAt) lastEvent.set(`${row.contactId}:${row.kind}`, row._max.createdAt);
+  }
+  const later = (a: Date | null | undefined, b: Date | null | undefined) => (a && b ? (a > b ? a : b) : (a ?? b ?? null));
 
   const stages = Object.fromEntries(STAGES.map((stage) => [stage, 0])) as Record<Stage, number>;
+  const actions = Object.fromEntries(ACTIONS.map((action) => [action, 0])) as Record<NextAction, number>;
   const rows: EngagementContact[] = contacts.map((contact) => {
     const key = `${contact.instagramAccountId}:${contact.igUserId}`;
     const log = logsByPerson.get(key);
@@ -99,11 +122,33 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
       firstSeenAt: contact.firstSeenAt,
       lastSeenAt,
       lastClickAt: click?.last ?? null,
-      qualified: qualifiedKeys.has(key),
+      qualified: sdrByPerson.get(key) === "QUALIFIED",
     };
     const stage = classifyStage(activity, now);
     stages[stage] += 1;
+    const window = contactWindow(
+      {
+        lastMessageAt: lastEvent.get(`${contact.id}:message`) ?? null,
+        // A comment that matched a campaign is in the log even when the
+        // contact was adopted from it and has no event of its own.
+        lastCommentAt: later(lastEvent.get(`${contact.id}:comment`), log?.last),
+        lastReplyAt: log?.lastSent ?? null,
+      },
+      now,
+    );
+    const action = nextAction({
+      stage,
+      window,
+      sdrStatus: sdrByPerson.get(key) ?? null,
+      requests,
+      clicks: activity.clicks,
+    });
+    actions[action] += 1;
     return {
+      accountId: contact.instagramAccountId,
+      action,
+      window: window.kind,
+      windowClosesAt: window.kind === "closed" ? null : window.closesAt.toISOString(),
       id: contact.id,
       igUserId: contact.igUserId,
       username: contact.username,
@@ -121,5 +166,5 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
   });
 
   rows.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
-  return { contacts: rows, total: rows.length, stages };
+  return { contacts: rows, total: rows.length, stages, actions };
 }
