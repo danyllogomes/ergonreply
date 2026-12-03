@@ -20,9 +20,9 @@ import { SiteFooter, SiteHeader, siteClass } from "@/components/site/shell";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "ErgonReply - Automação de comentário para DM no Instagram",
+  title: "ErgonReply - Automação de DM e comentário do Instagram para vender mais",
   description:
-    "Transforme comentários com palavras-chave no Instagram em respostas privadas automáticas, pela API oficial da Meta.",
+    "Responda por DM quem comenta, atenda quem chama no direct com um SDR de IA e entregue o lead pronto para o vendedor. Pela API oficial da Meta.",
 };
 
 const faqs: Array<{ q: string; a: React.ReactNode }> = [

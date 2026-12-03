@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "ErgonReply",
     short_name: "ErgonReply",
-    description: "Instagram comment-to-DM automation",
+    description: "Automação de DM e comentário do Instagram para vender mais",
     start_url: "/overview",
     display: "standalone",
     orientation: "portrait",
