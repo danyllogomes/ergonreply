@@ -439,7 +439,8 @@ export default function SdrPage() {
               </div>
             </div>
 
-            <p className="-mb-2 text-sm font-medium">{t("How replies go out")}</p>
+            <div>
+            <p className="mb-2 text-sm font-medium">{t("How replies go out")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {(
                 [
@@ -465,6 +466,7 @@ export default function SdrPage() {
                   <span className="mt-1 block text-xs leading-5 text-muted">{t(hint)}</span>
                 </label>
               ))}
+            </div>
             </div>
 
             <div className="block">
