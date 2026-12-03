@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/client";
-import { DEFAULT_QUESTIONS } from "@/lib/sdr/agent";
+import { DEFAULT_QUESTIONS, DEFAULT_SKILL } from "@/lib/sdr/agent";
 import { canManageWorkspace, getCurrentWorkspaceContext } from "@/lib/workspace-access";
 
 export const runtime = "nodejs";
@@ -43,6 +43,7 @@ export async function GET() {
       accounts,
       agents,
       defaultQuestions: DEFAULT_QUESTIONS,
+      defaultSkill: DEFAULT_SKILL,
       canManage: canManageWorkspace(context.role),
       conversations: conversations.map((conversation) => ({
         id: conversation.id,
@@ -64,6 +65,8 @@ const saveSchema = z.object({
   accountId: z.string().min(1),
   enabled: z.boolean(),
   mode: z.enum(["DRAFT", "AUTO"]),
+  trigger: z.enum(["MANUAL", "AUTO"]),
+  skill: z.string().trim().max(3000),
   businessContext: z.string().trim().max(2500),
   guidelines: z.string().trim().max(2500),
   questions: z.array(z.string().trim().min(1).max(200)).max(8),

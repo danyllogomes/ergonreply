@@ -54,22 +54,46 @@ export default function EngagementPage() {
   const [failed, setFailed] = useState(false);
   const [stage, setStage] = useState<Stage | "all">("all");
   const [query, setQuery] = useState("");
+  const [loadedAt, setLoadedAt] = useState(0);
+  const [account, setAccount] = useState("all");
+  const [seen, setSeen] = useState("all");
+  const [did, setDid] = useState<"all" | "comments" | "messages" | "requests" | "clicks">("all");
+  const [sort, setSort] = useState<"score" | "recent" | "comments" | "clicks">("score");
 
   useEffect(() => {
     fetch("/api/engagement")
       .then((res) => res.json())
-      .then((payload) => (payload.success ? setData(payload.data) : setFailed(true)))
+      .then((payload) => {
+        if (!payload.success) return setFailed(true);
+        setLoadedAt(Date.now());
+        setData(payload.data);
+      })
       .catch(() => setFailed(true));
   }, []);
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase().replace(/^@/, "");
-    return (data?.contacts ?? []).filter(
+    const since = seen === "all" ? 0 : loadedAt - Number(seen) * 86_400_000;
+    const list = (data?.contacts ?? []).filter(
       (contact) =>
         (stage === "all" || contact.stage === stage) &&
+        (account === "all" || contact.account === account) &&
+        (did === "all" || contact[did] > 0) &&
+        (!since || new Date(contact.lastSeenAt).getTime() >= since) &&
         (!needle || (contact.username ?? contact.igUserId).toLowerCase().includes(needle)),
     );
-  }, [data, stage, query]);
+    if (sort === "recent") list.sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+    if (sort === "comments") list.sort((a, b) => b.comments - a.comments || b.score - a.score);
+    if (sort === "clicks") list.sort((a, b) => b.clicks - a.clicks || b.score - a.score);
+    return list;
+  }, [data, stage, query, account, seen, did, sort, loadedAt]);
+
+  const accountNames = useMemo(
+    () => [...new Set((data?.contacts ?? []).map((contact) => contact.account))].sort(),
+    [data],
+  );
+  const filtered = stage !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
+  const select = "border border-border bg-surface px-2.5 py-1.5 text-sm";
 
   const number = (value: number) => value.toLocaleString(locale);
   const when = (iso: string) =>
@@ -77,15 +101,6 @@ export default function EngagementPage() {
 
   return (
     <div className="rise space-y-6">
-      <div>
-        <p className="lede">
-          {t("Who is paying attention, and how close each person is to buying.")}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {t("Built from comments, messages, campaign replies and link clicks. Instagram does not tell apps who liked a post or who follows the account, so likes are not counted.")}
-        </p>
-      </div>
-
       <div className="rise-children grid grid-cols-2 gap-3 lg:grid-cols-5">
         {ORDER.map((id) => {
           const info = STAGE_INFO[id];
@@ -125,6 +140,57 @@ export default function EngagementPage() {
             placeholder={t("Search by @username")}
             className="w-full max-w-56 border border-border bg-surface px-3 py-1.5 text-sm"
           />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+          <select aria-label={t("Stage")} value={stage} onChange={(event) => setStage(event.target.value as Stage | "all")} className={select}>
+            <option value="all">{t("Every stage")}</option>
+            {ORDER.map((id) => (
+              <option key={id} value={id}>{t(STAGE_INFO[id].label)}</option>
+            ))}
+          </select>
+          {accountNames.length > 1 && (
+            <select aria-label={t("Account")} value={account} onChange={(event) => setAccount(event.target.value)} className={select}>
+              <option value="all">{t("Every account")}</option>
+              {accountNames.map((name) => (
+                <option key={name} value={name}>@{name}</option>
+              ))}
+            </select>
+          )}
+          <select aria-label={t("What they did")} value={did} onChange={(event) => setDid(event.target.value as typeof did)} className={select}>
+            <option value="all">{t("Any interaction")}</option>
+            <option value="comments">{t("Commented")}</option>
+            <option value="messages">{t("Sent a message")}</option>
+            <option value="requests">{t("Asked for an offer")}</option>
+            <option value="clicks">{t("Clicked the link")}</option>
+          </select>
+          <select aria-label={t("Last seen")} value={seen} onChange={(event) => setSeen(event.target.value)} className={select}>
+            <option value="all">{t("Any time")}</option>
+            <option value="7">{t("Seen in the last 7 days")}</option>
+            <option value="30">{t("Seen in the last 30 days")}</option>
+            <option value="90">{t("Seen in the last 90 days")}</option>
+          </select>
+          <select aria-label={t("Sort by")} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className={`${select} ml-auto`}>
+            <option value="score">{t("Sort: most engaged")}</option>
+            <option value="recent">{t("Sort: most recent")}</option>
+            <option value="comments">{t("Sort: most comments")}</option>
+            <option value="clicks">{t("Sort: most clicks")}</option>
+          </select>
+          {filtered && (
+            <button
+              type="button"
+              onClick={() => {
+                setStage("all");
+                setAccount("all");
+                setSeen("all");
+                setDid("all");
+                setQuery("");
+              }}
+              className="text-sm font-medium text-accent-hover hover:underline"
+            >
+              {t("Clear filters")}
+            </button>
+          )}
         </div>
 
         {failed && <p className="px-5 py-10 text-center text-sm text-error">{t("Could not load engagement. Try again in a moment.")}</p>}

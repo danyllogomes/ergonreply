@@ -42,7 +42,13 @@ export async function handleLeadMessage({
 
     const conversation = await prisma.sdrConversation.upsert({
       where: { agentId_igUserId: { agentId: agent.id, igUserId: senderId } },
-      create: { workspaceId: agent.workspaceId, agentId: agent.id, igUserId: senderId },
+      create: {
+        workspaceId: agent.workspaceId,
+        agentId: agent.id,
+        igUserId: senderId,
+        // With a manual trigger the lead waits until a person starts the SDR.
+        status: agent.trigger === "AUTO" ? "ACTIVE" : "WAITING",
+      },
       update: {},
     });
 
@@ -57,40 +63,61 @@ export async function handleLeadMessage({
       data: { lastMessageAt: new Date() },
     });
 
-    // A person took over, the talk is finished, or the agent has said enough.
-    if (conversation.status !== "ACTIVE" || conversation.replies >= agent.maxReplies) return;
-
-    // A draft the person never approved is out of date once the lead writes again.
-    await prisma.sdrMessage.updateMany({
-      where: { conversationId: conversation.id, status: "DRAFT" },
-      data: { status: "DISCARDED" },
-    });
-
-    const history = await prisma.sdrMessage.findMany({
-      where: { conversationId: conversation.id, status: { in: ["RECEIVED", "SENT"] } },
-      orderBy: { createdAt: "asc" },
-      select: { role: true, text: true },
-    });
-
-    const turn = await nextSdrTurn({
-      workspaceId: agent.workspaceId,
-      settings: agent,
-      history: history as SdrTurnMessage[],
-      repliesLeft: agent.maxReplies - conversation.replies,
-    });
-
-    const reply = await prisma.sdrMessage.create({
-      data: { conversationId: conversation.id, role: "SDR", text: turn.reply, status: "DRAFT" },
-    });
-    await prisma.sdrConversation.update({
-      where: { id: conversation.id },
-      data: { summary: turn.summary, answers: turn.answers, status: turn.status },
-    });
-
-    if (agent.mode === "AUTO") await deliverSdrMessage(reply.id);
+    // Waiting for a person to start it, taken over, or finished.
+    if (conversation.status !== "ACTIVE") return;
+    await writeSdrReply(conversation.id);
   } catch (error) {
     console.error("[sdr] could not handle lead message", error);
   }
+}
+
+/**
+ * Write the agent's next reply in a conversation: a draft, or sent at once
+ * when the agent answers on its own. Throws when the model cannot be reached,
+ * so a person who asked for it sees why.
+ */
+export async function writeSdrReply(
+  conversationId: string,
+  budget: "background" | "interactive" = "background",
+): Promise<void> {
+  const conversation = await prisma.sdrConversation.findUnique({
+    where: { id: conversationId },
+    include: { agent: true },
+  });
+  if (!conversation || conversation.status !== "ACTIVE") return;
+  const { agent } = conversation;
+  if (conversation.replies >= agent.maxReplies) return;
+
+  // A draft the person never approved is out of date once the lead writes again.
+  await prisma.sdrMessage.updateMany({
+    where: { conversationId, status: "DRAFT" },
+    data: { status: "DISCARDED" },
+  });
+
+  const history = await prisma.sdrMessage.findMany({
+    where: { conversationId, status: { in: ["RECEIVED", "SENT"] } },
+    orderBy: { createdAt: "asc" },
+    select: { role: true, text: true },
+  });
+  if (history.length === 0) return;
+
+  const turn = await nextSdrTurn({
+    workspaceId: agent.workspaceId,
+    settings: agent,
+    history: history as SdrTurnMessage[],
+    repliesLeft: agent.maxReplies - conversation.replies,
+    budget,
+  });
+
+  const reply = await prisma.sdrMessage.create({
+    data: { conversationId, role: "SDR", text: turn.reply, status: "DRAFT" },
+  });
+  await prisma.sdrConversation.update({
+    where: { id: conversationId },
+    data: { summary: turn.summary, answers: turn.answers, status: turn.status },
+  });
+
+  if (agent.mode === "AUTO") await deliverSdrMessage(reply.id);
 }
 
 /** Send a drafted reply to the lead. Returns what went wrong, or null. */

@@ -5,7 +5,7 @@
  * workspace's next steps, and the plain-language reading of a failed delivery.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { AiButton, askAi, useAiError } from "@/components/ai-tools";
 
@@ -78,26 +78,16 @@ export function AiRecommendations() {
   const { t, locale } = useI18n();
   const explain = useAiError();
   const [data, setData] = useState<RecommendationData | null>(null);
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    askAi<RecommendationData>({ action: "recommendations" }).then((result) => {
-      if (cancelled) return;
-      if (result.ok) setData(result.data);
-      else setError(result.error);
-      setBusy(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function refresh() {
+  // Nothing is requested until the person asks for it.
+  async function refresh(force = true) {
+    setAsked(true);
     setBusy(true);
     setError(null);
-    const result = await askAi<RecommendationData>({ action: "recommendations", refresh: true });
+    const result = await askAi<RecommendationData>({ action: "recommendations", refresh: force });
     setBusy(false);
     if (result.ok) setData(result.data);
     else setError(result.error);
@@ -105,7 +95,18 @@ export function AiRecommendations() {
 
   // Nothing to compare yet, or AI is not switched on for the installation:
   // the panel would only be an empty box on everyone's dashboard.
-  if (data?.empty || error === "not-enabled" || error === "key-refused") return null;
+  if (data?.empty) return null;
+
+  if (!asked) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-note-peach/45 px-4 py-3 sm:px-6">
+        <p className="text-sm font-semibold text-foreground">
+          <span aria-hidden className="text-accent">✦</span> {t("Recommended next steps")}
+        </p>
+        <AiButton onClick={() => refresh(false)}>{t("See what to do next")}</AiButton>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-xl bg-note-peach/45 p-4 sm:p-6">
@@ -128,7 +129,7 @@ export function AiRecommendations() {
           </p>
         </div>
         {!busy && (
-          <AiButton onClick={refresh}>{t("Update")}</AiButton>
+          <AiButton onClick={() => refresh(true)}>{t("Update")}</AiButton>
         )}
       </div>
       {busy && (

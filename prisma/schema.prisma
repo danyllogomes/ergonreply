@@ -511,6 +511,11 @@ model SdrAgent {
   enabled            Boolean  @default(false)
   // "DRAFT": replies wait for a person to approve. "AUTO": replies are sent.
   mode               String   @default("DRAFT")
+  // "MANUAL": a person starts the SDR on each conversation. "AUTO": it joins
+  // every direct message no campaign answered.
+  trigger            String   @default("MANUAL")
+  // How it conducts a conversation. Empty means the built-in basic skill.
+  skill              String   @default("")
   businessContext    String   @default("")
   guidelines         String   @default("")
   questions          String[] @default([])
@@ -532,7 +537,7 @@ model SdrConversation {
   agentId       String
   igUserId      String
   username      String?
-  // ACTIVE | QUALIFIED | NOT_INTERESTED | NEEDS_HUMAN | PAUSED
+  // WAITING | ACTIVE | QUALIFIED | NOT_INTERESTED | NEEDS_HUMAN | PAUSED
   status        String   @default("ACTIVE")
   summary       String?
   answers       Json?

@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/client";
+import { aiErrorCode } from "@/lib/sdr/errors";
+import { writeSdrReply } from "@/lib/sdr/handle";
 import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const schema = z.object({ status: z.enum(["ACTIVE", "PAUSED", "QUALIFIED", "NOT_INTERESTED"]) });
 
@@ -18,12 +21,25 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
   }
-  const changed = await prisma.sdrConversation.updateMany({
+  const current = await prisma.sdrConversation.findFirst({
     where: { id, workspaceId: context.workspaceId },
-    data: { status: parsed.data.status },
+    select: { status: true },
   });
-  if (changed.count === 0) {
+  if (!current) {
     return NextResponse.json({ success: false, error: "not-found" }, { status: 404 });
+  }
+  await prisma.sdrConversation.update({ where: { id }, data: { status: parsed.data.status } });
+
+  // A person started the SDR on a waiting lead: write its first reply now.
+  if (parsed.data.status === "ACTIVE" && current.status === "WAITING") {
+    try {
+      await writeSdrReply(id, "interactive");
+    } catch (error) {
+      await prisma.sdrConversation.update({ where: { id }, data: { status: "WAITING" } });
+      const { code, status } = aiErrorCode(error);
+      if (code === "unavailable") console.error("[sdr] start failed:", error);
+      return NextResponse.json({ success: false, error: code }, { status });
+    }
   }
   return NextResponse.json({ success: true });
 }

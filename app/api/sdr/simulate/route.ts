@@ -9,6 +9,7 @@ export const maxDuration = 60;
 
 const schema = z.object({
   settings: z.object({
+    skill: z.string().max(3000),
     businessContext: z.string().max(2500),
     guidelines: z.string().max(2500),
     questions: z.array(z.string().max(200)).max(8),
