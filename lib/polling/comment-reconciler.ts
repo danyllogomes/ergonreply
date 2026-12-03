@@ -69,7 +69,17 @@ function errMessage(error: unknown): string {
 /** One reconciliation pass across every active campaign. */
 export async function reconcileComments(): Promise<void> {
   const automations = await prisma.automation.findMany({
-    where: { isActive: true },
+    where: {
+      isActive: true,
+      // An account with no credentials cannot be read, so sweeping it would
+      // only log the same warning every interval.
+      instagramAccount: {
+        OR: [
+          { provider: "META", accessToken: { not: "" } },
+          { provider: "ZERNIO", zernioAccountId: { not: null } },
+        ],
+      },
+    },
     select: {
       id: true,
       name: true,
