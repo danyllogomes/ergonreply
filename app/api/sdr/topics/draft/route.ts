@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
 Fill in:
 - name: two to four words, how the team calls it.
-- whenToUse: one line that lets the SDR recognise it in a conversation, starting like "When the person talks about ..." and naming the words a lead would use.
+- whenToUse: one line that lets the SDR recognise it in a conversation: it says when the topic applies and names the words a lead would use. Like every field, it is written in the output language.
 - info: what the SDR may state as fact about it: what it is, for whom, how buying works. Four to seven plain sentences. Where a fact was not given (price, deadline, terms, stock), never invent it: leave a short bracketed gap such as [valor da parcela] for the person to fill in.
 - approach: how to talk about it: the angle that works, objections to expect and what to answer, what never to promise, and when to call a seller. Four to six short lines, each starting with a verb.
 - questions: three or four qualifying questions specific to it, each short enough for a chat message.
