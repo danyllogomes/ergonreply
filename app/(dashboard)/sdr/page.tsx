@@ -82,14 +82,14 @@ function blankAgent(accountId: string, questions: string[]): Agent {
     instagramAccountId: accountId,
     enabled: false,
     mode: "DRAFT",
-    trigger: "MANUAL",
+    trigger: "AUTO",
     skill: "",
     businessContext: "",
     guidelines: "",
     questions,
     handoffMessage: null,
     maxReplies: 8,
-    proactive: false,
+    proactive: true,
     commentRepliesPerDay: 20,
   };
 }
@@ -375,84 +375,22 @@ export default function SdrPage() {
               </label>
             </div>
 
-            <div>
-              <p className="text-sm font-medium">{t("When it joins a conversation")}</p>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                {(
-                  [
-                    ["MANUAL", "Only when I start it", "You start the SDR on each conversation, from the inbox."],
-                    ["AUTO", "On every new direct message", "It joins any direct message that no campaign answered."],
-                  ] as const
-                ).map(([trigger, title, hint]) => (
-                  <label
-                    key={trigger}
-                    className={`cursor-pointer rounded-xl border p-3.5 ${
-                      agent.trigger === trigger ? "border-foreground bg-surface" : "border-border hover:border-border-hover"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="sdr-trigger"
-                      className="sr-only"
-                      checked={agent.trigger === trigger}
-                      disabled={!canManage}
-                      onChange={() => edit({ trigger })}
-                    />
-                    <span className="block text-sm font-semibold">{t(title)}</span>
-                    <span className="mt-1 block text-xs leading-5 text-muted">{t(hint)}</span>
-                  </label>
-                ))}
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
+              <div>
+                <p className="text-sm font-semibold">{t("Proactive mode")}</p>
+                <p className="mt-0.5 text-xs text-muted">{t("Follows up, reminds and answers comments by itself.")}</p>
               </div>
-            </div>
-
-            <div className={`rounded-xl border p-4 ${agent.proactive ? "border-ai bg-ai-soft/40" : "border-border"}`}>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold">{t("Proactive mode")}</p>
-                  <p className="mt-1 text-xs leading-5 text-muted">
-                    {t("The SDR acts by itself instead of waiting for you. Its messages go out in the account's name without anyone reading them first.")}
-                  </p>
-                </div>
-                <label className="inline-flex shrink-0 cursor-pointer items-center">
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    aria-label={t("Proactive mode")}
-                    checked={agent.proactive}
-                    disabled={!canManage}
-                    onChange={(event) => edit({ proactive: event.target.checked })}
-                  />
-                  <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-                </label>
-              </div>
-              {agent.proactive && (
-                <>
-                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs leading-5 text-muted">
-                    <li>{t("Joins every direct message no campaign answered, without being started.")}</li>
-                    <li>{t("Follows up once on a lead who stopped answering, before the 24-hour window closes.")}</li>
-                    <li>{t("Reminds once whoever asked for an offer and never opened the link.")}</li>
-                    <li>{t("Answers by DM the comments that show buying intent and that no campaign answered.")}</li>
-                    <li>{t("Follow-ups and reminders never go out between 9 pm and 8 am, never twice in the same visit, and never to someone who said no.")}</li>
-                  </ul>
-                  <label className="mt-4 block">
-                    <span className="text-sm font-medium">{t("Comment replies per day, at most")}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={200}
-                      value={agent.commentRepliesPerDay}
-                      disabled={!canManage}
-                      onChange={(event) =>
-                        edit({ commentRepliesPerDay: Math.min(200, Math.max(0, Math.round(Number(event.target.value)) || 0)) })
-                      }
-                      className={`mt-2 w-24 ${field}`}
-                    />
-                    <span className="mt-1.5 block text-xs leading-5 text-muted">
-                      {t("Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.")}
-                    </span>
-                  </label>
-                </>
-              )}
+              <label className="inline-flex shrink-0 cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  aria-label={t("Proactive mode")}
+                  checked={agent.proactive}
+                  disabled={!canManage}
+                  onChange={(event) => edit({ proactive: event.target.checked })}
+                />
+                <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
+              </label>
             </div>
 
             <div className="block">

@@ -739,5 +739,6 @@
   "Switch on proactive mode": "Ligar o modo proativo",
   "Proactive mode is set per account. So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "O modo proativo é ligado por conta. Por isso as ações abaixo dependem de você. Ligado, o SDR entra nas conversas, retoma antes de a janela fechar e responde comentários com intenção de compra sozinho. Só o \"Chamar agora\" continua com o vendedor.",
   "Switching on...": "Ligando...",
-  "Switch on for every account": "Ligar em todas as contas"
+  "Switch on for every account": "Ligar em todas as contas",
+  "Follows up, reminds and answers comments by itself.": "Retoma, lembra e responde comentários sozinho."
 }

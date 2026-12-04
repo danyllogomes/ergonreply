@@ -72,7 +72,7 @@ const saveSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(200)).max(8),
   handoffMessage: z.string().trim().max(500).nullable(),
   maxReplies: z.number().int().min(1).max(20),
-  proactive: z.boolean().default(false),
+  proactive: z.boolean().default(true),
   commentRepliesPerDay: z.number().int().min(0).max(200).default(20),
 });
 
@@ -84,7 +84,8 @@ export async function PUT(request: NextRequest) {
 
   const parsed = saveSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("invalid", 400);
-  const { accountId, ...settings } = parsed.data;
+  // The SDR answers every new direct message: no longer a choice.
+  const { accountId, ...settings } = { ...parsed.data, trigger: "AUTO" as const };
 
   const account = await prisma.instagramAccount.findFirst({
     where: { id: accountId, workspaceId: context.workspaceId },

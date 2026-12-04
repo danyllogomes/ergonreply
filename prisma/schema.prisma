@@ -516,9 +516,9 @@ model SdrAgent {
   // "DRAFT": replies wait for a person to approve. "AUTO": replies are sent.
   // Kept for old rows; the SDR always sends its replies now.
   mode               String   @default("AUTO")
-  // "MANUAL": a person starts the SDR on each conversation. "AUTO": it joins
-  // every direct message no campaign answered.
-  trigger            String   @default("MANUAL")
+  // Kept for old rows: the SDR now joins every direct message no campaign
+  // answered, so this is always "AUTO".
+  trigger            String   @default("AUTO")
   // How it conducts a conversation. Empty means the built-in basic skill.
   skill              String   @default("")
   businessContext    String   @default("")
@@ -528,8 +528,8 @@ model SdrAgent {
   maxReplies         Int      @default(8)
   // Proactive: it starts on every lead by itself, follows up once before
   // Instagram's 24-hour window closes, and answers comments that show buying
-  // intent. Off unless the workspace turns it on.
-  proactive            Boolean @default(false)
+  // intent. On unless the workspace turns it off.
+  proactive            Boolean @default(true)
   // Ceiling of private replies to comments per day, so the SDR never uses up
   // what the account's campaigns need.
   commentRepliesPerDay Int     @default(20)

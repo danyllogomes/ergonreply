@@ -50,9 +50,7 @@ export async function handleLeadMessage({
         workspaceId: agent.workspaceId,
         agentId: agent.id,
         igUserId: senderId,
-        // With a manual trigger the lead waits until a person starts the SDR,
-        // unless the SDR is proactive and starts by itself.
-        status: agent.trigger === "AUTO" || agent.proactive ? "ACTIVE" : "WAITING",
+        status: "ACTIVE",
       },
       update: {},
     });
@@ -66,8 +64,9 @@ export async function handleLeadMessage({
     // A lead the SDR already knows: continue, start a new visit, or stay out
     // because a person is handling them.
     const silentHours = (Date.now() - conversation.lastMessageAt.getTime()) / 3_600_000;
-    // A proactive SDR does not wait to be started on a lead.
-    const status = conversation.status === "WAITING" && agent.proactive ? "ACTIVE" : conversation.status;
+    // The SDR answers every lead: one left waiting by the old manual trigger
+    // is picked up at their next message.
+    const status = conversation.status === "WAITING" ? "ACTIVE" : conversation.status;
     const decision = decideResume(status, silentHours);
     await prisma.sdrConversation.update({
       where: { id: conversation.id },
