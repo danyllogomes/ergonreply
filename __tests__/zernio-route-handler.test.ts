@@ -10,7 +10,7 @@ import { withZernioManagement } from '@/lib/zernio/route-handler';
 
 const handler = vi.fn(async () => Response.json({ success: true }));
 const route = withZernioManagement(handler);
-const internalUrl = 'http://openreply:3000/api/zernio/settings';
+const internalUrl = 'http://ergonreply:3000/api/zernio/settings';
 const send = (method: string, origin?: string, url = internalUrl) =>
   route(new Request(url, { method, headers: origin ? { origin } : {} }));
 
@@ -36,7 +36,7 @@ it('rejects requests from a different origin when NEXTAUTH_URL is set', async ()
 
 it('falls back to the request URL origin when NEXTAUTH_URL is not set', async () => {
   vi.stubEnv('NEXTAUTH_URL', '');
-  expect((await send('POST', 'http://openreply:3000')).status).toBe(200);
+  expect((await send('POST', 'http://ergonreply:3000')).status).toBe(200);
   expect((await send('POST', 'https://app.example.com')).status).toBe(403);
 });
 

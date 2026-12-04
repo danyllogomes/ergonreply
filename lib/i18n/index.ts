@@ -3,7 +3,7 @@ import ptBRCatalog from "./pt-BR.json";
 import ruCatalog from "./ru.json";
 import zhTW from "./zh-TW.json";
 
-export const LOCALE_COOKIE = "openreply-locale";
+export const LOCALE_COOKIE = "ergonreply-locale";
 export type Locale = "en" | "zh-TW" | "pt-BR" | "ru" | "es";
 export type MessageKey = keyof typeof zhTW;
 
