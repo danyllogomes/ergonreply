@@ -736,6 +736,8 @@
   "Nothing to do": "無需動作",
   "Up to you": "需由你處理",
   "Proactive mode is off for {accounts}": "{accounts} 的主動模式已關閉",
-  "So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "因此下方動作需由你處理。開啟後，SDR 會自行加入對話、在視窗關閉前跟進，並回覆有購買意願的留言。只有「立即聯絡」仍由業務負責。",
-  "Switch on proactive mode": "開啟主動模式"
+  "Switch on proactive mode": "開啟主動模式",
+  "Proactive mode is set per account. So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "主動模式需逐一帳號開啟。因此下方動作需由你處理。開啟後，SDR 會自行加入對話、在視窗關閉前跟進，並回覆有購買意願的留言。只有「立即聯絡」仍由業務負責。",
+  "Switching on...": "開啟中…",
+  "Switch on for every account": "為所有帳號開啟"
 }

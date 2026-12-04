@@ -736,6 +736,8 @@
   "Nothing to do": "ничего не нужно",
   "Up to you": "зависит от вас",
   "Proactive mode is off for {accounts}": "Проактивный режим выключен для {accounts}",
-  "So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "Поэтому действия ниже ждут вас. Во включённом режиме SDR сам вступает в диалоги, напоминает о себе до закрытия окна и отвечает на комментарии с намерением купить. За продавцом остаётся только «Написать сейчас».",
-  "Switch on proactive mode": "Включить проактивный режим"
+  "Switch on proactive mode": "Включить проактивный режим",
+  "Proactive mode is set per account. So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "Проактивный режим включается для каждого аккаунта отдельно. Поэтому действия ниже ждут вас. Во включённом режиме SDR сам вступает в диалоги, напоминает о себе до закрытия окна и отвечает на комментарии с намерением купить. За продавцом остаётся только «Написать сейчас».",
+  "Switching on...": "Включение...",
+  "Switch on for every account": "Включить для всех аккаунтов"
 }

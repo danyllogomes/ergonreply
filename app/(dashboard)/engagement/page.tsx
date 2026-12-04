@@ -114,8 +114,10 @@ export default function EngagementPage() {
   const [sort, setSort] = useState<"todo" | "score" | "recent" | "comments" | "clicks">("todo");
   const [action, setAction] = useState<NextAction | "all">("all");
 
-  useEffect(() => {
-    fetch("/api/engagement")
+  const [switching, setSwitching] = useState(false);
+
+  function load() {
+    return fetch("/api/engagement")
       .then((res) => res.json())
       .then((payload) => {
         if (!payload.success) return setFailed(true);
@@ -123,7 +125,22 @@ export default function EngagementPage() {
         setData(payload.data);
       })
       .catch(() => setFailed(true));
+  }
+  useEffect(() => {
+    void load();
   }, []);
+
+  /** Proactive mode is per account: this switches it on for all of them. */
+  async function switchOnProactive() {
+    setSwitching(true);
+    try {
+      const res = await fetch("/api/sdr/proactive", { method: "POST" });
+      if (res.ok) await load();
+      else window.location.href = "/sdr";
+    } finally {
+      setSwitching(false);
+    }
+  }
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase().replace(/^@/, "");
@@ -183,12 +200,17 @@ export default function EngagementPage() {
               })}
             </p>
             <p className="mt-1 text-xs leading-5 text-muted">
-              {t("So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.")}
+              {t("Proactive mode is set per account. So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.")}
             </p>
           </div>
-          <a href="/sdr" className="shrink-0 rounded-lg bg-ai px-4 py-2 text-sm font-medium text-white hover:opacity-90">
-            {t("Switch on proactive mode")}
-          </a>
+          <button
+            type="button"
+            onClick={() => void switchOnProactive()}
+            disabled={switching}
+            className="shrink-0 rounded-lg bg-ai px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+          >
+            {switching ? t("Switching on...") : t("Switch on for every account")}
+          </button>
         </div>
       )}
       <div className="rise-children grid grid-cols-2 gap-3 lg:grid-cols-5">
