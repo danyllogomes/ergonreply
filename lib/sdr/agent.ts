@@ -18,6 +18,18 @@ export interface SdrSettings {
   handoffMessage: string | null;
 }
 
+/** A product or topic with its own information and approach. */
+export interface SdrTopicSettings {
+  name: string;
+  whenToUse: string;
+  info: string;
+  approach: string;
+  questions: string[];
+  handoffMessage: string | null;
+}
+
+export const MAX_TOPICS = 20;
+
 export interface SdrTurnMessage {
   role: "LEAD" | "SDR";
   text: string;
@@ -50,6 +62,7 @@ const turnSchema = z.object({
   status: z.enum(["ACTIVE", "QUALIFIED", "NOT_INTERESTED", "NEEDS_HUMAN"]),
   summary: z.string().max(400),
   answers: z.array(z.object({ question: z.string().max(200), answer: z.string().max(300) })).max(12),
+  topic: z.number().int().min(0).max(MAX_TOPICS),
 });
 
 export type SdrTurn = z.infer<typeof turnSchema>;
@@ -105,10 +118,16 @@ You may get notes on what this person did with the account before: what they com
 When you write first:
 Sometimes you are asked to write without the lead having just written: a follow-up, a reminder of an offer, or the reply to a comment. You get one such message, so make it short, useful and easy to answer. Never pressure, never mention deadlines, windows or that time is running out, and never send a second one. If writing would be unwelcome or pointless (they already said no, you already handed over, your last message closed the conversation), return an empty reply.
 
+Products and topics:
+The business may list the products or topics it handles, each with a line on when it applies. You get the full details of one of them at most: the topic in use. Its information and approach come on top of the general ones and win where they differ, and its qualifying questions and handoff message replace the general ones.
+- Never state facts about a topic you do not have the details of, and never carry a price, term or condition from one topic to another.
+- topic: the number of the topic the lead is talking about now, or 0 when none fits or none is listed. If that is not the topic in use, answer its number anyway: your reply is then written again with the right details.
+- When the lead has not said what they want, ask, rather than guess a topic.
+
 summary: one or two sentences for the seller, in the lead's language: who this is and where they stand.
 answers: each qualifying question the lead has answered so far, with their answer in a few words.`;
 
-export async function nextSdrTurn({
+async function askTurn({
   workspaceId,
   settings,
   history,
@@ -118,6 +137,8 @@ export async function nextSdrTurn({
   brief,
   moment = "reply",
   offerLink,
+  topics = [],
+  topic = 0,
 }: {
   workspaceId: string;
   settings: SdrSettings;
@@ -131,7 +152,21 @@ export async function nextSdrTurn({
   moment?: SdrMoment;
   /** For an "offer" moment: the link to send again, exactly as given. */
   offerLink?: string;
+  topics?: SdrTopicSettings[];
+  /** The topic in use, counted from 1 in `topics`; 0 for none. */
+  topic?: number;
 }): Promise<SdrTurn> {
+  const inUse = topics[topic - 1];
+  const topicList = topics
+    .map((item, index) => `${index + 1}. ${quote(item.name, 80)}: ${quote(item.whenToUse || "(no hint given)", 300)}`)
+    .join("\n");
+  const topicBlock = topics.length
+    ? `Products and topics this business handles:\n${topicList}\n\n${
+        inUse
+          ? `Topic in use: ${topic}. ${quote(inUse.name, 80)}\nInformation about it:\n${quote(inUse.info || "(none given)", 3000)}\nHow to approach it:\n${quote(inUse.approach || "(nothing specific)", 2000)}`
+          : "Topic in use: none yet."
+      }\n\n`
+    : "";
   const task: Record<SdrMoment, string> = {
     reply: "Write your next message.",
     nudge:
@@ -140,7 +175,7 @@ export async function nextSdrTurn({
     comment:
       "The lead has not sent a direct message. They left the comment shown as the last <lead> line on one of the business's posts. This is the one private reply Instagram allows to it: answer what they said or asked, then ask one qualifying question. They can only keep talking if they answer, so make answering easy. Set the status to ACTIVE, or NEEDS_HUMAN if only a person can answer what they asked.",
   };
-  const questions = (settings.questions.length ? settings.questions : DEFAULT_QUESTIONS)
+  const questions = (inUse?.questions.length ? inUse.questions : settings.questions.length ? settings.questions : DEFAULT_QUESTIONS)
     .map((question, index) => `${index + 1}. ${quote(question, 200)}`)
     .join("\n");
   const recent = history.slice(-30);
@@ -170,11 +205,11 @@ ${quote(settings.businessContext || "(none given)", 2500)}
 Business guidelines:
 ${quote(settings.guidelines || "(none given)", 2500)}
 
-Qualifying questions:
+${topicBlock}Qualifying questions:
 ${questions}
 
 Handoff message to use when the lead is qualified:
-${quote(settings.handoffMessage || "(none given: write a short one)", 500)}
+${quote(inUse?.handoffMessage || settings.handoffMessage || "(none given: write a short one)", 500)}
 
 You can send ${repliesLeft} more message${repliesLeft === 1 ? "" : "s"} in this conversation. ${
       repliesLeft <= 1 ? "This is your last one: end with QUALIFIED, NOT_INTERESTED or NEEDS_HUMAN." : ""
@@ -189,4 +224,23 @@ ${conversation || "(no messages yet)"}
 
 ${task[moment]}`,
   });
+}
+
+type TurnInput = Parameters<typeof askTurn>[0];
+
+/**
+ * One turn of the agent. When the business has products or topics, the agent
+ * first says which one the lead is talking about; if that is not the one it
+ * was given the details of, the turn is written again with the right ones.
+ */
+export async function nextSdrTurn(input: TurnInput): Promise<SdrTurn> {
+  const topics = (input.topics ?? []).slice(0, MAX_TOPICS);
+  const given = input.topic && input.topic <= topics.length ? input.topic : 0;
+  const turn = await askTurn({ ...input, topics, topic: given });
+  if (topics.length === 0) return { ...turn, topic: 0 };
+
+  const picked = turn.topic <= topics.length ? turn.topic : given;
+  if (picked === given || picked === 0) return { ...turn, topic: picked };
+  const again = await askTurn({ ...input, topics, topic: picked });
+  return { ...again, topic: picked };
 }

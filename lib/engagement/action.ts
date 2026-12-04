@@ -66,6 +66,7 @@ export function nextAction({
   sdrStatus,
   requests,
   clicks,
+  blocked = false,
 }: {
   stage: Stage;
   window: Window;
@@ -73,8 +74,10 @@ export function nextAction({
   sdrStatus: string | null;
   requests: number;
   clicks: number;
+  /** Set apart by the workspace: family, friends, staff. */
+  blocked?: boolean;
 }): NextAction {
-  if (sdrStatus === "NOT_INTERESTED") return "leave";
+  if (blocked || sdrStatus === "NOT_INTERESTED") return "leave";
 
   if (window.kind === "dm") {
     if (sdrStatus === "QUALIFIED" || sdrStatus === "NEEDS_HUMAN" || stage === "ready") return "call_now";

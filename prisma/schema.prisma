@@ -237,6 +237,9 @@ model Automation {
   // Also answer comments that ask for the offer without using a keyword. A
   // model reads those comments; see lib/ai/intent.ts. Comments only, not DMs.
   aiIntentMatch  Boolean @default(false)
+  // The SDR topic this campaign is about: whoever asks for its offer starts
+  // the conversation on that topic.
+  sdrTopicId         String?
   reportShareSlug    String? @unique
   reportShareEnabled Boolean @default(true)
 
@@ -245,6 +248,7 @@ model Automation {
 
   workspace        Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   instagramAccount InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  sdrTopic         SdrTopic?        @relation(fields: [sdrTopicId], references: [id], onDelete: SetNull)
   dmLogs           DmLog[]
   trackedLinks     TrackedLink[]
   linkClicks       LinkClick[]
@@ -479,6 +483,9 @@ model Contact {
   username           String?
   comments           Int      @default(0)
   messages           Int      @default(0)
+  // Family, friends, staff: the AI never writes to them. Campaigns that
+  // answer a keyword still do, since those are not the AI's call.
+  aiBlocked          Boolean  @default(false)
   firstSeenAt        DateTime @default(now())
   lastSeenAt         DateTime @default(now())
 
@@ -539,8 +546,34 @@ model SdrAgent {
   workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   instagramAccount InstagramAccount  @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
   conversations    SdrConversation[]
+  topics           SdrTopic[]
 
   @@index([workspaceId])
+}
+
+/// A product or topic an account's SDR handles, with what to say about it and
+/// how to approach it. The general guidelines stay on the agent; a topic adds
+/// to them when the conversation is about it.
+model SdrTopic {
+  id             String   @id @default(cuid())
+  agentId        String
+  name           String
+  // One line telling the SDR how to recognise this topic in a conversation.
+  whenToUse      String   @default("")
+  info           String   @default("")
+  approach       String   @default("")
+  // Replace the agent's qualifying questions when not empty.
+  questions      String[] @default([])
+  handoffMessage String?
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  agent         SdrAgent          @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  automations   Automation[]
+  conversations SdrConversation[]
+
+  @@index([agentId])
 }
 
 model SdrConversation {
@@ -560,12 +593,15 @@ model SdrConversation {
   briefAt       DateTime?
   // The last proactive message: at most one per visit of the lead.
   nudgedAt      DateTime?
+  // The product or topic the conversation is about, as the SDR last read it.
+  topicId       String?
   lastMessageAt DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   agent     SdrAgent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  topic     SdrTopic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
   messages  SdrMessage[]
 
   @@unique([agentId, igUserId])

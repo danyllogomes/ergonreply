@@ -54,6 +54,9 @@ describe("nextAction", () => {
   it("waits when nobody can be reached, even a ready lead", () => {
     expect(nextAction({ ...base, stage: "ready", window: closed })).toBe("wait");
   });
+  it("leaves alone whoever the workspace set apart from the AI", () => {
+    expect(nextAction({ ...base, stage: "ready", window: dm, blocked: true })).toBe("leave");
+  });
   it("leaves alone whoever said no or went quiet", () => {
     expect(nextAction({ ...base, sdrStatus: "NOT_INTERESTED", window: dm })).toBe("leave");
     expect(nextAction({ ...base, stage: "cooling", window: closed })).toBe("leave");

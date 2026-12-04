@@ -34,6 +34,7 @@ export async function handleLeadMessage({
   try {
     const text = messageText.trim();
     if (!text || senderId === instagramId) return;
+    if (await isAiBlocked(instagramId, senderId)) return;
 
     const agent = await prisma.sdrAgent.findFirst({
       where: {
@@ -83,6 +84,15 @@ export async function handleLeadMessage({
   }
 }
 
+/** Whether the workspace set this person apart from the AI. */
+export async function isAiBlocked(instagramId: string, igUserId: string): Promise<boolean> {
+  const blocked = await prisma.contact.findFirst({
+    where: { igUserId, aiBlocked: true, instagramAccount: { instagramId } },
+    select: { id: true },
+  });
+  return blocked !== null;
+}
+
 /**
  * Write the agent's next reply in a conversation and send it. If it cannot be
  * sent, the conversation is left for a person. Throws when the model cannot
@@ -102,6 +112,14 @@ export async function writeSdrReply(
   });
   if (!conversation || conversation.status !== "ACTIVE") return;
   const { agent } = conversation;
+  // People the workspace set apart: the AI never writes to them.
+  const contact = await prisma.contact.findUnique({
+    where: {
+      instagramAccountId_igUserId: { instagramAccountId: agent.instagramAccountId, igUserId: conversation.igUserId },
+    },
+    select: { aiBlocked: true },
+  });
+  if (contact?.aiBlocked) return;
   if (conversation.replies >= agent.maxReplies) return;
 
   const history = await prisma.sdrMessage.findMany({
@@ -111,7 +129,31 @@ export async function writeSdrReply(
   });
   if (history.length === 0 && moment !== "offer") return;
 
+  // The topic the conversation is on, or the one of the campaign whose offer
+  // the lead asked for lately.
+  const topics = await prisma.sdrTopic.findMany({
+    where: { agentId: agent.id },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+  });
+  let topicId = conversation.topicId;
+  if (!topicId && topics.length > 0) {
+    const asked = await prisma.dmLog.findFirst({
+      where: {
+        instagramAccountId: agent.instagramAccountId,
+        commenterId: conversation.igUserId,
+        status: "SENT",
+        createdAt: { gte: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) },
+        automation: { sdrTopicId: { not: null } },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { automation: { select: { sdrTopicId: true } } },
+    });
+    topicId = asked?.automation.sdrTopicId ?? null;
+  }
+
   const turn = await nextSdrTurn({
+    topics,
+    topic: topics.findIndex((topic) => topic.id === topicId) + 1,
     brief: await conversationBrief(conversationId),
     moment,
     offerLink,
@@ -131,6 +173,7 @@ export async function writeSdrReply(
     await prisma.sdrConversation.update({
       where: { id: conversationId },
       data: {
+        topicId: topics[turn.topic - 1]?.id ?? null,
         summary: turn.summary,
         answers: turn.answers,
         status: turn.status === "ACTIVE" && previousStatus ? previousStatus : turn.status,
@@ -150,7 +193,12 @@ export async function writeSdrReply(
   });
   await prisma.sdrConversation.update({
     where: { id: conversationId },
-    data: { summary: turn.summary, answers: turn.answers, status: turn.status },
+    data: {
+      summary: turn.summary,
+      answers: turn.answers,
+      status: turn.status,
+      topicId: topics[turn.topic - 1]?.id ?? null,
+    },
   });
 
   const problem = await deliverSdrMessage(reply.id);

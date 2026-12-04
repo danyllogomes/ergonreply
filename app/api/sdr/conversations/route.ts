@@ -19,6 +19,8 @@ export interface SdrThread {
   answers: Array<{ question: string; answer: string }>;
   replies: number;
   maxReplies: number;
+  /** The product or topic the conversation is about, when the SDR knows. */
+  topic: string | null;
   /** Why the SDR's latest reply did not reach the lead, when it did not. */
   sendError: string | null;
 }
@@ -28,6 +30,7 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
     where: { workspaceId, igUserId, agent: { instagramAccountId: accountId } },
     include: {
       agent: { select: { maxReplies: true } },
+      topic: { select: { name: true } },
       messages: {
         where: { role: "SDR", status: { in: ["SENT", "FAILED"] } },
         orderBy: { createdAt: "desc" },
@@ -46,6 +49,7 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
       : [],
     replies: conversation.replies,
     maxReplies: conversation.agent.maxReplies,
+    topic: conversation.topic?.name ?? null,
     sendError: last?.status === "FAILED" ? (last.error ?? "send failed") : null,
   };
 }

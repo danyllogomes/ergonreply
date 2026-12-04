@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db/client";
 import { TRACKED_LINK_ORDER } from "@/lib/tracking/link-order";
 import { buildTrackedUrl } from "@/lib/tracking/message";
 import { hashRecipientId } from "@/lib/tracking/server";
-import { writeSdrReply } from "./handle";
+import { isAiBlocked, writeSdrReply } from "./handle";
 import { nudgeDue, startOfLocalDay } from "./nudge";
 
 /**
@@ -164,11 +164,12 @@ async function remindUnopenedOffers(agent: Agent, now: Date): Promise<number> {
 
   const contacts = await prisma.contact.findMany({
     where: { id: { in: due.map((row) => row.contactId) } },
-    select: { id: true, igUserId: true, username: true },
+    select: { id: true, igUserId: true, username: true, aiBlocked: true },
   });
   let reminded = 0;
   for (const contact of contacts) {
     if (reminded >= PER_SWEEP) break;
+    if (contact.aiBlocked) continue;
     // Someone the SDR already knows is its conversation to follow up, above.
     const known = await prisma.sdrConversation.findUnique({
       where: { agentId_igUserId: { agentId: agent.id, igUserId: contact.igUserId } },
@@ -253,6 +254,7 @@ export async function handleCommentForSdr({
   try {
     const text = commentText.trim();
     if (!text || commenterId === instagramId) return;
+    if (await isAiBlocked(instagramId, commenterId)) return;
 
     const agent = await prisma.sdrAgent.findFirst({
       where: {

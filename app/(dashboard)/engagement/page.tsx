@@ -62,6 +62,10 @@ const SDR_DOES: Partial<Record<NextAction, { label: StaticMessageKey; hint: Stat
     hint: "The proactive SDR answers by itself the comments that show buying intent. It found none in this one.",
   },
 };
+const OUTSIDE_AI: { label: StaticMessageKey; hint: StaticMessageKey } = {
+  label: "Outside the AI",
+  hint: "On the list of people the AI does not talk to.",
+};
 const URGENCY = new Map(ACTIONS.map((action, index) => [action, index]));
 // Where each action is carried out.
 const IN_INBOX = new Set<NextAction>(["call_now", "resend", "start_sdr", "with_sdr"]);
@@ -113,6 +117,7 @@ export default function EngagementPage() {
   const [did, setDid] = useState<"all" | "comments" | "messages" | "requests" | "clicks">("all");
   const [sort, setSort] = useState<"todo" | "score" | "recent" | "comments" | "clicks">("todo");
   const [action, setAction] = useState<NextAction | "all">("all");
+  const [topic, setTopic] = useState("all");
 
   const [switching, setSwitching] = useState(false);
 
@@ -149,6 +154,7 @@ export default function EngagementPage() {
       (contact) =>
         (stage === "all" || contact.stage === stage) &&
         (action === "all" || contact.action === action) &&
+        (topic === "all" || contact.topic === topic) &&
         (account === "all" || contact.account === account) &&
         (did === "all" || contact[did] > 0) &&
         (!since || new Date(contact.lastSeenAt).getTime() >= since) &&
@@ -168,13 +174,17 @@ export default function EngagementPage() {
     if (sort === "comments") list.sort((a, b) => b.comments - a.comments || b.score - a.score);
     if (sort === "clicks") list.sort((a, b) => b.clicks - a.clicks || b.score - a.score);
     return list;
-  }, [data, stage, action, query, account, seen, did, sort, loadedAt]);
+  }, [data, stage, action, topic, query, account, seen, did, sort, loadedAt]);
 
   const accountNames = useMemo(
     () => [...new Set((data?.contacts ?? []).map((contact) => contact.account))].sort(),
     [data],
   );
-  const filtered = stage !== "all" || action !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
+  const topicNames = useMemo(
+    () => [...new Set((data?.contacts ?? []).flatMap((contact) => (contact.topic ? [contact.topic] : [])))].sort(),
+    [data],
+  );
+  const filtered = stage !== "all" || action !== "all" || topic !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
   const select = "border border-border bg-surface px-2.5 py-1.5 text-sm";
 
   const number = (value: number) => value.toLocaleString(locale);
@@ -277,6 +287,16 @@ export default function EngagementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+          {topicNames.length > 0 && (
+            <select aria-label={t("Product or topic")} value={topic} onChange={(event) => setTopic(event.target.value)} className={select}>
+              <option value="all">{t("Every product or topic")}</option>
+              {topicNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
           <select aria-label={t("Stage")} value={stage} onChange={(event) => setStage(event.target.value as Stage | "all")} className={select}>
             <option value="all">{t("Every stage")}</option>
             {ORDER.map((id) => (
@@ -317,6 +337,7 @@ export default function EngagementPage() {
               onClick={() => {
                 setStage("all");
                 setAction("all");
+                setTopic("all");
                 setAccount("all");
                 setSeen("all");
                 setDid("all");
@@ -343,7 +364,7 @@ export default function EngagementPage() {
           <Paged
             items={rows}
             storageKey="engagement"
-            resetKey={[stage, action, account, seen, did, sort, query].join("|")}
+            resetKey={[stage, action, topic, account, seen, did, sort, query].join("|")}
             pagerClassName="border-t border-border px-5 py-3"
           >
             {(pageRows) => (
@@ -367,7 +388,11 @@ export default function EngagementPage() {
                   const info = STAGE_INFO[contact.stage];
                   const name = contact.username ?? contact.igUserId;
                   const auto = contact.sdrDoesIt ? SDR_DOES[contact.action] : undefined;
-                  const todo = auto ? { ...auto, tone: "bg-ai-soft text-ai" } : ACTION_INFO[contact.action];
+                  const todo = contact.blocked
+                    ? { ...OUTSIDE_AI, tone: "bg-surface-hover text-muted" }
+                    : auto
+                      ? { ...auto, tone: "bg-ai-soft text-ai" }
+                      : ACTION_INFO[contact.action];
                   const nothing = contact.action === "wait" || contact.action === "leave";
                   const badge = `inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${todo.tone}`;
                   return (
@@ -381,7 +406,10 @@ export default function EngagementPage() {
                             <p className="truncate font-medium text-foreground">
                               {contact.username ? `@${contact.username}` : t("Unnamed profile")}
                             </p>
-                            <p className="truncate text-xs text-muted">@{contact.account}</p>
+                            <p className="truncate text-xs text-muted">
+                              @{contact.account}
+                              {contact.topic ? ` · ${contact.topic}` : ""}
+                            </p>
                           </div>
                         </div>
                       </td>

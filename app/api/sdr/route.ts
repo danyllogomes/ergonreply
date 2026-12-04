@@ -14,7 +14,7 @@ export async function GET() {
   const context = await getCurrentWorkspaceContext();
   if (!context) return fail("unauthorized", 401);
 
-  const [accounts, agents, conversations] = await Promise.all([
+  const [accounts, agents, conversations, topics, campaigns] = await Promise.all([
     prisma.instagramAccount.findMany({
       where: { workspaceId: context.workspaceId },
       orderBy: { connectedAt: "desc" },
@@ -35,6 +35,16 @@ export async function GET() {
         },
       },
     }),
+    prisma.sdrTopic.findMany({
+      where: { agent: { workspaceId: context.workspaceId } },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      include: { agent: { select: { instagramAccountId: true } }, automations: { select: { id: true } } },
+    }),
+    prisma.automation.findMany({
+      where: { workspaceId: context.workspaceId },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, name: true, instagramAccountId: true },
+    }),
   ]);
 
   return NextResponse.json({
@@ -42,6 +52,18 @@ export async function GET() {
     data: {
       accounts,
       agents,
+      campaigns,
+      topics: topics.map((topic) => ({
+        id: topic.id,
+        accountId: topic.agent.instagramAccountId,
+        name: topic.name,
+        whenToUse: topic.whenToUse,
+        info: topic.info,
+        approach: topic.approach,
+        questions: topic.questions,
+        handoffMessage: topic.handoffMessage,
+        automationIds: topic.automations.map((automation) => automation.id),
+      })),
       defaultQuestions: DEFAULT_QUESTIONS,
       defaultSkill: DEFAULT_SKILL,
       canManage: canManageWorkspace(context.role),

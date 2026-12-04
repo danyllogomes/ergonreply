@@ -11,6 +11,8 @@
 import { useCallback, useEffect, useState } from "react";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import { useAiError } from "@/components/ai-tools";
+import { SdrTopics, type Topic } from "@/components/sdr-topics";
+import { SdrBlocked } from "@/components/sdr-blocked";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 
@@ -57,6 +59,8 @@ interface SdrData {
   defaultSkill: string;
   canManage: boolean;
   conversations: Conversation[];
+  topics: Topic[];
+  campaigns: Array<{ id: string; name: string; instagramAccountId: string }>;
 }
 
 interface Turn {
@@ -64,7 +68,15 @@ interface Turn {
   status: string;
   summary: string;
   answers: Array<{ question: string; answer: string }>;
+  topic: number;
 }
+
+const TABS = [
+  ["general", "General"],
+  ["topics", "Products and topics"],
+  ["blocked", "Outside the AI"],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 const STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
   WAITING: { label: "Waiting for you to start", tone: "bg-accent-soft text-accent-hover" },
@@ -213,6 +225,9 @@ export default function SdrPage() {
   const [draft, setDraft] = useState<Agent | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("general");
+  // The topic the trial conversation is on, counted from 1; 0 lets the SDR find it.
+  const [chatTopic, setChatTopic] = useState(0);
 
   const [chat, setChat] = useState<Array<{ role: "LEAD" | "SDR"; text: string }>>([]);
   const [chatInput, setChatInput] = useState("");
@@ -248,6 +263,7 @@ export default function SdrPage() {
       : saved ?? (data && accountId ? blankAgent(accountId, data.defaultQuestions) : null);
   const edit = (change: Partial<Agent>) => agent && setDraft({ ...agent, ...change });
   const canManage = data?.canManage ?? false;
+  const topics = (data?.topics ?? []).filter((topic) => topic.accountId === accountId);
 
   async function save() {
     if (!agent) return;
@@ -309,12 +325,22 @@ export default function SdrPage() {
           maxReplies: agent.maxReplies,
           history,
           brief: known.trim() || undefined,
+          topics: topics.map(({ name, whenToUse, info, approach, questions, handoffMessage }) => ({
+            name,
+            whenToUse,
+            info,
+            approach,
+            questions,
+            handoffMessage,
+          })),
+          topic: chatTopic,
         }),
       });
       const payload = await res.json();
       if (payload.success) {
         const turn: Turn = payload.data;
         setChatTurn(turn);
+        setChatTopic(turn.topic);
         setChat([...history, { role: "SDR", text: turn.reply }]);
       } else {
         setChatError(explain(String(payload.error)));
@@ -332,7 +358,24 @@ export default function SdrPage() {
 
   return (
     <div className="rise space-y-6">
-      <div className="flex flex-wrap items-end justify-end gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div role="tablist" className="flex gap-1 rounded-xl bg-surface-hover p-1">
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${
+                tab === id ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+              }`}
+            >
+              {t(label)}
+              {id === "topics" && topics.length > 0 && <span className="ml-1.5 text-xs text-muted">{topics.length}</span>}
+            </button>
+          ))}
+        </div>
         {data.accounts.length > 1 && (
           <AccountSelect
             accounts={data.accounts}
@@ -342,6 +385,7 @@ export default function SdrPage() {
               setDraft(null);
               setChat([]);
               setChatTurn(null);
+              setChatTopic(0);
             }}
             includeAll={false}
           />
@@ -356,8 +400,20 @@ export default function SdrPage() {
 
       {agent && (
         <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+          {tab === "topics" && (
+            <SdrTopics
+              accountId={accountId}
+              topics={data.topics}
+              campaigns={data.campaigns}
+              businessContext={agent.businessContext}
+              canManage={canManage}
+              onChanged={load}
+            />
+          )}
+          {tab === "blocked" && <SdrBlocked key={accountId} accountId={accountId} canManage={canManage} />}
+
           {/* Guidelines */}
-          <section className="panel space-y-5 p-5 sm:p-6">
+          <section className={`panel space-y-5 p-5 sm:p-6 ${tab === "general" ? "" : "hidden"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-semibold tracking-tight">{t("Guidelines")}</h2>
               <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm">
@@ -584,6 +640,7 @@ export default function SdrPage() {
                   onClick={() => {
                     setChat([]);
                     setChatTurn(null);
+                    setChatTopic(0);
                     setChatError(null);
                   }}
                   className="text-xs font-medium text-muted hover:text-foreground"
@@ -595,6 +652,23 @@ export default function SdrPage() {
             <p className="mt-1 text-xs text-muted">
               {t("Write as if you were a lead. Nothing is sent to Instagram, and unsaved changes are already used.")}
             </p>
+            {topics.length > 0 && (
+              <label className="mt-3 flex items-center gap-2 text-xs text-muted">
+                {t("Product or topic")}
+                <select
+                  value={chatTopic}
+                  onChange={(event) => setChatTopic(Number(event.target.value))}
+                  className="border border-border bg-surface px-2 py-1 text-xs text-foreground"
+                >
+                  <option value={0}>{t("The SDR finds it")}</option>
+                  {topics.map((topic, index) => (
+                    <option key={topic.id} value={index + 1}>
+                      {topic.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <div className="mt-4 min-h-56 flex-1 space-y-2.5 rounded-xl bg-background p-3.5">
               {chat.length === 0 && (

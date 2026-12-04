@@ -32,6 +32,21 @@ const schema = z.object({
   brief: z.string().max(2000).optional(),
   /** Try a message the SDR writes first: a follow-up or the reply to a comment. */
   moment: z.enum(["reply", "nudge", "comment"]).optional(),
+  /** The account's products and topics, and the one in use (from 1; 0 none). */
+  topics: z
+    .array(
+      z.object({
+        name: z.string().max(80),
+        whenToUse: z.string().max(300),
+        info: z.string().max(3000),
+        approach: z.string().max(2000),
+        questions: z.array(z.string().max(200)).max(8),
+        handoffMessage: z.string().max(500).nullable(),
+      }),
+    )
+    .max(20)
+    .optional(),
+  topic: z.number().int().min(0).max(20).optional(),
 });
 
 /** Try the agent on a made-up conversation. Nothing is sent to Instagram. */
@@ -44,7 +59,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
   }
-  const { settings, history, maxReplies, previousStatus, brief, moment } = parsed.data;
+  const { settings, history, maxReplies, previousStatus, brief, moment, topics, topic } = parsed.data;
   const sent = history.filter((message) => message.role === "SDR").length;
 
   try {
@@ -57,6 +72,8 @@ export async function POST(request: NextRequest) {
       previousStatus,
       brief,
       moment,
+      topics,
+      topic,
     });
     return NextResponse.json({ success: true, data: turn });
   } catch (error) {

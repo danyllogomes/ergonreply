@@ -8,6 +8,10 @@ export interface EngagementContact {
   igUserId: string;
   username: string | null;
   accountId: string;
+  /** On the list of people the AI never writes to. */
+  blocked: boolean;
+  /** The product or topic of their SDR conversation, when known. */
+  topic: string | null;
   /** The account's proactive SDR does this action by itself. */
   sdrDoesIt: boolean;
   account: string;
@@ -75,7 +79,12 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
     }),
     prisma.sdrConversation.findMany({
       where: { workspaceId },
-      select: { igUserId: true, status: true, agent: { select: { instagramAccountId: true } } },
+      select: {
+        igUserId: true,
+        status: true,
+        agent: { select: { instagramAccountId: true } },
+        topic: { select: { name: true } },
+      },
     }),
     // When each person last commented and last wrote: what opens the windows.
     prisma.contactEvent.groupBy({
@@ -102,6 +111,7 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
     clicks.map((row) => [row.recipientHash as string, { count: row._count._all, last: row._max.createdAt }]),
   );
   const sdrByPerson = new Map(talks.map((row) => [`${row.agent.instagramAccountId}:${row.igUserId}`, row.status]));
+  const topicByPerson = new Map(talks.map((row) => [`${row.agent.instagramAccountId}:${row.igUserId}`, row.topic?.name ?? null]));
   const lastEvent = new Map<string, Date>();
   for (const row of events) {
     if (row._max.createdAt) lastEvent.set(`${row.contactId}:${row.kind}`, row._max.createdAt);
@@ -154,12 +164,15 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
       stage,
       window,
       sdrStatus: sdrByPerson.get(key) ?? null,
+      blocked: contact.aiBlocked,
       requests,
       clicks: activity.clicks,
     });
     actions[action] += 1;
     return {
       accountId: contact.instagramAccountId,
+      blocked: contact.aiBlocked,
+      topic: topicByPerson.get(key) ?? null,
       sdrDoesIt:
         proactive.has(contact.instagramAccountId) &&
         (action === "start_sdr" ||

@@ -558,6 +558,11 @@ export default function InboxPage() {
 
               {!active.detailsUnavailable && active.contact.id && (
                 <div className="shrink-0 space-y-2.5 border-t border-border bg-ai-soft/40 px-4 py-3">
+                  {sdr?.topic && (
+                    <p className="text-xs">
+                      <span className="font-semibold text-ai">{t("Product or topic")}</span> · {sdr.topic}
+                    </p>
+                  )}
                   {sdr && (sdr.summary || sdr.answers.length > 0) && (
                     <details className="text-xs">
                       <summary className="cursor-pointer text-foreground">
