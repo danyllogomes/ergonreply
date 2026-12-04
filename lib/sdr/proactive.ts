@@ -43,6 +43,7 @@ export async function runProactiveSweep(now = new Date()): Promise<SweepResult> 
       result.started += await startWaitingLeads(agent, now);
       result.nudged += await nudgeSilentLeads(agent, now);
       result.reminded += await remindUnopenedOffers(agent, now);
+      await considerRecentComments(agent, now);
     } catch (error) {
       console.error(`[sdr] proactive sweep failed for agent ${agent.id}`, error);
     }
@@ -102,6 +103,40 @@ async function nudgeSilentLeads(agent: Agent, now: Date): Promise<number> {
     nudged += 1;
   }
   return nudged;
+}
+
+/**
+ * Comments of the last day that nobody answered: the ones left before the
+ * SDR became proactive, or that arrived while the day's ceiling was reached.
+ * handleCommentForSdr decides, as it does for a comment that just arrived.
+ */
+async function considerRecentComments(agent: Agent, now: Date): Promise<void> {
+  const account = await prisma.instagramAccount.findUnique({
+    where: { id: agent.instagramAccountId },
+    select: { instagramId: true, workspaceId: true },
+  });
+  if (!account) return;
+  const comments = await prisma.contactEvent.findMany({
+    where: {
+      kind: "comment",
+      text: { not: null },
+      createdAt: { gte: new Date(now.getTime() - DAY) },
+      contact: { instagramAccountId: agent.instagramAccountId },
+    },
+    orderBy: { createdAt: "desc" },
+    take: PER_SWEEP,
+    select: { externalId: true, text: true, contact: { select: { igUserId: true, username: true } } },
+  });
+  for (const comment of comments) {
+    await handleCommentForSdr({
+      instagramId: account.instagramId,
+      workspaceId: account.workspaceId,
+      commentId: comment.externalId,
+      commentText: comment.text ?? "",
+      commenterId: comment.contact.igUserId,
+      commenterName: comment.contact.username,
+    });
+  }
 }
 
 /** Mark the one proactive message of this visit as taken. False if it was. */

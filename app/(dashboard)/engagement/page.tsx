@@ -52,6 +52,16 @@ const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMes
     tone: "bg-surface-hover text-muted",
   },
 };
+/** How an action reads when the account's proactive SDR carries it out. */
+const SDR_DOES: Partial<Record<NextAction, { label: StaticMessageKey; hint: StaticMessageKey }>> = {
+  start_sdr: { label: "SDR is joining", hint: "The proactive SDR joins this conversation by itself within minutes." },
+  resend: { label: "SDR will remind", hint: "The proactive SDR sends one reminder before the window closes, between 8 am and 9 pm." },
+  with_sdr: { label: "SDR is on it", hint: "The SDR is talking to them. Nothing to do." },
+  private_reply: {
+    label: "SDR read the comment",
+    hint: "The proactive SDR answers by itself the comments that show buying intent. It found none in this one.",
+  },
+};
 const URGENCY = new Map(ACTIONS.map((action, index) => [action, index]));
 // Where each action is carried out.
 const IN_INBOX = new Set<NextAction>(["call_now", "resend", "start_sdr", "with_sdr"]);
@@ -164,6 +174,23 @@ export default function EngagementPage() {
 
   return (
     <div className="rise space-y-6">
+      {data && data.manualAccounts.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ai bg-ai-soft/40 px-5 py-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">
+              {t("Proactive mode is off for {accounts}", {
+                accounts: data.manualAccounts.map((name) => `@${name}`).join(", "),
+              })}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              {t("So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.")}
+            </p>
+          </div>
+          <a href="/sdr" className="shrink-0 rounded-lg bg-ai px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+            {t("Switch on proactive mode")}
+          </a>
+        </div>
+      )}
       <div className="rise-children grid grid-cols-2 gap-3 lg:grid-cols-5">
         {ORDER.map((id) => {
           const info = STAGE_INFO[id];
@@ -317,7 +344,9 @@ export default function EngagementPage() {
                 {pageRows.map((contact) => {
                   const info = STAGE_INFO[contact.stage];
                   const name = contact.username ?? contact.igUserId;
-                  const todo = ACTION_INFO[contact.action];
+                  const auto = contact.sdrDoesIt ? SDR_DOES[contact.action] : undefined;
+                  const todo = auto ? { ...auto, tone: "bg-ai-soft text-ai" } : ACTION_INFO[contact.action];
+                  const nothing = contact.action === "wait" || contact.action === "leave";
                   const badge = `inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${todo.tone}`;
                   return (
                     <tr key={contact.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
@@ -348,6 +377,9 @@ export default function EngagementPage() {
                             {t(todo.label)}
                           </span>
                         )}
+                        <span className="mt-1 block pl-1 text-[11px] text-muted">
+                          {auto ? t("SDR does it by itself") : nothing ? t("Nothing to do") : t("Up to you")}
+                        </span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs">
                         {contact.windowClosesAt ? (

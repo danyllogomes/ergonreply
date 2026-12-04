@@ -8,6 +8,8 @@ export interface EngagementContact {
   igUserId: string;
   username: string | null;
   accountId: string;
+  /** The account's proactive SDR does this action by itself. */
+  sdrDoesIt: boolean;
   account: string;
   stage: Stage;
   /** What to do about this person now. */
@@ -30,6 +32,8 @@ export interface EngagementData {
   total: number;
   stages: Record<Stage, number>;
   actions: Record<NextAction, number>;
+  /** Accounts whose SDR is not proactive: there, every action waits for a person. */
+  manualAccounts: string[];
 }
 
 /**
@@ -104,6 +108,16 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
   }
   const later = (a: Date | null | undefined, b: Date | null | undefined) => (a && b ? (a > b ? a : b) : (a ?? b ?? null));
 
+  // Accounts whose SDR is switched on and proactive carry out most actions
+  // without anyone: the panel says so instead of asking a person to.
+  const [agents, accounts] = await Promise.all([
+    prisma.sdrAgent.findMany({
+      where: { workspaceId, enabled: true, proactive: true },
+      select: { instagramAccountId: true, commentRepliesPerDay: true },
+    }),
+    prisma.instagramAccount.findMany({ where: { workspaceId }, select: { id: true, username: true } }),
+  ]);
+  const proactive = new Map(agents.map((agent) => [agent.instagramAccountId, agent]));
   const stages = Object.fromEntries(STAGES.map((stage) => [stage, 0])) as Record<Stage, number>;
   const actions = Object.fromEntries(ACTIONS.map((action) => [action, 0])) as Record<NextAction, number>;
   const rows: EngagementContact[] = contacts.map((contact) => {
@@ -146,6 +160,12 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
     actions[action] += 1;
     return {
       accountId: contact.instagramAccountId,
+      sdrDoesIt:
+        proactive.has(contact.instagramAccountId) &&
+        (action === "start_sdr" ||
+          action === "resend" ||
+          action === "with_sdr" ||
+          (action === "private_reply" && (proactive.get(contact.instagramAccountId)?.commentRepliesPerDay ?? 0) > 0)),
       action,
       window: window.kind,
       windowClosesAt: window.kind === "closed" ? null : window.closesAt.toISOString(),
@@ -166,5 +186,11 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
   });
 
   rows.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
-  return { contacts: rows, total: rows.length, stages, actions };
+  return {
+    contacts: rows,
+    total: rows.length,
+    stages,
+    actions,
+    manualAccounts: accounts.filter((account) => !proactive.has(account.id)).map((account) => account.username),
+  };
 }

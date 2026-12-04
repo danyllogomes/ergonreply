@@ -725,5 +725,17 @@
   "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "Instagram limita cuántas respuestas privadas envía una cuenta. Este tope deja espacio para tus campañas. Cero desactiva las respuestas a comentarios.",
   "What the account already knows about the lead (optional)": "Lo que la cuenta ya sabe del lead (opcional)",
   "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "Ejemplo: comentó \"¿cuánto es la cuota?\" en el post del SUV ayer. Pidió la guía de financiación y no abrió el enlace.",
-  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "En las conversaciones reales el SDR lo obtiene solo: lo que la persona comentó, las ofertas que pidió y los enlaces que abrió."
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "En las conversaciones reales el SDR lo obtiene solo: lo que la persona comentó, las ofertas que pidió y los enlaces que abrió.",
+  "SDR is joining": "El SDR va a entrar",
+  "The proactive SDR joins this conversation by itself within minutes.": "El SDR proactivo entra solo en esta conversación en pocos minutos.",
+  "SDR will remind": "El SDR va a recordar",
+  "The proactive SDR sends one reminder before the window closes, between 8 am and 9 pm.": "El SDR proactivo envía un recordatorio antes de que cierre la ventana, entre las 8 h y las 21 h.",
+  "SDR read the comment": "El SDR evaluó el comentario",
+  "The proactive SDR answers by itself the comments that show buying intent. It found none in this one.": "El SDR proactivo responde solo los comentarios con intención de compra. En este no la encontró.",
+  "SDR does it by itself": "el SDR lo hace solo",
+  "Nothing to do": "nada que hacer",
+  "Up to you": "depende de ti",
+  "Proactive mode is off for {accounts}": "El modo proactivo está desactivado en {accounts}",
+  "So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "Por eso las acciones de abajo dependen de ti. Activado, el SDR entra en las conversaciones, hace seguimiento antes de que cierre la ventana y responde solo los comentarios con intención de compra. Solo \"Llamar ahora\" sigue con el vendedor.",
+  "Switch on proactive mode": "Activar el modo proactivo"
 }

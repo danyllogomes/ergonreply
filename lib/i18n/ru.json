@@ -725,5 +725,17 @@
   "Instagram limits how many private replies an account sends. This keeps room for your campaigns. Zero switches comment replies off.": "Instagram ограничивает число личных ответов аккаунта. Этот лимит оставляет место для кампаний. Ноль отключает ответы на комментарии.",
   "What the account already knows about the lead (optional)": "Что аккаунт уже знает о лиде (необязательно)",
   "Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.": "Пример: вчера оставил комментарий «какой платёж в месяц?» под постом о внедорожнике. Запросил гид по кредиту и не открыл ссылку.",
-  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "В реальных диалогах SDR получает это сам: что человек комментировал, какие предложения запрашивал и какие ссылки открывал."
+  "In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.": "В реальных диалогах SDR получает это сам: что человек комментировал, какие предложения запрашивал и какие ссылки открывал.",
+  "SDR is joining": "SDR подключается",
+  "The proactive SDR joins this conversation by itself within minutes.": "Проактивный SDR сам вступит в этот диалог в течение нескольких минут.",
+  "SDR will remind": "SDR напомнит",
+  "The proactive SDR sends one reminder before the window closes, between 8 am and 9 pm.": "Проактивный SDR отправит одно напоминание до закрытия окна, с 8:00 до 21:00.",
+  "SDR read the comment": "SDR оценил комментарий",
+  "The proactive SDR answers by itself the comments that show buying intent. It found none in this one.": "Проактивный SDR сам отвечает на комментарии с намерением купить. В этом он его не нашёл.",
+  "SDR does it by itself": "SDR делает сам",
+  "Nothing to do": "ничего не нужно",
+  "Up to you": "зависит от вас",
+  "Proactive mode is off for {accounts}": "Проактивный режим выключен для {accounts}",
+  "So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.": "Поэтому действия ниже ждут вас. Во включённом режиме SDR сам вступает в диалоги, напоминает о себе до закрытия окна и отвечает на комментарии с намерением купить. За продавцом остаётся только «Написать сейчас».",
+  "Switch on proactive mode": "Включить проактивный режим"
 }
