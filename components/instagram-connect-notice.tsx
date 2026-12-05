@@ -47,35 +47,14 @@ export function InstagramConnectNotice() {
   if (!status) return null;
 
   if (status === "misconfigured") {
-    const missing = (searchParams.get("missing") ?? "")
-      .split(",")
-      .filter(Boolean);
-
     return (
       <Notice tone="error" title={t("Instagram app not configured")}>
-        <p className="mb-2">
+        <p>
           {t("An administrator can fill in the Meta app's details under \"Meta app\" on this page. No server access is needed.")}
         </p>
-        <p className="opacity-80">
-          {t("Set")}{" "}
-          {missing.length > 0
-            ? t("these environment variables")
-            : t("the required environment variables")}{" "}
-          {t("and restart the server:")}
-        </p>
-        {missing.length > 0 && (
-          <ul className="mt-2 space-y-1">
-            {missing.map((name) => (
-              <li key={name} className="font-mono text-xs">
-                {name}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-2">
-          {t("See")} <span className="font-mono text-xs">docs/setup.md</span> {t("for how to obtain each value. Note that")}{" "}
-          <span className="font-mono text-xs">ENCRYPTION_KEY</span> {t("must be a 64-character hex string.")}
-        </p>
+        <a href="#meta-app" className="mt-2 inline-block font-medium underline">
+          {t("Fill in now")}
+        </a>
       </Notice>
     );
   }

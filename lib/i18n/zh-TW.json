@@ -819,5 +819,11 @@
   "To paste into Meta": "貼到 Meta 的內容",
   "Meta asks for these when you set up the login and the webhook.": "設定登入與 Webhook 時，Meta 會要求這些值。",
   "The webhook verify token is set on the server.": "Webhook 驗證權杖已在伺服器設定。",
-  "The webhook verify token appears here after you save.": "儲存後，Webhook 驗證權杖會顯示在這裡。"
+  "The webhook verify token appears here after you save.": "儲存後，Webhook 驗證權杖會顯示在這裡。",
+  "Loading...": "載入中…",
+  "Fill in now": "立即填寫",
+  "First, fill in your Meta app's details. You only do this once.": "請先填寫你的 Meta 應用程式資料，只需要做一次。",
+  "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "Meta 應用程式尚未設定。請此安裝的管理員到「設定」填寫。",
+  "The login opens in a new tab. Enter with the account you want to connect.": "登入會在新分頁開啟，請以要連結的帳號登入。",
+  "Continue in a new tab": "在新分頁繼續"
 }

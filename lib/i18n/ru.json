@@ -819,5 +819,11 @@
   "To paste into Meta": "Для вставки в Meta",
   "Meta asks for these when you set up the login and the webhook.": "Meta запрашивает эти значения при настройке входа и вебхука.",
   "The webhook verify token is set on the server.": "Токен проверки вебхука задан на сервере.",
-  "The webhook verify token appears here after you save.": "Токен проверки вебхука появится здесь после сохранения."
+  "The webhook verify token appears here after you save.": "Токен проверки вебхука появится здесь после сохранения.",
+  "Loading...": "Загрузка...",
+  "Fill in now": "Заполнить сейчас",
+  "First, fill in your Meta app's details. You only do this once.": "Сначала укажите данные приложения Meta. Это делается один раз.",
+  "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "Приложение Meta ещё не настроено. Попросите администратора этой установки заполнить данные в настройках.",
+  "The login opens in a new tab. Enter with the account you want to connect.": "Вход откроется в новой вкладке. Войдите в аккаунт, который хотите подключить.",
+  "Continue in a new tab": "Продолжить в новой вкладке"
 }

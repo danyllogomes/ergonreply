@@ -16,7 +16,7 @@ export async function GET() {
   // getAuthorizationUrl and createOAuthState call requireEnv, which throws.
   // Without this check an incomplete .env surfaces as a 500 on a plain <a>
   // navigation, which reads to the user as the button doing nothing at all.
-  await loadMetaApp();
+  await loadMetaApp({ fresh: true });
   const missingEnv = getMissingInstagramOAuthEnv();
   if (missingEnv.length > 0) {
     return NextResponse.redirect(

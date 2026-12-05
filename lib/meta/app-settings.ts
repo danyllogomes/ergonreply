@@ -84,10 +84,14 @@ function apply(saved: MetaAppValues) {
   loadedAt = Date.now();
 }
 
-/** Make the saved credentials visible to the code that reads process.env. */
-export async function loadMetaApp(): Promise<void> {
+/**
+ * Make the saved credentials visible to the code that reads process.env.
+ * `fresh` skips the one-minute memory: starting or finishing a connection must
+ * see what the administrator saved a moment ago, on whichever instance it lands.
+ */
+export async function loadMetaApp(options: { fresh?: boolean } = {}): Promise<void> {
   serverNames();
-  if (Date.now() - loadedAt < KEEP_MS) return;
+  if (!options.fresh && Date.now() - loadedAt < KEEP_MS) return;
   try {
     apply(await readSaved());
   } catch (error) {

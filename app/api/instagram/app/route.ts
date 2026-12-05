@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentAdminUserId } from "@/lib/auth";
 import { getBaseUrl } from "@/lib/env";
+import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { metaAppStatus, removeMetaApp, saveMetaApp } from "@/lib/meta/app-settings";
 
 const forbidden = () =>
@@ -17,10 +18,18 @@ async function status() {
   };
 }
 
-/** The Meta app's credentials. Administrators only; secrets never leave the server. */
+/**
+ * The Meta app's credentials, for administrators; secrets never leave the
+ * server. Any other member only learns whether a connection can start, which
+ * is what the Connect Instagram dialog needs to know.
+ */
 export async function GET() {
-  if (!(await getCurrentAdminUserId())) return forbidden();
-  return NextResponse.json({ success: true, data: await status() });
+  if (await getCurrentAdminUserId()) {
+    return NextResponse.json({ success: true, data: { ...(await status()), admin: true } });
+  }
+  if (!(await getCurrentWorkspaceContext())) return forbidden();
+  const { ready } = await metaAppStatus();
+  return NextResponse.json({ success: true, data: { ready, admin: false } });
 }
 
 const id = z.string().trim().regex(/^\d{5,25}$/);
@@ -49,7 +58,7 @@ export async function PUT(request: NextRequest) {
   }
   const { login, ...values } = parsed.data;
   await saveMetaApp(login, values);
-  const data = await status();
+  const data = { ...(await status()), admin: true };
   // A blank secret keeps the saved one; with none saved, the form is incomplete.
   if (!data.ready) {
     return NextResponse.json({ success: false, error: "secret", data }, { status: 400 });
@@ -60,5 +69,5 @@ export async function PUT(request: NextRequest) {
 export async function DELETE() {
   if (!(await getCurrentAdminUserId())) return forbidden();
   await removeMetaApp();
-  return NextResponse.json({ success: true, data: await status() });
+  return NextResponse.json({ success: true, data: { ...(await status()), admin: true } });
 }

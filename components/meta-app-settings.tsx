@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -13,6 +14,7 @@ type FieldName =
   | "WEBHOOK_VERIFY_TOKEN";
 
 interface Status {
+  admin: boolean;
   login: Login;
   ready: boolean;
   fields: Record<FieldName, { source: "server" | "saved" | null; shown: string | null }>;
@@ -29,8 +31,16 @@ const SECRETS: FieldName[] = ["INSTAGRAM_APP_SECRET", "FACEBOOK_APP_SECRET"];
  * connecting Instagram needs no access to the server. Renders nothing for
  * anyone else: the route answers 403.
  */
-export function MetaAppSettings() {
+export function MetaAppSettings({
+  embedded = false,
+  onReady,
+}: {
+  /** Inside the Connect Instagram dialog: no panel around it, no heading. */
+  embedded?: boolean;
+  onReady?: () => void;
+}) {
   const { t } = useI18n();
+  const router = useRouter();
   const [status, setStatus] = useState<Status | null>(null);
   const [login, setLogin] = useState<Login>("unified");
   const [values, setValues] = useState<Partial<Record<FieldName, string>>>({});
@@ -56,7 +66,7 @@ export function MetaAppSettings() {
     fetch("/api/instagram/app")
       .then((res) => res.json())
       .then((payload) => {
-        if (payload.success) adopt(payload.data);
+        if (payload.success && payload.data.admin) adopt(payload.data);
       })
       .catch(() => undefined);
   }, []);
@@ -90,6 +100,11 @@ export function MetaAppSettings() {
     setBusy(false);
     if (payload.data) adopt(payload.data, true);
     if (payload.success) {
+      // The page may still carry the "app not configured" notice in its URL.
+      if (window.location.search.includes("instagram=misconfigured")) {
+        router.replace(window.location.pathname, { scroll: false });
+      }
+      onReady?.();
       return setNote({ ok: true, text: t("Saved. You can connect Instagram now.") });
     }
     setNote({
@@ -128,8 +143,8 @@ export function MetaAppSettings() {
   const anySaved = Object.values(status.fields).some((field) => field.source === "saved");
 
   return (
-    <section id="meta-app" className="panel rounded p-4 sm:p-6">
-      <h2 className="text-base font-semibold">{t("Meta app")}</h2>
+    <section id={embedded ? undefined : "meta-app"} className={embedded ? "" : "panel rounded p-4 sm:p-6"}>
+      {!embedded && <h2 className="text-base font-semibold">{t("Meta app")}</h2>}
       <p className="mt-1 text-sm text-muted">
         {t("The details of your app at developers.facebook.com, needed to connect Instagram accounts. Secrets are stored encrypted and never shown again.")}
       </p>

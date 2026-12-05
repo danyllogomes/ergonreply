@@ -819,5 +819,11 @@
   "To paste into Meta": "Para colar na Meta",
   "Meta asks for these when you set up the login and the webhook.": "A Meta pede estes valores quando você configura o login e o webhook.",
   "The webhook verify token is set on the server.": "O token de verificação do webhook está definido no servidor.",
-  "The webhook verify token appears here after you save.": "O token de verificação do webhook aparece aqui depois que você salvar."
+  "The webhook verify token appears here after you save.": "O token de verificação do webhook aparece aqui depois que você salvar.",
+  "Loading...": "Carregando...",
+  "Fill in now": "Preencher agora",
+  "First, fill in your Meta app's details. You only do this once.": "Primeiro, preencha os dados do seu app da Meta. Você só faz isso uma vez.",
+  "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "O app da Meta ainda não está configurado. Peça a um administrador desta instalação para preencher em Configurações.",
+  "The login opens in a new tab. Enter with the account you want to connect.": "O login abre em uma nova aba. Entre com a conta que você quer conectar.",
+  "Continue in a new tab": "Continuar em nova aba"
 }
