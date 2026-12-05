@@ -2,8 +2,7 @@
 
 /**
  * Pick the days a report covers: a preset (last 7, 30, 90 days, this month...)
- * or any two dates. The choice is kept in this browser and shared by the
- * report pages.
+ * or any two dates.
  */
 
 import { useEffect, useState } from "react";
@@ -17,9 +16,10 @@ export interface PeriodValue {
   preset: PresetId | "custom";
 }
 
-type PresetId = "7" | "14" | "30" | "90" | "month" | "last-month" | "365";
+type PresetId = "1" | "7" | "14" | "30" | "90" | "month" | "last-month" | "365";
 
 const PRESETS: Array<{ id: PresetId; label: StaticMessageKey }> = [
+  { id: "1", label: "Today" },
   { id: "7", label: "Last 7 days" },
   { id: "14", label: "Last 14 days" },
   { id: "30", label: "Last 30 days" },
@@ -29,7 +29,6 @@ const PRESETS: Array<{ id: PresetId; label: StaticMessageKey }> = [
   { id: "365", label: "Last 12 months" },
 ];
 
-const STORAGE_KEY = "report-period";
 const DAY = 86_400_000;
 
 /** Today in São Paulo, as YYYY-MM-DD. */
@@ -50,29 +49,9 @@ export function presetRange(id: PresetId): PeriodValue {
   return { from: shift(end, -(Number(id) - 1)), to: end, preset: id };
 }
 
-/** The period this browser last chose; the last 30 days by default. Presets are recomputed, so "last 7 days" moves with time. */
+/** The period a report covers. Every visit opens on today; the choice lasts while the page is open. */
 export function usePeriod(): [PeriodValue, (next: PeriodValue) => void] {
-  const [period, setPeriodState] = useState<PeriodValue>(() => presetRange("30"));
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as PeriodValue | null;
-      if (!saved) return;
-      const next = saved.preset === "custom" ? saved : presetRange(saved.preset);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from this browser
-      setPeriodState(next);
-    } catch {
-      // keep the default
-    }
-  }, []);
-  function setPeriod(next: PeriodValue) {
-    setPeriodState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // private mode: not kept
-    }
-  }
-  return [period, setPeriod];
+  return useState<PeriodValue>(() => presetRange("1"));
 }
 
 export function periodQuery(period: PeriodValue): string {
@@ -94,7 +73,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
     new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
-    <div className="flex flex-wrap items-end gap-2">
+    <div className="flex flex-col items-end gap-1.5">
       <label className="flex flex-col gap-1 text-sm">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Period")}</span>
         <select
@@ -108,7 +87,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
             setCustom(false);
             onChange(presetRange(id as PresetId));
           }}
-          className={field}
+          className={`${field} min-w-44`}
         >
           {PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>
@@ -120,7 +99,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
       </label>
       {custom ? (
         <form
-          className="flex flex-wrap items-end gap-2"
+          className="flex flex-wrap items-end justify-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft.from || !draft.to) return;
@@ -141,7 +120,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
           </button>
         </form>
       ) : (
-        <span className="pb-2 text-xs text-muted">
+        <span className="text-xs text-muted">
           {label(value.from)} – {label(value.to)}
         </span>
       )}

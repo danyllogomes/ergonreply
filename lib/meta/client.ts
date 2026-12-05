@@ -863,6 +863,7 @@ export interface InstagramProfileCard {
   username: string;
   name?: string;
   biography?: string;
+  website?: string;
   profile_picture_url?: string;
   followers_count?: number;
   follows_count?: number;
@@ -871,7 +872,7 @@ export interface InstagramProfileCard {
 
 export async function getProfileCard(auth: MetaAuth, igUserId?: string): Promise<InstagramProfileCard> {
   const url = new URL(`${instagramGraphBase(auth)}/${instagramNode(auth, igUserId)}`);
-  url.searchParams.set("fields", "username,name,biography,profile_picture_url,followers_count,follows_count,media_count");
+  url.searchParams.set("fields", "username,name,biography,website,profile_picture_url,followers_count,follows_count,media_count");
   return handleResponse<InstagramProfileCard>(
     await fetch(url.toString(), {
       headers: { Authorization: `Bearer ${tokenOf(auth)}` },

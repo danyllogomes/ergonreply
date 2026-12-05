@@ -9,6 +9,7 @@ interface Profile {
   name: string | null;
   profilePictureUrl: string | null;
   biography: string | null;
+  website: string | null;
   followers: number | null;
   following: number | null;
   posts: number | null;
@@ -46,25 +47,50 @@ export function ProfileCard({
     [t("following"), profile?.following],
   ];
 
+  // Only a web address is linked; anything else the profile holds is left as text.
+  const site = profile?.website && /^https?:\/\//i.test(profile.website) ? profile.website : null;
+
   return (
-    <section className="profile-card flex w-full flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-      <span className="profile-card-photo shrink-0 self-start rounded-full p-[3px] sm:self-center">
-        <PersonAvatar name={handle} picture={profile?.profilePictureUrl} size="h-20 w-20" />
-      </span>
+    <section className="profile-card flex min-w-0 flex-1 items-center gap-3.5 rounded-xl px-4 py-3 lg:max-w-2xl">
+      <a
+        href={`https://www.instagram.com/${handle}/`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`@${handle}`}
+        className="profile-card-photo shrink-0 rounded-full p-[2px]"
+      >
+        <PersonAvatar name={handle} picture={profile?.profilePictureUrl} size="h-12 w-12" />
+      </a>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xl font-semibold tracking-tight">{profile?.name || `@${handle}`}</p>
-        {profile?.name && <p className="profile-card-soft truncate text-sm">@{handle}</p>}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="truncate text-[15px] font-semibold tracking-tight">{profile?.name || `@${handle}`}</span>
+          <a
+            href={`https://www.instagram.com/${handle}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="profile-card-soft truncate text-xs hover:underline"
+          >
+            @{handle}
+          </a>
+        </p>
         {profile?.biography && (
-          <p className="mt-2 line-clamp-3 max-w-2xl whitespace-pre-line text-sm leading-5">{profile.biography}</p>
+          <p title={profile.biography} className="mt-0.5 line-clamp-2 text-xs leading-4">
+            {profile.biography}
+          </p>
+        )}
+        {site && (
+          <a href={site} target="_blank" rel="noopener noreferrer" className="mt-0.5 block truncate text-xs font-semibold underline-offset-2 hover:underline">
+            {site.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}
+          </a>
         )}
       </div>
-      <dl className="flex shrink-0 gap-6 sm:gap-8">
+      <dl className="flex shrink-0 gap-4 pl-1">
         {counts
           .filter(([, value]) => value !== null && value !== undefined)
           .map(([label, value]) => (
-            <div key={label} className="sm:text-center">
-              <dd className="figure text-xl font-semibold tracking-tight">{(value as number).toLocaleString(locale)}</dd>
-              <dt className="profile-card-soft text-xs lowercase">{label}</dt>
+            <div key={label} className="text-center">
+              <dd className="figure text-[15px] font-semibold leading-5">{(value as number).toLocaleString(locale)}</dd>
+              <dt className="profile-card-soft text-[11px] lowercase leading-4">{label}</dt>
             </div>
           ))}
       </dl>

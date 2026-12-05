@@ -114,9 +114,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-8">
       {data.limitations?.map(note => <p key={note} className="text-sm text-muted">{note}</p>)}
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <ProfileCard accountId={data.account.id} username={data.account.username} followers={followers} />
-        <div className="flex flex-wrap items-end justify-end gap-x-4 gap-y-3">
+        <div className="flex shrink-0 flex-wrap items-start justify-end gap-x-4 gap-y-3">
           <PeriodPicker value={period} onChange={handlePeriodChange} />
           {accounts.length > 1 && (
             <AccountSelect
