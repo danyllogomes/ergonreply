@@ -493,8 +493,8 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-end justify-end gap-4 empty:hidden">
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-end justify-end gap-4 border-b border-border px-4 py-2 empty:hidden lg:px-8">
         {accounts.length > 1 && (
           <AccountSelect
             accounts={accounts}
@@ -505,7 +505,7 @@ export default function InboxPage() {
         )}
       </div>
 
-      <div className="grid h-[calc(100dvh-11rem)] grid-cols-1 panel overflow-hidden sm:grid-cols-[300px_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden bg-surface sm:grid-cols-[340px_1fr]">
         {/* Conversation list. On mobile it takes the full pane and is hidden
             once a thread is open (ManyChat-style); on sm+ it is always shown. */}
         <div

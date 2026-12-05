@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import { usePathname } from "next/navigation";
 import Sidebar from "@/components/sidebar";
 import TopBar from "@/components/top-bar";
 import type { AccountSummary } from "@/components/account-menu";
@@ -31,6 +32,9 @@ export default function DashboardShell({
   instagramAccountCount,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // The inbox is a workspace, like a mail app: it takes the whole area, edge
+  // to edge, instead of sitting as a card on the page.
+  const fullBleed = usePathname() === "/inbox";
   const [theme, setThemeState] = useState<Theme>(initialTheme);
   function setTheme(next: Theme) {
     setThemeState(next);
@@ -59,11 +63,15 @@ export default function DashboardShell({
         {/* overflow-x-hidden: enabling vertical scrolling makes the browser
             allow horizontal scrolling too, which lets a wide child drag the
             whole page sideways on a phone. */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="px-4 lg:px-8 py-5 sm:py-6 max-w-7xl mx-auto">
-            {children}
-          </div>
-        </main>
+        {fullBleed ? (
+          <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+        ) : (
+          <main className="flex-1 overflow-y-auto overflow-x-hidden">
+            <div className="px-4 lg:px-8 py-5 sm:py-6 max-w-7xl mx-auto">
+              {children}
+            </div>
+          </main>
+        )}
       </div>
     </div>
     </ThemeContext.Provider>
