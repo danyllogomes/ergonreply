@@ -11,7 +11,8 @@ export default async function LocalizedLayout({
   const { locale } = await getI18n();
   return (
     <I18nProvider locale={locale}>
-      <div className="pointer-events-none relative z-20 flex justify-end px-5 pt-4">
+      {/* Floats over the corner, so the page keeps the whole height of the screen. */}
+      <div className="pointer-events-none absolute right-8 top-7 z-20">
         <LanguageSwitcher compact />
       </div>
       {children}
