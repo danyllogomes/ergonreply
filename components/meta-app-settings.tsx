@@ -41,8 +41,9 @@ export function MetaAppSettings() {
   function adopt(data: Status, keepLogin = false) {
     setStatus(data);
     if (!keepLogin) {
-      const anything = Object.values(data.fields).some((field) => field.source);
-      setLogin(anything ? data.login : "unified");
+      // New apps only offer Unified login, so that is the form to start from
+      // unless Instagram login values already exist.
+      setLogin(data.fields.INSTAGRAM_APP_ID.source ? data.login : "unified");
     }
     const next: Partial<Record<FieldName, string>> = {};
     for (const [name, field] of Object.entries(data.fields) as [FieldName, Status["fields"][FieldName]][]) {
