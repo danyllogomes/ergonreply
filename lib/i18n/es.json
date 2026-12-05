@@ -830,5 +830,18 @@
   "Login accepted and access token saved.": "Inicio de sesión aceptado y token de acceso guardado.",
   "Profile read with the new token.": "Perfil leído con el nuevo token.",
   "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Webhook aún sin suscribir: los comentarios y mensajes no llegan hasta configurar el webhook en la app de Meta.",
-  "Webhook subscribed: comments and messages will arrive.": "Webhook suscrito: los comentarios y mensajes llegarán."
+  "Webhook subscribed: comments and messages will arrive.": "Webhook suscrito: los comentarios y mensajes llegarán.",
+  "Last 30 days": "Últimos 30 días",
+  "Direct messages received (30 days)": "Mensajes recibidos (30 días)",
+  "Comments received (30 days)": "Comentarios recibidos (30 días)",
+  "New people (30 days)": "Personas nuevas (30 días)",
+  "Interactions received per day": "Interacciones recibidas por día",
+  "{messages} direct messages and {comments} comments in the last 30 days": "{messages} mensajes directos y {comments} comentarios en los últimos 30 días",
+  "busiest day: {day}": "día con más movimiento: {day}",
+  "Direct messages": "Mensajes directos",
+  "New people per day": "Personas nuevas por día",
+  "{count} people interacted for the first time in the last 30 days": "{count} personas interactuaron por primera vez en los últimos 30 días",
+  "New people": "Personas nuevas",
+  "Interactions per post": "Interacciones por publicación",
+  "{count} posts in the last 30 days · best: {caption}": "{count} publicaciones en los últimos 30 días · mejor: {caption}"
 }

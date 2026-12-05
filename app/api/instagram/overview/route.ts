@@ -15,6 +15,7 @@ import {
   getFollowerHistory,
   type FollowerHistoryPoint,
 } from "@/lib/reports/follower-history";
+import { getDailyActivity, type DailyActivityPoint } from "@/lib/reports/daily-activity";
 
 // Allow time for paginated media + per-post insight calls on larger accounts.
 export const maxDuration = 60;
@@ -64,10 +65,16 @@ export interface OverviewPost {
   shares: number | null;
 }
 
+// The default view: everything published and received in the last 30 days.
+const PERIOD_DAYS = 30;
+
 export interface OverviewResponse {
   account: { id: string; username: string };
   accounts: Array<{ id: string; username: string }>;
-  requestedCount: "all" | number;
+  /** "30d" covers posts published in the last 30 days. */
+  requestedCount: "all" | "30d" | number;
+  /** Comments, direct messages and new people per day, last 30 days. */
+  daily: DailyActivityPoint[];
   truncated: boolean;
   insightsAvailable: boolean;
   /** Current follower total, or null if Instagram did not return it. */
@@ -127,24 +134,33 @@ export async function GET(request: NextRequest) {
     const accessToken = sample ? null : await createInstagramContext(account);
 
     // `count` is either "all" or a positive integer (last N posts).
-    const countParam = request.nextUrl.searchParams.get("count");
+    const countParam = request.nextUrl.searchParams.get("count") ?? "30d";
     const isAll = countParam === "all";
-    const parsedCount = countParam ? Number.parseInt(countParam, 10) : NaN;
-    const requestedCount: "all" | number = isAll
+    const isPeriod = countParam === "30d";
+    const parsedCount = Number.parseInt(countParam, 10);
+    const requestedCount: "all" | "30d" | number = isAll
       ? "all"
-      : Number.isFinite(parsedCount)
-        ? Math.max(parsedCount, 1)
-        : 50;
+      : isPeriod
+        ? "30d"
+        : Number.isFinite(parsedCount)
+          ? Math.max(parsedCount, 1)
+          : 50;
 
-    const target = isAll
+    // For the 30-day view, read enough recent posts to cover the period;
+    // they come newest first, so the older ones are dropped below.
+    const target = isAll || isPeriod
       ? MAX_POSTS
       : Math.min(requestedCount as number, MAX_POSTS);
+    const periodStart = Date.now() - PERIOD_DAYS * 86_400_000;
 
     const sampleMedia = sample ? getSampleMedia(account, target) : null;
-    const media: InstagramMedia[] =
+    const allMedia: InstagramMedia[] =
       sampleMedia ?? (await getAllUserMedia({ context: accessToken!, max: target }));
+    const media = isPeriod && !sampleMedia
+      ? allMedia.filter((m) => Date.parse(m.timestamp) >= periodStart)
+      : allMedia;
     const truncated =
-      media.length >= MAX_POSTS ||
+      (!isPeriod && media.length >= MAX_POSTS) ||
       (account.provider === "ZERNIO" && media.length >= 25);
 
     // Likes and comments come free with basic media fields. Views / reach /
@@ -254,10 +270,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const daily = await getDailyActivity(account.id, PERIOD_DAYS).catch((err) => {
+      console.warn("[Instagram Overview] Daily activity unavailable:", err);
+      return [];
+    });
+
     const data: OverviewResponse = {
       account: { id: account.id, username: account.username },
       accounts,
       requestedCount,
+      daily,
       provider: account.provider,
       limitations:
         account.provider === "ZERNIO"

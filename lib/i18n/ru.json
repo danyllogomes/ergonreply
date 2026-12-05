@@ -830,5 +830,18 @@
   "Login accepted and access token saved.": "Вход принят, токен доступа сохранён.",
   "Profile read with the new token.": "Профиль прочитан с новым токеном.",
   "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Вебхук ещё не подписан: комментарии и сообщения не будут приходить, пока вебхук не настроен в приложении Meta.",
-  "Webhook subscribed: comments and messages will arrive.": "Вебхук подписан: комментарии и сообщения будут приходить."
+  "Webhook subscribed: comments and messages will arrive.": "Вебхук подписан: комментарии и сообщения будут приходить.",
+  "Last 30 days": "Последние 30 дней",
+  "Direct messages received (30 days)": "Получено сообщений (30 дней)",
+  "Comments received (30 days)": "Получено комментариев (30 дней)",
+  "New people (30 days)": "Новые люди (30 дней)",
+  "Interactions received per day": "Взаимодействия по дням",
+  "{messages} direct messages and {comments} comments in the last 30 days": "{messages} сообщений и {comments} комментариев за последние 30 дней",
+  "busiest day: {day}": "самый активный день: {day}",
+  "Direct messages": "Личные сообщения",
+  "New people per day": "Новые люди по дням",
+  "{count} people interacted for the first time in the last 30 days": "{count} человек впервые проявили активность за последние 30 дней",
+  "New people": "Новые люди",
+  "Interactions per post": "Взаимодействия по публикациям",
+  "{count} posts in the last 30 days · best: {caption}": "{count} публикаций за последние 30 дней · лучшая: {caption}"
 }

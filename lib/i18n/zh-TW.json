@@ -830,5 +830,18 @@
   "Login accepted and access token saved.": "登入成功，已儲存存取權杖。",
   "Profile read with the new token.": "已用新權杖讀取個人檔案。",
   "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Webhook 尚未訂閱：在 Meta 應用程式設定 Webhook 之前，不會收到留言和訊息。",
-  "Webhook subscribed: comments and messages will arrive.": "Webhook 已訂閱：會收到留言和訊息。"
+  "Webhook subscribed: comments and messages will arrive.": "Webhook 已訂閱：會收到留言和訊息。",
+  "Last 30 days": "過去 30 天",
+  "Direct messages received (30 days)": "收到的私訊（30 天）",
+  "Comments received (30 days)": "收到的留言（30 天）",
+  "New people (30 days)": "新的人（30 天）",
+  "Interactions received per day": "每日收到的互動",
+  "{messages} direct messages and {comments} comments in the last 30 days": "過去 30 天有 {messages} 則私訊和 {comments} 則留言",
+  "busiest day: {day}": "最熱絡的一天：{day}",
+  "Direct messages": "私訊",
+  "New people per day": "每日新的人",
+  "{count} people interacted for the first time in the last 30 days": "過去 30 天有 {count} 人首次互動",
+  "New people": "新的人",
+  "Interactions per post": "每則貼文的互動",
+  "{count} posts in the last 30 days · best: {caption}": "過去 30 天 {count} 則貼文 · 最佳：{caption}"
 }

@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import AccountSelect from "@/components/account-select";
 import StatCard from "@/components/stat-card";
 import FollowerChart from "@/components/follower-chart";
+import { ActivityChart, NewContactsChart, PostsChart } from "@/components/overview-charts";
 import type { OverviewResponse } from "@/app/api/instagram/overview/route";
 
 function formatNumber(n: number | null, locale: Locale): string {
@@ -30,6 +31,7 @@ function formatDate(iso: string, locale: Locale): string {
 }
 
 const COUNT_OPTIONS = [
+  { value: "30d", label: "Last 30 days" },
   { value: "25", label: "Last 25" },
   { value: "50", label: "Last 50" },
   { value: "100", label: "Last 100" },
@@ -42,7 +44,7 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState("all");
-  const [count, setCount] = useState("50");
+  const [count, setCount] = useState("30d");
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -105,6 +107,15 @@ export default function OverviewPage() {
 
   const { totals, posts, accounts, insightsAvailable, followers, followerHistory } =
     data;
+  const daily = data.daily ?? [];
+  const received = daily.reduce(
+    (sum, d) => ({
+      comments: sum.comments + d.comments,
+      messages: sum.messages + d.messages,
+      people: sum.people + d.newContacts,
+    }),
+    { comments: 0, messages: 0, people: 0 }
+  );
 
   return (
     <div className="space-y-8">
@@ -113,7 +124,12 @@ export default function OverviewPage() {
         <div className="min-w-0">
           <h1 className="text-lg font-semibold text-foreground">{t("Overview")}</h1>
           <p className="text-sm text-muted mt-1">
-            {data.provider !== "ZERNIO" && data.requestedCount === "all" ? t("All-time") : t("Recent")} —{" "}
+            {data.requestedCount === "30d"
+              ? t("Last 30 days")
+              : data.provider !== "ZERNIO" && data.requestedCount === "all"
+                ? t("All-time")
+                : t("Recent")}{" "}
+            —{" "}
             {t(totals.posts === 1 ? "{count} post" : "{count} posts", { count: totals.posts })} {t("from @")}
             {data.account.username}
             {data.truncated ? t(" (capped at {count})", { count: totals.posts }) : ""}
@@ -181,8 +197,24 @@ export default function OverviewPage() {
         <StatCard label={t("Shares")} value={formatNumber(totals.shares, locale)} />
       </div>
 
-      {/* Follower trend — account-level, independent of the post range */}
-      <FollowerChart data={followerHistory} followers={followers} />
+      {/* What came in over the last 30 days, from the recorded contacts. */}
+      {daily.length > 0 && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard label={t("Direct messages received (30 days)")} value={formatNumber(received.messages, locale)} />
+            <StatCard label={t("Comments received (30 days)")} value={formatNumber(received.comments, locale)} />
+            <StatCard label={t("New people (30 days)")} value={formatNumber(received.people, locale)} />
+          </div>
+          <ActivityChart data={daily} />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <NewContactsChart data={daily} />
+            <FollowerChart data={followerHistory} followers={followers} />
+          </div>
+        </>
+      )}
+      {daily.length === 0 && <FollowerChart data={followerHistory} followers={followers} />}
+
+      {data.requestedCount === "30d" && <PostsChart posts={posts} />}
 
       {/* Per-post table */}
       <div className="panel rounded p-4 sm:p-6">
