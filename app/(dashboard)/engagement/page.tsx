@@ -387,7 +387,7 @@ export default function EngagementPage() {
             <table className="w-full min-w-[980px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-medium text-muted">
-                  <th className="px-5 py-3 font-medium">{t("Person")}</th>
+                  <th className="min-w-80 px-5 py-3 font-medium">{t("Person")}</th>
                   <th className="px-3 py-3 font-medium">{t("Next action")}</th>
                   <th className="px-3 py-3 font-medium">{t("Window")}</th>
                   <th className="px-3 py-3 font-medium">{t("Stage")}</th>
@@ -426,15 +426,20 @@ export default function EngagementPage() {
                               {contact.topic ? ` · ${contact.topic}` : ""}
                             </p>
                             {contact.intent && !contact.blocked && (
-                              <p className="max-w-64 truncate text-xs text-foreground" title={contact.intentNote ?? t(INTENT_INFO[contact.intent].hint)}>
-                                {t(INTENT_INFO[contact.intent].label)}
-                                {contact.intentNote ? <span className="text-muted"> · {contact.intentNote}</span> : null}
-                              </p>
+                              <div className="mt-1.5 max-w-md">
+                                <span className="inline-block rounded-full bg-surface-hover px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                                  {t(INTENT_INFO[contact.intent].label)}
+                                </span>
+                                {contact.intentNote && (
+                                  <p className="mt-1 whitespace-normal text-xs leading-5 text-foreground/80">{contact.intentNote}</p>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
                       </td>
                       <td className="px-3 py-3">
+                        {contact.stage === "casual" && contact.action === "leave" ? null : (<>
                         {IN_INBOX.has(contact.action) ? (
                           <a
                             href={`/inbox?account=${contact.accountId}&lead=${encodeURIComponent(contact.igUserId)}`}
@@ -451,6 +456,7 @@ export default function EngagementPage() {
                         <span className="mt-1 block pl-1 text-[11px] text-muted">
                           {auto ? t("SDR does it by itself") : nothing ? t("Nothing to do") : t("Up to you")}
                         </span>
+                        </>)}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs">
                         {contact.windowClosesAt ? (
