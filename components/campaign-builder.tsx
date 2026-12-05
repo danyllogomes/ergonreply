@@ -1191,7 +1191,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
       </div>
 
       {/* Right: preview */}
-      <div className="min-w-0 lg:sticky lg:top-0">
+      <div className="min-w-0 lg:sticky lg:top-4">
         <p className="mb-3 text-center text-sm font-medium text-muted">{t("Preview")}</p>
         <div className="flex min-w-0 justify-center">
           <CampaignPreview

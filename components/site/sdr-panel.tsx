@@ -48,7 +48,8 @@ export function SdrPanel() {
           timer = undefined;
         }
       },
-      { threshold: 0.25 },
+      // It starts shifted down by its entrance, so any overlap counts.
+      { threshold: 0, rootMargin: "0px 0px 240px 0px" },
     );
     observer.observe(node);
     return () => {
