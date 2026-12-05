@@ -149,12 +149,9 @@ export async function GET(request: NextRequest) {
           select: { name: true, email: true },
         })
       : Promise.resolve(null),
-    // Distinct people who have interacted, counted as "contacts".
-    prisma.dmLog.findMany({
-      where: { workspaceId, ...accountFilter },
-      distinct: ["commenterId"],
-      select: { commenterId: true },
-    }),
+    // People who commented or wrote, the same list the Engagement page shows
+    // (campaign DMs alone left out everyone the history fill brought in).
+    prisma.contact.count({ where: { workspaceId, ...accountFilter } }),
   ]);
 
   const dailyDMs: { date: string; count: number }[] = [];
@@ -204,7 +201,7 @@ export async function GET(request: NextRequest) {
     success: true,
     data: {
       userName: firstName,
-      contactsCount: contactRows.length,
+      contactsCount: contactRows,
       workspace,
       instagramAccount,
       instagramAccounts,
