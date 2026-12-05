@@ -41,3 +41,16 @@ export async function metaCached<T>(key: string, seconds: number, read: () => Pr
 export async function forgetMetaCache(key: string): Promise<void> {
   await quick(getRedisConnection().del(`meta-cache:${key}`), 0);
 }
+
+/**
+ * A counter per Instagram account that moves whenever its direct messages
+ * change (a webhook arrived, a reply was sent). Inbox reads are cached under
+ * it, so they are asked of Meta again only when something actually changed.
+ */
+export async function inboxVersion(instagramId: string): Promise<string> {
+  return (await quick(getRedisConnection().get(`inbox-version:${instagramId}`), null)) ?? "0";
+}
+
+export async function bumpInboxVersion(instagramId: string): Promise<void> {
+  await quick(getRedisConnection().incr(`inbox-version:${instagramId}`), 0);
+}

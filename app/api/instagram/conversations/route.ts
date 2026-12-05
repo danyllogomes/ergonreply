@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { refreshPhotos, storedPhotos } from "@/lib/instagram/contact-photos";
-import { metaCached } from "@/lib/meta/cache";
+import { bumpInboxVersion, inboxVersion, metaCached } from "@/lib/meta/cache";
 import type { MetaAuth } from "@/lib/meta/client";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
@@ -132,8 +132,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const accessToken = await createInstagramContext(account);
-    // Several tabs and the 20-second refresh share one read.
-    const raw = await metaCached(`conversations:${account.instagramId}`, 15, () =>
+    // Asked of Meta again only when a message came or went (the webhook moves
+    // the version), or after two minutes in case a webhook was missed.
+    const version = await inboxVersion(account.instagramId);
+    const raw = await metaCached(`conversations:${account.instagramId}:${version}`, 120, () =>
       getConversations({ context: accessToken, igUserId: account.instagramId })
     );
 
@@ -262,6 +264,7 @@ export async function POST(request: NextRequest) {
       userId: body.recipientId,
       message: text,
     });
+    await bumpInboxVersion(account.instagramId);
     // A person answered by hand: the SDR steps back from this conversation
     // and keeps the reply in its history, in case it is handed back later.
     const talk = await prisma.sdrConversation.findFirst({

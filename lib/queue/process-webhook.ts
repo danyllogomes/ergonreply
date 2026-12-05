@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db/client';
 import { getDMQueue, MESSAGE_JOB_NAME, POSTBACK_JOB_NAME } from '@/lib/queue/client';
 import { parseCommentEvents, parseMessageEvents, parsePostbackEvents, parseReadEvents, parseShareEvents } from '@/lib/meta/webhook';
 import { recordInteraction } from '@/lib/engagement/record';
+import { bumpInboxVersion } from '@/lib/meta/cache';
 import { Prisma, type InstagramProvider } from '@/app/generated/prisma/client';
 
 const OPENING_DM_READ_FALLBACK_DELAY_MS = 5 * 60 * 1000;
@@ -19,6 +20,11 @@ export async function processInstagramWebhook({ payload: incoming, provider, wor
   const allowed = new Set(accountMap.keys());
   const payload = { ...incoming, entry: incoming.entry.filter(e => allowed.has(e.id)) };
   if (!payload.entry.length) return;
+  // Anything in direct messages (a message, an echo of one sent, a read):
+  // the inbox reads Meta again on its next refresh.
+  for (const entry of payload.entry) {
+    if (Array.isArray((entry as { messaging?: unknown[] }).messaging)) await bumpInboxVersion(entry.id);
+  }
   const webhookEvent = await prisma.webhookEvent.create({
     data: {
       object:

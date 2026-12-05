@@ -9,6 +9,7 @@ import {
 import { createInstagramContext } from "@/lib/instagram/provider";
 import { getSampleMessages, isSampleAccount } from "@/lib/instagram/sample-data";
 import { getMessagesMedia, type MessageMediaData } from "@/lib/instagram/message-media";
+import { inboxVersion, metaCached } from "@/lib/meta/cache";
 
 export interface ThreadMessage {
   id: string;
@@ -84,10 +85,11 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
 
   try {
     const accessToken = await createInstagramContext(account);
-    const raw = await getConversationMessages({
-      context: accessToken,
-      conversationId: conversationId,
-    });
+    // Same as the list: read again only after a message came or went.
+    const version = await inboxVersion(account.instagramId);
+    const raw = await metaCached(`thread:${conversationId}:${version}`, 120, () =>
+      getConversationMessages({ context: accessToken, conversationId })
+    );
 
     // What the messages without text carried. Never fails the thread.
     const media =
