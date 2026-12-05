@@ -11,6 +11,7 @@ import { Logotype } from "@/components/site/logo";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   ChartIcon,
   FlameIcon,
@@ -66,6 +67,24 @@ export default function Sidebar({
 }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
+  // Conversations with a message nobody opened yet.
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch("/api/inbox/unread")
+        .then((response) => response.json())
+        .then((json) => alive && setUnread(json?.data?.count ?? 0))
+        .catch(() => undefined);
+    load();
+    const timer = window.setInterval(() => document.visibilityState === "visible" && load(), 60_000);
+    window.addEventListener("inbox-read", load);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("inbox-read", load);
+    };
+  }, [pathname]);
 
   return (
     <>
@@ -120,6 +139,14 @@ export default function Sidebar({
                   >
                     <ItemIcon className={`h-[18px] w-[18px] ${isActive ? "text-accent" : ""}`} />
                     {t(item.label)}
+                    {item.href === "/inbox" && unread > 0 && (
+                      <span
+                        aria-label={t("Unread")}
+                        className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent"
+                      >
+                        {unread > 99 ? "99+" : unread}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

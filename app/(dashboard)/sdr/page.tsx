@@ -169,9 +169,6 @@ function AiPen({
       </button>
       {open && (
         <span className="rise absolute right-0 top-full z-10 mt-1.5 block w-72 max-w-[80vw] rounded-xl border border-border bg-surface p-3 text-left font-normal shadow-[0_12px_32px_rgba(28,27,26,0.12)]">
-          <span className="block text-xs text-muted">
-            {t("Say in a few words what you want. The AI writes it, and you can still edit.")}
-          </span>
           <input
             autoFocus
             value={brief}
@@ -453,9 +450,6 @@ export default function SdrPage() {
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {t("About the business")}
               </span>
-              <span className="mt-0.5 block text-xs text-muted">
-                {t("What you sell, for whom, opening hours, how a sale happens. The SDR only states what is written here.")}
-              </span>
               <div className="mt-2 flex items-start gap-2">
                 <textarea
                 rows={4}
@@ -497,9 +491,6 @@ export default function SdrPage() {
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {t("Skill: how it conducts the conversation")}
               </span>
-              <span className="mt-0.5 block text-xs text-muted">
-                {t("A basic skill comes ready. Your sales team can calibrate it here later.")}
-              </span>
               <div className="mt-2 flex items-start gap-2">
                 <textarea
                 rows={8}
@@ -538,9 +529,6 @@ export default function SdrPage() {
                     }
                   />
                 )}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted">
-                {t("Asked one at a time, in a natural order. When all are answered, the lead is ready for the seller.")}
               </span>
               <div className="mt-2 space-y-2">
                 {agent.questions.map((question, index) => (
@@ -649,9 +637,6 @@ export default function SdrPage() {
                 </button>
               )}
             </div>
-            <p className="mt-1 text-xs text-muted">
-              {t("Write as if you were a lead. Nothing is sent to Instagram, and unsaved changes are already used.")}
-            </p>
             {topics.length > 0 && (
               <label className="mt-3 flex items-center gap-2 text-xs text-muted">
                 {t("Product or topic")}
@@ -743,9 +728,6 @@ export default function SdrPage() {
                 placeholder={t("Example: commented \"qual o valor da parcela?\" on the SUV post yesterday. Asked for the financing guide and has not opened the link.")}
                 className={`mt-2 ${field}`}
               />
-              <p className="mt-1.5 leading-5 text-muted">
-                {t("In real conversations the SDR gets this by itself: what the person commented, the offers they asked for and the links they opened.")}
-              </p>
             </details>
           </section>
         </div>

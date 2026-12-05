@@ -146,7 +146,7 @@ export function MetaAppSettings({
     <section id={embedded ? undefined : "meta-app"} className={embedded ? "" : "panel rounded p-4 sm:p-6"}>
       {!embedded && <h2 className="text-base font-semibold">{t("Meta app")}</h2>}
       <p className="mt-1 text-sm text-muted">
-        {t("The details of your app at developers.facebook.com, needed to connect Instagram accounts. Secrets are stored encrypted and never shown again.")}
+        {t("From your app at developers.facebook.com.")}
       </p>
       <p className={`mt-3 text-sm font-medium ${status.ready ? "text-success" : "text-warning"}`}>
         {status.ready ? t("App configured. Instagram accounts can connect.") : t("App not configured yet.")}

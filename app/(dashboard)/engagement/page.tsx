@@ -237,9 +237,6 @@ export default function EngagementPage() {
                 accounts: data.manualAccounts.map((name) => `@${name}`).join(", "),
               })}
             </p>
-            <p className="mt-1 text-xs leading-5 text-muted">
-              {t("Proactive mode is set per account. So the actions below wait for you. Switched on, the SDR joins the conversations, follows up before the window closes and answers comments with buying intent by itself. Only \"Call now\" stays with the seller.")}
-            </p>
           </div>
           <button
             type="button"
@@ -276,7 +273,6 @@ export default function EngagementPage() {
               <span className="figure mt-2 block text-2xl font-semibold tracking-tight">
                 {data ? number(counts.stages[id] ?? 0) : "–"}
               </span>
-              <span className="mt-1 block text-[11px] leading-4 text-muted">{t(info.hint)}</span>
             </button>
           );
         })}
@@ -383,7 +379,7 @@ export default function EngagementPage() {
         {data && rows.length === 0 && (
           <p className="px-5 py-12 text-center text-sm text-muted">
             {data.total === 0
-              ? t("Nobody yet. As soon as people comment or write to a connected account, they show up here.")
+              ? t("Nobody yet.")
               : t("Nobody matches this filter.")}
           </p>
         )}

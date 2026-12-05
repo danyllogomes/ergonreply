@@ -774,11 +774,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           >
             {t("Write the campaign")}
           </AiButton>
-          <p className="text-xs text-muted">
-            {aiDrafted
-              ? t("Draft ready: keywords, replies and messages are filled in below. Review them before you publish.")
-              : t("Fills in the keywords, the public replies and every message. Picking the post first gives a better result.")}
-          </p>
+          {aiDrafted && <p className="text-xs text-muted">{t("Draft ready. Review before you publish.")}</p>}
           {aiError && <p className="text-xs text-error">{aiError}</p>}
         </div>
 
@@ -895,11 +891,6 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   onToggle={() => setAiIntentMatch(!aiIntentMatch)}
                 />
               </div>
-              {aiIntentMatch && (
-                <p className="text-xs text-muted">
-                  {t("AI reads each comment on this post and also answers the ones that clearly ask for the offer, like “how do I get it?”. Comments only, not DMs.")}
-                </p>
-              )}
               <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
                 <span className="text-sm text-foreground">{t("Match part of a word")}</span>
                 <Toggle
@@ -907,11 +898,6 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   onToggle={() => setWholeWordMatch(!wholeWordMatch)}
                 />
               </div>
-              {!wholeWordMatch && (
-                <p className="text-xs text-muted">
-                  {t("Also fires when a keyword is part of a longer word, e.g. “link” in “links”.")}
-                </p>
-              )}
             </div>
           )}
           <Radio
@@ -999,9 +985,6 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   </AiButton>
                 </div>
               )}
-              <p className="text-xs text-muted">
-                {t("One is picked at random each time, so replies don't look identical.")}
-              </p>
             </div>
           )}
         </Section>
@@ -1064,9 +1047,6 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none"
                   maxLength={20}
                 />
-                <p className="text-xs text-muted">
-                  {t("We send the link only after they tap the button and Instagram confirms the follow. If it can't be verified, we send it anyway.")}
-                </p>
               </div>
             )}
           </div>

@@ -60,7 +60,6 @@ export default function IntegrationsPage() {
       <label className="block">{t("Key lifetime")}<select disabled={busy} value={days} onChange={e => setDays(Number(e.target.value))} className="ml-3 rounded border border-border p-2">
         {[30, 60, 90].map(value => <option key={value} value={value}>{t("{days} days", { days: value })}</option>)}
       </select></label>
-      <p className="text-sm text-muted">{t("Applies only to new keys. Existing expiration dates do not change.")}</p>
       <button disabled={busy || !name.trim()} onClick={create} className="rounded bg-accent px-4 py-2 text-white disabled:opacity-50">{t("Create key for {days} days", { days })}</button>
       {token && <div role="status" className="space-y-2">
         <p>{t("Shown once. Store securely; never put keys in URLs, screenshots or shared code.")}</p>
@@ -78,7 +77,6 @@ export default function IntegrationsPage() {
       <h2 className="font-semibold">{t("Connection")}</h2>
       <p>MCP: <code>/api/mcp</code> · REST: <code>/api/v1/campaigns</code></p>
       <p>{t("Streamable HTTP with an Authorization: Bearer header. This server does not provide OAuth; use a client that supports custom headers.")}</p>
-      <p>{t("Campaign lists are limited to 100. Use get_campaign for complete settings and destination links; clicks are raw requests, not unique recipients.")}</p>
     </section>
   </div>;
 }

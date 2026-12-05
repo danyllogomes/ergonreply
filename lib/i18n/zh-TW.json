@@ -934,5 +934,11 @@
   "Sent a link": "傳送了連結",
   "Sent something": "傳送了 Reel、貼文或媒體",
   "Summary": "摘要",
-  "Automation": "自動化"
+  "Automation": "自動化",
+  "Unread": "未讀",
+  "Nobody yet.": "還沒有人。",
+  "Write a reply…": "撰寫回覆…",
+  "Your Claude key, stored encrypted.": "您的 Claude 金鑰，已加密儲存。",
+  "Draft ready. Review before you publish.": "草稿已就緒，發布前請先檢查。",
+  "From your app at developers.facebook.com.": "來自您在 developers.facebook.com 的應用程式。"
 }

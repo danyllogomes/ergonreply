@@ -160,9 +160,6 @@ export function SdrTopics({
         {canManage && (
           <div className="rounded-xl bg-ai-soft/60 p-4">
             <p className="text-sm font-medium text-ai">{t("Write with AI")}</p>
-            <p className="mt-1 text-xs text-muted">
-              {t("Describe the product or topic in a line. The AI fills in the fields below, and you adjust them.")}
-            </p>
             <div className="mt-3 flex gap-2">
               <input
                 value={brief}
@@ -216,7 +213,6 @@ export function SdrTopics({
 
         <label className="block">
           <span className="text-sm font-medium">{t("Information")}</span>
-          <span className="mt-0.5 block text-xs text-muted">{t("What the SDR may state about it: what it is, prices, terms, deadlines.")}</span>
           <textarea
             value={draft.info}
             rows={5}
@@ -229,7 +225,6 @@ export function SdrTopics({
 
         <label className="block">
           <span className="text-sm font-medium">{t("How to approach it")}</span>
-          <span className="mt-0.5 block text-xs text-muted">{t("The angle that works, objections to expect, what never to promise.")}</span>
           <textarea
             value={draft.approach}
             rows={4}
@@ -318,9 +313,6 @@ export function SdrTopics({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold tracking-tight">{t("Products and topics")}</h2>
-          <p className="mt-1 text-xs text-muted">
-            {t("What the SDR reads only when the conversation is about it. The general guidelines hold for everything.")}
-          </p>
         </div>
         {canManage && (
           <button

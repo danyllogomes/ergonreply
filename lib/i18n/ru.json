@@ -934,5 +934,11 @@
   "Sent a link": "Отправил(а) ссылку",
   "Sent something": "Отправил(а) Reels, публикацию или медиа",
   "Summary": "Сводка",
-  "Automation": "Автоматизация"
+  "Automation": "Автоматизация",
+  "Unread": "Не прочитано",
+  "Nobody yet.": "Пока никого.",
+  "Write a reply…": "Напишите ответ…",
+  "Your Claude key, stored encrypted.": "Ваш ключ Claude хранится в зашифрованном виде.",
+  "Draft ready. Review before you publish.": "Черновик готов. Проверьте перед публикацией.",
+  "From your app at developers.facebook.com.": "Из вашего приложения на developers.facebook.com."
 }

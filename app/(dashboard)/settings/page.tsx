@@ -132,9 +132,6 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between gap-3 py-3 border-b border-border">
             <div>
               <p className="text-sm font-medium text-foreground">{t("Status")}</p>
-              <p className="text-xs text-muted mt-0.5">
-                {t("Comment webhooks and private replies depend on this connection.")}
-              </p>
             </div>
             <span
               className={`px-3 py-1.5 rounded-full text-xs font-medium ${

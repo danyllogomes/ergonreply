@@ -49,9 +49,6 @@ export function SdrBlocked({ accountId, canManage }: { accountId: string; canMan
   return (
     <section className="panel p-5 sm:p-6">
       <h2 className="text-base font-semibold tracking-tight">{t("People the AI does not talk to")}</h2>
-      <p className="mt-1 text-xs text-muted">
-        {t("Family, friends, staff. The SDR never answers or writes to them. Campaigns that answer a keyword still do.")}
-      </p>
 
       {canManage && (
         <div className="relative mt-4">

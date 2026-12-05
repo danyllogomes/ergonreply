@@ -5,6 +5,7 @@ import type { MetaAuth } from "@/lib/meta/client";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { prisma } from "@/lib/db/client";
+import { unreadPeople } from "@/lib/inbox/unread";
 import {
   getConversations,
   sendDirectMessage,
@@ -29,6 +30,8 @@ export interface ConversationListItem {
     /** What a message with no text carried: "reel", "post", "image"... */
     kind?: string | null;
   } | null;
+  /** They wrote after anyone on the team last opened the conversation. */
+  unread?: boolean;
   /** Where SDR Reply stands with this person, when it knows them. */
   sdr?: { id: string; status: string } | null;
 }
@@ -166,8 +169,9 @@ export async function GET(request: NextRequest) {
     // Photos and what a text-less last message carried, from what is stored.
     const ids = conversations.map((conversation) => conversation.contact.id);
     const lastIds = raw.map((c) => c.messages?.data?.[0]?.id).filter((id): id is string => Boolean(id));
-    const [photos, kinds] = await Promise.all([
+    const [photos, unread, kinds] = await Promise.all([
       storedPhotos(account.id, ids),
+      unreadPeople(workspaceId, account.id).then((rows) => new Set(rows.map((row) => row.igUserId))),
       lastIds.length
         ? prisma.contactEvent.findMany({ where: { externalId: { in: lastIds }, attachment: { not: null } }, select: { externalId: true, attachment: true } })
         : Promise.resolve([]),
@@ -176,6 +180,7 @@ export async function GET(request: NextRequest) {
     raw.forEach((c, index) => {
       const item = conversations[index];
       item.contact.picture = photos.get(item.contact.id)?.profilePic ?? null;
+      item.unread = unread.has(item.contact.id);
       const lastId = c.messages?.data?.[0]?.id;
       if (item.lastMessage && !item.lastMessage.text) item.lastMessage.kind = (lastId && kindOf.get(lastId)) || "shared";
     });

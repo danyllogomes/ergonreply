@@ -493,6 +493,8 @@ model Contact {
   /// when it was last asked for.
   profilePic         String?
   profilePicAt       DateTime?
+  // When someone on the team last opened the conversation; a message after it is unread.
+  readAt             DateTime?
   comments           Int      @default(0)
   messages           Int      @default(0)
   // Family, friends, staff: the AI never writes to them. Campaigns that

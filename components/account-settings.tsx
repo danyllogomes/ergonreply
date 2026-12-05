@@ -399,7 +399,7 @@ function ClaudeKey() {
     <section className="panel rounded p-4 sm:p-6">
       <h2 className="text-base font-semibold">{t("Artificial intelligence (Claude)")}</h2>
       <p className="mt-1 text-sm text-muted">
-        {t("The AI helpers use your own Claude key from Anthropic. It is stored encrypted and is never shown again.")}
+        {t("Your Claude key, stored encrypted.")}
       </p>
       <p className={`mt-3 text-sm font-medium ${status.configured ? "text-success" : "text-warning"}`}>
         {status.configured && status.hint

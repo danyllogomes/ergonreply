@@ -132,9 +132,6 @@ export default function CommentsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t("Comments")}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {t("Pick a post and AI sorts its recent comments, so you read first the ones that need an answer.")}
-          </p>
         </div>
         {accounts.length > 1 && (
           <AccountSelect
@@ -283,9 +280,6 @@ export default function CommentsPage() {
               </ul>
                 )}
               </Paged>
-              <p className="mt-4 text-xs text-muted">
-                {t("Sorted by AI, which can get a comment wrong. Shows up to 100 comments from the last 60 days.")}
-              </p>
             </>
           )}
         </div>

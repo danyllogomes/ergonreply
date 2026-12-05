@@ -934,5 +934,11 @@
   "Sent a link": "Enviou um link",
   "Sent something": "Enviou um reel, post ou mídia",
   "Summary": "Resumo",
-  "Automation": "Automação"
+  "Automation": "Automação",
+  "Unread": "Não lida",
+  "Nobody yet.": "Ninguém ainda.",
+  "Write a reply…": "Escreva uma resposta…",
+  "Your Claude key, stored encrypted.": "Sua chave do Claude, guardada criptografada.",
+  "Draft ready. Review before you publish.": "Rascunho pronto. Revise antes de publicar.",
+  "From your app at developers.facebook.com.": "Do seu app em developers.facebook.com."
 }

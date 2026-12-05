@@ -385,6 +385,22 @@ export default function InboxPage() {
     return () => window.clearInterval(timer);
   }, [activeId, active?.detailsUnavailable, loadMessages]);
 
+  // Opening a conversation reads it, and so does a message that arrives while
+  // it is open. The menu listens for the event to drop its mark.
+  const activeUnread = Boolean(active?.unread);
+  useEffect(() => {
+    if (!activeUnread || !activeContactId || !selectedAccountId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirrors what was just sent to the server
+    setConversations((list) => list.map((c) => (c.contact.id === activeContactId ? { ...c, unread: false } : c)));
+    fetch("/api/inbox/unread", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instagramAccountId: selectedAccountId, igUserId: activeContactId }),
+    })
+      .then(() => window.dispatchEvent(new Event("inbox-read")))
+      .catch(() => undefined);
+  }, [activeUnread, activeContactId, selectedAccountId]);
+
   // Keep the thread pinned to the latest message.
   useEffect(() => {
     const el = scrollRef.current;
@@ -515,7 +531,10 @@ export default function InboxPage() {
                     <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-sm font-medium text-foreground">
+                        {c.unread && (
+                          <span role="img" aria-label={t("Unread")} className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+                        )}
+                        <span className={`truncate text-sm text-foreground ${c.unread ? "font-semibold" : "font-medium"}`}>
                           {c.detailsUnavailable ? t("Details unavailable") : `@${c.contact.username ?? "unknown"}`}
                         </span>
                         {withSdr && (
@@ -536,7 +555,7 @@ export default function InboxPage() {
                       <p className="mt-0.5 text-xs text-muted">{t("Instagram could not load this conversation.")}</p>
                     )}
                     {c.lastMessage && (
-                      <p className="mt-0.5 truncate text-xs text-muted">
+                      <p className={`mt-0.5 truncate text-xs ${c.unread ? "font-medium text-foreground" : "text-muted"}`}>
                         {c.lastMessage.fromMe ? t("You: ") : ""}
                         {c.lastMessage.text || t(SHARED[c.lastMessage.kind ?? ""] ?? "Sent something")}
                       </p>
@@ -740,7 +759,7 @@ export default function InboxPage() {
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={handleKeyDown}
                     rows={1}
-                    placeholder={t("Write a reply…  (Enter to send, Shift+Enter for a new line)")}
+                    placeholder={t("Write a reply…")}
                     className="max-h-32 min-h-[40px] flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none"
                   />
                   <button

@@ -57,11 +57,7 @@ export function CampaignAiSummary({ automationId }: { automationId: string }) {
           </button>
         </>
       ) : (
-        !note && (
-          <p className="text-xs text-muted">
-            {t("A short paragraph about this campaign's results, ready to paste into a client report.")}
-          </p>
-        )
+        null
       )}
       {note && <p className="text-xs text-muted">{note}</p>}
     </div>

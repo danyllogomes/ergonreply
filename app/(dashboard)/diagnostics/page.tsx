@@ -129,9 +129,6 @@ export default function DiagnosticsPage() {
           <h1 className="text-2xl font-bold text-foreground">
             {t("Production Diagnostics")}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            {t("Health, queues, webhook failures, billing events, and worker alerts.")}
-          </p>
         </div>
         <button
           onClick={() => void refreshDiagnostics()}
