@@ -825,5 +825,10 @@
   "First, fill in your Meta app's details. You only do this once.": "Сначала укажите данные приложения Meta. Это делается один раз.",
   "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "Приложение Meta ещё не настроено. Попросите администратора этой установки заполнить данные в настройках.",
   "The login opens in a new tab. Enter with the account you want to connect.": "Вход откроется в новой вкладке. Войдите в аккаунт, который хотите подключить.",
-  "Continue in a new tab": "Продолжить в новой вкладке"
+  "Continue in a new tab": "Продолжить в новой вкладке",
+  "Instagram connected: {accounts}": "Instagram подключён: {accounts}",
+  "Login accepted and access token saved.": "Вход принят, токен доступа сохранён.",
+  "Profile read with the new token.": "Профиль прочитан с новым токеном.",
+  "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Вебхук ещё не подписан: комментарии и сообщения не будут приходить, пока вебхук не настроен в приложении Meta.",
+  "Webhook subscribed: comments and messages will arrive.": "Вебхук подписан: комментарии и сообщения будут приходить."
 }

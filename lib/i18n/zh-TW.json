@@ -825,5 +825,10 @@
   "First, fill in your Meta app's details. You only do this once.": "請先填寫你的 Meta 應用程式資料，只需要做一次。",
   "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "Meta 應用程式尚未設定。請此安裝的管理員到「設定」填寫。",
   "The login opens in a new tab. Enter with the account you want to connect.": "登入會在新分頁開啟，請以要連結的帳號登入。",
-  "Continue in a new tab": "在新分頁繼續"
+  "Continue in a new tab": "在新分頁繼續",
+  "Instagram connected: {accounts}": "已連結 Instagram：{accounts}",
+  "Login accepted and access token saved.": "登入成功，已儲存存取權杖。",
+  "Profile read with the new token.": "已用新權杖讀取個人檔案。",
+  "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Webhook 尚未訂閱：在 Meta 應用程式設定 Webhook 之前，不會收到留言和訊息。",
+  "Webhook subscribed: comments and messages will arrive.": "Webhook 已訂閱：會收到留言和訊息。"
 }

@@ -58,7 +58,13 @@ export function ConnectInstagramButton({
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       document.removeEventListener("visibilitychange", onVisible);
-      window.location.assign("/settings");
+      // Connected: the dashboard. Not connected: Settings, where the reason is.
+      fetch("/api/dashboard/stats")
+        .then((res) => res.json())
+        .then((payload) =>
+          window.location.assign(payload?.data?.instagramAccounts?.length ? "/dashboard" : "/settings"),
+        )
+        .catch(() => window.location.assign("/settings"));
     };
     document.addEventListener("visibilitychange", onVisible);
   }

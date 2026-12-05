@@ -43,6 +43,36 @@ export function InstagramConnectNotice() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
   const status = searchParams.get("instagram");
+  const connected = searchParams.get("connected");
+
+  if (connected) {
+    // "name:1,other:0": each account and whether its webhook was subscribed.
+    const accounts = connected
+      .split(",")
+      .map((item) => item.split(":"))
+      .filter(([name]) => /^[\w.]{1,40}$/.test(name ?? ""));
+    if (!accounts.length) return null;
+    const pending = accounts.some(([, webhook]) => webhook !== "1");
+    return (
+      <Notice
+        tone={pending ? "warning" : "success"}
+        title={t("Instagram connected: {accounts}", {
+          accounts: accounts.map(([name]) => `@${name}`).join(", "),
+        })}
+      >
+        <ul className="space-y-1">
+          <li>✓ {t("Login accepted and access token saved.")}</li>
+          <li>✓ {t("Profile read with the new token.")}</li>
+          <li>
+            {pending ? "!" : "✓"}{" "}
+            {pending
+              ? t("Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.")
+              : t("Webhook subscribed: comments and messages will arrive.")}
+          </li>
+        </ul>
+      </Notice>
+    );
+  }
 
   if (!status) return null;
 
@@ -78,10 +108,12 @@ export function InstagramConnectNotice() {
 
   const known = MESSAGES[status];
   if (!known) return null;
+  const reason = status === "denied" ? searchParams.get("reason") : null;
 
   return (
     <Notice tone={known.tone} title={t(known.title)}>
       <p>{t(known.detail)}</p>
+      {reason && <p className="mt-2 font-mono text-xs break-words opacity-80">{reason}</p>}
     </Notice>
   );
 }

@@ -7,7 +7,8 @@
  */
 
 import { useI18n } from "@/lib/i18n/provider";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import StatCard from "@/components/stat-card";
 import StatusBadge from "@/components/status-badge";
@@ -98,6 +99,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 rise-children">
+      {/* The result of a connection that has just finished. */}
+      <Suspense fallback={null}>
+        <InstagramConnectNotice />
+      </Suspense>
       {/* Greeting header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>

@@ -825,5 +825,10 @@
   "First, fill in your Meta app's details. You only do this once.": "Primero, completa los datos de tu app de Meta. Solo se hace una vez.",
   "The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.": "La app de Meta aún no está configurada. Pide a un administrador de esta instalación que la complete en Configuración.",
   "The login opens in a new tab. Enter with the account you want to connect.": "El inicio de sesión se abre en una pestaña nueva. Entra con la cuenta que quieres conectar.",
-  "Continue in a new tab": "Continuar en una pestaña nueva"
+  "Continue in a new tab": "Continuar en una pestaña nueva",
+  "Instagram connected: {accounts}": "Instagram conectado: {accounts}",
+  "Login accepted and access token saved.": "Inicio de sesión aceptado y token de acceso guardado.",
+  "Profile read with the new token.": "Perfil leído con el nuevo token.",
+  "Webhook not subscribed yet: comments and messages will not arrive until the webhook is set up in the Meta app.": "Webhook aún sin suscribir: los comentarios y mensajes no llegan hasta configurar el webhook en la app de Meta.",
+  "Webhook subscribed: comments and messages will arrive.": "Webhook suscrito: los comentarios y mensajes llegarán."
 }

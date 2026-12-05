@@ -18,6 +18,25 @@ import {
 } from "@/lib/meta/oauth";
 import { canManageWorkspace } from "@/lib/workspace-access";
 
+/**
+ * Every way a connection can end without an account is written to the
+ * operational events, so "nothing happened" always leaves a trace to read.
+ */
+async function record(workspaceId: string | null, outcome: string, reason?: string) {
+  console.warn(`[Instagram Callback] ${outcome}${reason ? `: ${reason}` : ""}`);
+  await prisma.operationalEvent
+    .create({
+      data: {
+        source: "SYSTEM",
+        level: "WARNING",
+        workspaceId,
+        message: `Instagram connection not completed: ${outcome}`,
+        payload: reason ? { reason } : undefined,
+      },
+    })
+    .catch(() => {});
+}
+
 export async function GET(request: NextRequest) {
   await loadMetaApp({ fresh: true });
   const code = request.nextUrl.searchParams.get("code");
@@ -26,15 +45,25 @@ export async function GET(request: NextRequest) {
   const baseUrl = getBaseUrl();
 
   if (error) {
-    return NextResponse.redirect(`${baseUrl}/settings?instagram=denied`);
+    // Meta says why in error_description; show it instead of guessing.
+    const why =
+      request.nextUrl.searchParams.get("error_description") ??
+      request.nextUrl.searchParams.get("error_reason") ??
+      error;
+    await record(state?.workspaceId ?? null, "denied", why);
+    return NextResponse.redirect(
+      `${baseUrl}/settings?instagram=denied&reason=${encodeURIComponent(why.slice(0, 200))}`
+    );
   }
 
   if (!code || !state) {
+    await record(null, "invalid", !code ? "no code" : "state missing or expired");
     return NextResponse.redirect(`${baseUrl}/settings?instagram=invalid`);
   }
 
   const session = await auth();
   if (!session?.user?.id) {
+    await record(state.workspaceId, "signed out");
     return NextResponse.redirect(`${baseUrl}/login`);
   }
 
@@ -46,6 +75,7 @@ export async function GET(request: NextRequest) {
   });
 
   if (!membership || !canManageWorkspace(membership.role)) {
+    await record(state.workspaceId, "forbidden");
     return NextResponse.redirect(`${baseUrl}/settings?instagram=forbidden`);
   }
 
@@ -88,7 +118,9 @@ export async function GET(request: NextRequest) {
     const auth = { accessToken, unifiedLogin };
     const metaLogin = unifiedLogin ? "UNIFIED" : "INSTAGRAM";
     const encryptedToken = encryptToken(accessToken);
-    let connected = 0;
+    // What the page shows after connecting: each account and whether its
+    // webhook subscription, the last step of the check, went through.
+    const done: string[] = [];
 
     for (const accountId of accountIds) {
       const userInfo = await getUserInfo(auth, accountId);
@@ -136,16 +168,21 @@ export async function GET(request: NextRequest) {
       } else {
         await prisma.instagramAccount.create({ data: { ...data, workspaceId: state.workspaceId, instagramId, provider: 'META' } });
       }
-      connected++;
+      done.push(`${userInfo.username}:${webhookSubscribed ? 1 : 0}`);
     }
 
-    if (!connected) {
+    if (!done.length) {
+      await record(state.workspaceId, "already connected elsewhere");
       return NextResponse.redirect(
         `${baseUrl}/settings?instagram=already_connected`
       );
     }
 
-    return NextResponse.redirect(`${baseUrl}/dashboard?connected=true`);
+    // Reaching here means the token was exchanged and each profile was read
+    // with it: the connection is proven, not assumed.
+    return NextResponse.redirect(
+      `${baseUrl}/dashboard?connected=${encodeURIComponent(done.join(","))}`
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[Instagram Callback] Error:", err);
