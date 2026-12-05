@@ -25,25 +25,31 @@ import {
 
 const navGroups = [
   {
+    label: "Summary",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
       { label: "Overview", href: "/overview", icon: ChartIcon },
     ],
   },
   {
+    label: "Automation",
     items: [
-      { label: "Engagement", href: "/engagement", icon: FlameIcon },
       { label: "Campaigns", href: "/campaigns", icon: MegaphoneIcon },
-      { label: "Inbox", href: "/inbox", icon: InboxIcon },
-      { label: "Comments", href: "/comments", icon: CommentIcon },
+      { label: "SDR Reply", href: "/sdr", icon: SparkIcon },
       { label: "DM Logs", href: "/logs", icon: ListIcon },
     ],
   },
   {
+    label: "Conversations",
     items: [
-      { label: "SDR Reply", href: "/sdr", icon: SparkIcon },
-      { label: "Diagnostics", href: "/diagnostics", icon: PulseIcon },
+      { label: "Engagement", href: "/engagement", icon: FlameIcon },
+      { label: "Inbox", href: "/inbox", icon: InboxIcon },
+      { label: "Comments", href: "/comments", icon: CommentIcon },
     ],
+  },
+  {
+    label: "System",
+    items: [{ label: "Diagnostics", href: "/diagnostics", icon: PulseIcon }],
   },
 ] as const;
 
@@ -90,9 +96,12 @@ export default function Sidebar({
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2">
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
           {navGroups.map((group, index) => (
             <div key={index} className="space-y-0.5">
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted/80">
+                {t(group.label)}
+              </p>
               {group.items.map((item) => {
                 const isActive =
                   pathname === item.href || pathname.startsWith(item.href + "/");

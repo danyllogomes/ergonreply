@@ -7,6 +7,7 @@
  * what to do about them now, and how long Instagram still lets you write.
  */
 
+import { PersonAvatar } from "@/components/person-avatar";
 import { Paged } from "@/components/pagination";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
@@ -426,9 +427,7 @@ export default function EngagementPage() {
                     <tr key={contact.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase">
-                            {name.charAt(0)}
-                          </span>
+                          <PersonAvatar name={name} picture={contact.picture} size="h-8 w-8" />
                           <div className="min-w-0">
                             <p className="truncate font-medium text-foreground">
                               {contact.username ? `@${contact.username}` : t("Unnamed profile")}

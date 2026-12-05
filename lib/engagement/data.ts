@@ -10,6 +10,8 @@ export interface EngagementContact {
   id: string;
   igUserId: string;
   username: string | null;
+  /** Their Instagram photo, when it was looked up. */
+  picture: string | null;
   accountId: string;
   /** On the list of people the AI never writes to: a friend, not a lead. */
   blocked: boolean;
@@ -219,6 +221,7 @@ export async function getEngagement(workspaceId: string, now = new Date(), perio
       id: contact.id,
       igUserId: contact.igUserId,
       username: contact.username,
+      picture: contact.profilePic,
       account: contact.instagramAccount.username,
       stage,
       score: engagementScore(activity, now),

@@ -7,7 +7,7 @@ const PHOTO_TTL_MS = 3 * 86_400_000;
 /** After a failed lookup, wait this long before trying the same person. */
 const RETRY_MS = 12 * 3_600_000;
 /** People looked up per inbox load, so the app's Meta quota is not spent on photos. */
-const PER_LOAD = 8;
+const PER_LOAD = 30;
 
 /** The stored photo of each person, by Instagram user id. */
 export async function storedPhotos(instagramAccountId: string, igUserIds: string[]) {

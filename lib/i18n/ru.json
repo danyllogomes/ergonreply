@@ -932,5 +932,7 @@
   "Sent a file": "Отправил(а) файл",
   "Sent a sticker": "Отправил(а) стикер",
   "Sent a link": "Отправил(а) ссылку",
-  "Sent something": "Отправил(а) Reels, публикацию или медиа"
+  "Sent something": "Отправил(а) Reels, публикацию или медиа",
+  "Summary": "Сводка",
+  "Automation": "Автоматизация"
 }

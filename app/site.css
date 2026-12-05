@@ -60,7 +60,7 @@
 .caption-5 { font-size: 12px; line-height: 16px; font-weight: 400; }
 .site h1, .site h2, .site h3, .site h4 { text-wrap: balance; }
 .site p, .site li { text-wrap: pretty; }
-.muted { color: var(--muted); }
+.site .muted { color: var(--muted); }
 @media (max-width: 760px) {
   .desktop-break, .tagline-break { display: none; }
   .heading-1 { font-size: 36px; line-height: 40px; }
@@ -478,8 +478,8 @@
 .checklist li { color: var(--fg); }
 .checklist[data-cols="2"] { grid-template-columns: 1fr 1fr; gap: 16px 32px; }
 @media (max-width: 760px) { .checklist[data-cols="2"] { grid-template-columns: 1fr; } }
-.panel { background: var(--s1); border: 1px solid var(--s3); border-radius: 24px; padding: 24px; }
-.panel-label { color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 16px; }
+.site .panel { background: var(--s1); border: 1px solid var(--s3); border-radius: 24px; padding: 24px; }
+.site .panel-label { color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 16px; }
 .compare { border: 1px solid var(--s3); border-radius: 24px; overflow: hidden; background: var(--s1); }
 .compare-row { display: grid; grid-template-columns: 0.7fr 1fr 1fr; }
 .compare-row > div { padding: 16px 24px; border-top: 1px solid var(--s3); }
