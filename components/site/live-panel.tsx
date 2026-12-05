@@ -71,7 +71,7 @@ export function LivePanel({ compact = false }: { compact?: boolean }) {
       <div className="lp-body">
         {!compact && (
           <div className="lp-side">
-            <span className="lp-logo">E</span>
+            <span className="lp-logo">t</span>
             <span className="lp-nav lp-nav-on" />
             <span className="lp-nav" />
             <span className="lp-nav" />

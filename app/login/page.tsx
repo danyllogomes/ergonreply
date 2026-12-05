@@ -8,6 +8,7 @@ import { siteClass } from "@/components/site/shell";
 import Link from "next/link";
 import { CaretLeftIcon } from "@/components/site/icons";
 import { LivePanel } from "@/components/site/live-panel";
+import { SdrPanel } from "@/components/site/sdr-panel";
 import { PasswordField } from "@/components/site/password-field";
 import "../site.css";
 
@@ -122,6 +123,7 @@ export default async function LoginPage({
       <div className="signin-art">
         <p>{t("Every comment answered, every lead in the inbox.")}</p>
         <LivePanel compact />
+        <SdrPanel />
       </div>
     </div>
   );

@@ -66,18 +66,26 @@ interface CampaignBuilderProps {
   campaignId?: string;
 }
 
+/** One step of the rule, as a card: a number, what it decides, its fields. */
 function Section({
+  step,
   title,
   children,
 }: {
+  step: number;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-3">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-      {children}
-    </div>
+    <section className="panel p-4 sm:p-5">
+      <h2 className="mb-4 flex items-center gap-2.5 text-[15px] font-semibold text-foreground">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-stone text-xs font-semibold tabular-nums">
+          {step}
+        </span>
+        {title}
+      </h2>
+      <div className="space-y-3">{children}</div>
+    </section>
   );
 }
 
@@ -100,7 +108,7 @@ function Radio({
     >
       <span
         className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
-          checked ? "border-accent" : "border-zinc-500"
+          checked ? "border-accent" : "border-border-hover"
         }`}
       >
         {checked && <span className="h-2 w-2 rounded-full bg-accent" />}
@@ -122,7 +130,7 @@ function Toggle({
       type="button"
       onClick={onToggle}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-        on ? "bg-accent" : "bg-zinc-300"
+        on ? "bg-accent" : "bg-border-hover"
       }`}
     >
       <span
@@ -655,7 +663,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1080px] space-y-5">
       {importQueue && (
         <div className="rounded border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
           <span className="font-medium text-foreground">
@@ -677,14 +685,20 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
               </span>
               <span
                 className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                  isActive ? "bg-success/15 text-success" : "bg-zinc-500/15 text-muted"
+                  isActive ? "bg-success/15 text-success" : "bg-stone text-muted"
                 }`}
               >
                 {isActive ? t("LIVE") : t("PAUSED")}
               </span>
             </>
           ) : (
-            <span className="text-sm text-muted">{t("New campaign")}</span>
+            <button
+              type="button"
+              onClick={() => router.push("/campaigns")}
+              className="text-sm text-muted hover:text-foreground"
+            >
+              ← {t("Back to campaigns")}
+            </button>
           )}
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -731,16 +745,16 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
 
       {/* min-w-0 on the cells: a grid item defaults to min-width:auto, so a
           long string widens the whole page instead of wrapping. */}
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr] lg:gap-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
       {/* Left: controls */}
-      <div className="space-y-8 min-w-0">
+      <div className="min-w-0 space-y-4">
         {error && (
           <div className="rounded border border-error/20 bg-error/10 p-3 text-sm text-error">
             {error}
           </div>
         )}
 
-        <div className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-3">
+        <div className="space-y-3 rounded-xl border border-border bg-stone p-4 sm:p-5">
           <label className="text-sm font-semibold text-foreground">
             <span aria-hidden>✦</span> {t("Create with AI")}
           </label>
@@ -768,8 +782,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           {aiError && <p className="text-xs text-error">{aiError}</p>}
         </div>
 
-        <div className="space-y-3">
-          <label className="text-sm font-semibold text-foreground">
+        <div className="panel space-y-3 p-4 sm:p-5">
+          <label className="text-[15px] font-semibold text-foreground">
             {t("Campaign name")}{" "}
             <span className="font-normal text-muted">{t("(optional)")}</span>
           </label>
@@ -798,7 +812,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           )}
         </div>
 
-        <Section title={t("When someone comments on")}>
+        <Section step={1} title={t("When someone comments on")}>
           <Radio
             checked={triggerScope === "specific"}
             onSelect={() => setTriggerScope("specific")}
@@ -806,7 +820,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
             {t("a specific post or reel")}
           </Radio>
           {triggerScope === "specific" && (
-            <div className="rounded-lg border border-border p-2">
+            <div className="rounded-lg border border-border bg-background p-2">
               <PostPicker
                 selectedPostId={postId}
                 instagramAccountId={selectedAccountId}
@@ -829,7 +843,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           </Radio>
         </Section>
 
-        <Section title={t("And this comment has")}>
+        <Section step={2} title={t("And this comment has")}>
           <Radio
             checked={matchMode === "specific"}
             onSelect={() => setMatchMode("specific")}
@@ -992,7 +1006,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           )}
         </Section>
 
-        <Section title={t("They will get")}>
+        <Section step={3} title={t("They will get")}>
           <div className="rounded-lg border border-border p-3">
             <div className="flex items-center justify-between">
               <span className="text-sm text-foreground">{t("an opening DM")}</span>
@@ -1058,7 +1072,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           </div>
         </Section>
 
-        <Section title={t("And then, they will get")}>
+        <Section step={4} title={t("And then, they will get")}>
           <div className="rounded-lg border border-border p-3 space-y-2">
             <span className="text-sm text-foreground">{t("a DM with a link")}</span>
             <textarea
@@ -1177,9 +1191,9 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
       </div>
 
       {/* Right: preview */}
-      <div>
-        <p className="mb-4 text-sm text-muted">{t("Preview")}</p>
-        <div className="flex min-w-0 justify-center lg:sticky lg:top-6 lg:block">
+      <div className="min-w-0 lg:sticky lg:top-0">
+        <p className="mb-3 text-center text-sm font-medium text-muted">{t("Preview")}</p>
+        <div className="flex min-w-0 justify-center">
           <CampaignPreview
             tab={previewTab}
             onTabChange={setPreviewTab}

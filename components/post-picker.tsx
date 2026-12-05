@@ -104,7 +104,7 @@ export default function PostPicker({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-6 gap-2">
         {[...Array(8)].map((_, i) => (
           <div key={i} className="aspect-square rounded bg-surface" />
         ))}
@@ -169,9 +169,9 @@ export default function PostPicker({
             </p>
           )}
           {/* auto-rows-min + content-start keep each row at its natural height.
-              Without them the rows share out max-h-64 instead of scrolling, and
+              Without them the rows share out max-h-72 instead of scrolling, and
               the square thumbnails flatten into strips. */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 auto-rows-min content-start overflow-y-auto p-1">
+          <div className="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-6 gap-2 max-h-72 auto-rows-min content-start overflow-y-auto p-1">
             {visible.map((post) => {
               const isSelected = selectedPostId === post.id;
               const usedByName = usedPostIds?.[post.id];
