@@ -9,7 +9,7 @@ import { ensureWorkspaceForUser } from "@/lib/workspace";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
-  return { title: t("ErgonReply - Instagram comment-to-DM automation") };
+  return { title: t("Tessera - Instagram comment-to-DM automation") };
 }
 
 export default async function DashboardLayout({

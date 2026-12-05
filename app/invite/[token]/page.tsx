@@ -13,7 +13,7 @@ type InvitePageProps = {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
-    title: t("Accept Workspace Invitation - ErgonReply"),
+    title: t("Accept Workspace Invitation - Tessera"),
     robots: { index: false, follow: false },
   };
 }
@@ -41,7 +41,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center px-5 py-12">
         <Link href="/" className="mb-8 text-sm font-bold text-cyan-100">
-          ErgonReply
+          Tessera
         </Link>
         <section className="border border-white/10 bg-white/[0.035] p-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-cyan-100">
@@ -50,7 +50,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
           <h1 className="mt-4 text-3xl font-black leading-tight text-white">
             {t("Join {workspace}", { workspace: invitation.workspace.name })}
           </h1>
-          <p className="mt-4 text-sm leading-6 text-zinc-400">
+          <p className="mt-4 text-sm leading-6 text-muted">
             {t("You were invited as {role} for {email}.", { role: label(invitation.role), email: invitation.email })}
           </p>
           <div className="mt-8">

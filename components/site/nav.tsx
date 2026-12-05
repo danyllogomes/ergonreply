@@ -35,11 +35,11 @@ export function SiteNav({ links }: { links: NavLink[] }) {
             <Link
               href="/"
               className="wordmark"
-              aria-label="Página inicial do ErgonReply"
+              aria-label="Página inicial do Tessera"
               onClick={() => setOpen(false)}
             >
               <LogoMark className="wordmark-mark" />
-              <span>ErgonReply</span>
+              <span>Tessera</span>
             </Link>
           </div>
           <nav className="nav-links" aria-label="Navegação principal">

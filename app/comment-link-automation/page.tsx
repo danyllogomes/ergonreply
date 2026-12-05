@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Comment LINK Automation for Instagram",
     description:
-      "Turn LINK, SHOP, GUIDE, and PRICE comments into tracked private replies with ErgonReply.",
+      "Turn LINK, SHOP, GUIDE, and PRICE comments into tracked private replies with Tessera.",
     url: "/comment-link-automation",
   },
 };

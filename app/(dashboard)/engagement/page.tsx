@@ -95,13 +95,13 @@ const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKe
     label: "New",
     hint: "Showed up for the first time this week.",
     tone: "bg-note-yellow/50 text-note-yellow-ink",
-    dot: "bg-[#c99700]",
+    dot: "bg-warning",
   },
   casual: {
     label: "Casual",
     hint: "Writes, but about other things, or only sends reels and posts.",
     tone: "bg-surface-hover text-foreground",
-    dot: "bg-[#8a8580]",
+    dot: "bg-muted",
   },
   friend: {
     label: "Friends",

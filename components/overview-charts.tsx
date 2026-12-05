@@ -130,7 +130,7 @@ export function Table({ head, rows }: { head: string[]; rows: Array<Array<ReactN
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-zinc-500">
+        <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
           {head.map((cell, i) => (
             <th key={cell} className={`py-2 font-medium ${i ? "px-3 text-right" : "pr-4"}`}>{cell}</th>
           ))}

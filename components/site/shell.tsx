@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { geist, inter } from "./font";
 import { LogoMark } from "./logo";
 import { SiteNav, type NavLink } from "./nav";
 import { InView } from "./password-field";
 import "@/app/site.css";
 
-export const siteClass = `site ${geist.className} ${inter.variable}`;
+export const siteClass = "site";
 
 export function SiteHeader() {
   const links: NavLink[] = [
@@ -24,7 +23,7 @@ export function SiteFooter() {
           <div>
             <Link href="/" className="wordmark">
               <LogoMark className="wordmark-mark" />
-              <span>ErgonReply</span>
+              <span>Tessera</span>
             </Link>
             <p className="caption-5">
               Automação de comentário para DM no Instagram.
@@ -46,7 +45,7 @@ export function SiteFooter() {
         </div>
       </div>
       <InView className="footer-giant">
-        <span aria-hidden="true">ErgonReply</span>
+        <span aria-hidden="true">Tessera</span>
       </InView>
     </footer>
   );

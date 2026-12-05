@@ -14,7 +14,7 @@ import "../site.css";
 export async function generateMetadata() {
   const { t } = await getI18n();
   return {
-    title: t("Login - ErgonReply"),
+    title: t("Login - Tessera"),
     description: t("Sign in to manage Instagram comment-to-DM campaigns."),
   };
 }
@@ -75,7 +75,7 @@ export default async function LoginPage({
         <div className="signin-inner">
           <div className="wordmark" style={{ fontSize: 24, lineHeight: "32px" }}>
             <LogoMark className="wordmark-mark" />
-            <span>ErgonReply</span>
+            <span>Tessera</span>
           </div>
           <h1>{t("Welcome back")}</h1>
           <p className="signin-lede">

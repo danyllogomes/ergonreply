@@ -96,7 +96,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{t("Period")}</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Period")}</span>
         <select
           value={custom ? "custom" : value.preset}
           onChange={(event) => {
@@ -129,11 +129,11 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{t("From")}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("From")}</span>
             <input type="date" value={draft.from} max={today()} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className={field} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{t("To")}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("To")}</span>
             <input type="date" value={draft.to} max={today()} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className={field} />
           </label>
           <button type="submit" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-hover">

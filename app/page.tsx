@@ -20,7 +20,7 @@ import { SiteFooter, SiteHeader, siteClass } from "@/components/site/shell";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "ErgonReply - Automação de DM e comentário do Instagram para vender mais",
+  title: "Tessera - Automação de DM e comentário do Instagram para vender mais",
   description:
     "Responda por DM quem comenta, atenda quem chama no direct com um SDR de IA e entregue o lead pronto para o vendedor. Pela API oficial da Meta.",
 };
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const faqs: Array<{ q: string; a: React.ReactNode }> = [
   {
     q: "Funciona com TikTok, Facebook ou WhatsApp?",
-    a: "Não. O ErgonReply é feito só para o Instagram. Ele trata comentários em posts e reels, mensagens diretas e respostas em texto aos Stories.",
+    a: "Não. O Tessera é feito só para o Instagram. Ele trata comentários em posts e reels, mensagens diretas e respostas em texto aos Stories.",
   },
   {
     q: "Quais contas do Instagram posso conectar?",
@@ -36,7 +36,7 @@ const faqs: Array<{ q: string; a: React.ReactNode }> = [
   },
   {
     q: "Preciso informar a senha do meu Instagram?",
-    a: "Não. A conexão é feita pelo login oficial da Meta, e o ErgonReply nunca pede nem guarda a senha da sua conta.",
+    a: "Não. A conexão é feita pelo login oficial da Meta, e o Tessera nunca pede nem guarda a senha da sua conta.",
   },
   {
     q: "Posso gerenciar mais de uma conta?",
@@ -226,7 +226,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="step-text">
-                <h3 className="heading-6">3. O ErgonReply cuida do resto</h3>
+                <h3 className="heading-6">3. O Tessera cuida do resto</h3>
                 <p className="body-6">
                   Os eventos recebidos disparam as suas campanhas. Um worker em
                   segundo plano enfileira, limita o ritmo e registra cada envio,
@@ -285,7 +285,7 @@ export default function Home() {
               <div className="cell-text">
                 <h3 className="heading-6">Caixa de entrada</h3>
                 <p className="body-6">
-                  Leia as conversas e responda pelo ErgonReply, dentro da janela
+                  Leia as conversas e responda pelo Tessera, dentro da janela
                   de mensagens do Instagram.
                 </p>
               </div>

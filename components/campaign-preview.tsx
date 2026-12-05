@@ -104,7 +104,7 @@ function renderMessage(text: string, hasLink: boolean, linkUrl: string | undefin
         className={
           linkUrl || hasLink
             ? "text-sky-400 underline break-all"
-            : "text-zinc-500 italic"
+            : "text-muted italic"
         }
       >
         {/* Show the actual link being sent, not a placeholder token. */}
@@ -227,7 +227,7 @@ function PostScreen({
             {caption || t("Applications close rly soon!!")}
           </span>
         </p>
-        <p className="mt-1 text-zinc-500">{t("View all comments")}</p>
+        <p className="mt-1 text-muted">{t("View all comments")}</p>
       </div>
       <div className="flex shrink-0 items-center justify-around border-t border-zinc-800 px-2 py-3 text-white">
         {Ico.home("h-6 w-6")}
@@ -268,12 +268,12 @@ function CommentsScreen({
           <div className="flex-1">
             <p className="text-xs">
               <span className="font-semibold">{SAMPLE_USER}</span>{" "}
-              <span className="text-zinc-500">{t("Now")}</span>
+              <span className="text-muted">{t("Now")}</span>
             </p>
             <p className="text-sm">{sampleComment || "yc"}</p>
-            <p className="mt-0.5 text-xs text-zinc-500">{t("Reply")}</p>
+            <p className="mt-0.5 text-xs text-muted">{t("Reply")}</p>
           </div>
-          <span className="mt-1">{Ico.heart("h-3.5 w-3.5 text-zinc-500")}</span>
+          <span className="mt-1">{Ico.heart("h-3.5 w-3.5 text-muted")}</span>
         </div>
 
         {publicReplyEnabled && (
@@ -282,12 +282,12 @@ function CommentsScreen({
             <div className="flex-1">
               <p className="text-xs">
                 <span className="font-semibold">{username}</span>{" "}
-                <span className="text-zinc-500">{t("Now")}</span>
+                <span className="text-muted">{t("Now")}</span>
               </p>
               <p className="text-sm">{publicReplyMessage || t("Sent you a DM! 📩")}</p>
-              <p className="mt-0.5 text-xs text-zinc-500">{t("Reply")}</p>
+              <p className="mt-0.5 text-xs text-muted">{t("Reply")}</p>
             </div>
-            <span className="mt-1">{Ico.heart("h-3.5 w-3.5 text-zinc-500")}</span>
+            <span className="mt-1">{Ico.heart("h-3.5 w-3.5 text-muted")}</span>
           </div>
         )}
 
@@ -299,7 +299,7 @@ function CommentsScreen({
           </div>
           <div className="mb-3 flex items-center gap-2">
             <Avatar url={avatarUrl} size={28} />
-            <div className="flex-1 rounded-full bg-zinc-800 px-3 py-2 text-xs text-zinc-500">
+            <div className="flex-1 rounded-full bg-zinc-800 px-3 py-2 text-xs text-muted">
               {t("Add a comment for")} {username}…
             </div>
           </div>
@@ -449,7 +449,7 @@ function DmScreen({
         {followUpEnabled && (
           <>
             {followUpDelayMinutes > 0 && (
-              <p className="py-1 text-center text-[11px] text-zinc-500">
+              <p className="py-1 text-center text-[11px] text-muted">
                 {followUpDelayMinutes} {t("min later")}
               </p>
             )}
@@ -471,7 +471,7 @@ function DmScreen({
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-white">
           {Ico.camera("h-4 w-4")}
         </span>
-        <div className="flex-1 rounded-full bg-zinc-800 px-3 py-2 text-xs text-zinc-500">{t("Message…")}</div>
+        <div className="flex-1 rounded-full bg-zinc-800 px-3 py-2 text-xs text-muted">{t("Message…")}</div>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@
  */
 
 import AccountMenu, { type AccountSummary } from "@/components/account-menu";
-import { LogoMark } from "@/components/site/logo";
+import { Logotype } from "@/components/site/logo";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -85,14 +85,8 @@ export default function Sidebar({
           className="px-5 py-5"
           style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
         >
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-white">
-              <LogoMark className="h-[18px] w-auto" />
-            </span>
-            <span className="text-[17px] tracking-[-0.03em] text-foreground">
-              <span className="font-semibold">Ergon</span>
-              <span className="font-light">Reply</span>
-            </span>
+          <Link href="/dashboard" aria-label="Tessera" className="inline-flex text-foreground">
+            <Logotype className="text-[25px]" />
           </Link>
         </div>
 

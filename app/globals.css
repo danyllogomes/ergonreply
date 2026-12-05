@@ -1,46 +1,56 @@
 @import "tailwindcss";
 
-/* ErgonReply — design system.
-   Warm paper, white cards with a hairline, colour as punctuation. */
+/* Tessera by Ergon — design system, from the visual identity (Dec 2026).
+   The palette comes from Roman mosaic: a marble ground, drawing in basalt,
+   and Pompeian red marking the detail. Proportion of use: marble 60, basalt
+   26, stone and slate 9, red 5. On dark grounds the red lightens to cinnabar
+   so it stays visible. */
 
 /* Colours are real variables (not inlined) so the dark theme can swap them. */
 @theme {
-  /* Warm paper under white cards. One accent, used sparingly. */
-  --color-background: #f6f5f4;
-  --color-foreground: #1c1b1a;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f0efed;
-  --color-border: #e8e6e3;
-  --color-border-hover: #d6d3cf;
-  --color-muted: #6b6661;
-  --color-accent: #f97316;
-  --color-accent-hover: #ea580c;
-  --color-accent-soft: #fff0e3;
-  /* Anything written or run by AI: the SDR, the writing pen. */
-  --color-ai: #7c3aed;
-  --color-ai-soft: #f1eafe;
+  --color-background: #f3f3f1; /* Mármore: page and screen ground */
+  --color-foreground: #1f2226; /* Basalto: symbol, titles, text */
+  --color-surface: #ffffff; /* Papel: cards and fields */
+  --color-surface-hover: #ebeae7; /* between Papel and Pedra */
+  --color-stone: #e4e3df; /* Pedra: surfaces, chips, the keyword's ground */
+  --color-border: #dddcd7; /* a lighter Fio, for card outlines */
+  --color-border-hover: #cdccc7; /* Fio: fine lines */
+  --color-muted: #5b5e66; /* Ardósia: secondary text */
+  --color-accent: #a5321f; /* Pompeia: the piece that fits, icon detail, link */
+  --color-accent-hover: #8a2818;
+  --color-accent-soft: #f4e3de;
+  /* Text on the accent colour. */
+  --color-on-accent: #f3f3f1;
+  /* Anything written or run by AI (the SDR, the writing pen) is drawn in
+     basalt: the brand keeps one accent, and it is not the AI's. */
+  --color-ai: #1f2226;
+  --color-ai-soft: #e4e3df;
+  --color-on-ai: #f3f3f1;
   /* Chart series, in this order. Checked for colour-blind separation and 3:1
      contrast on the card surface; the dark theme has its own steps. */
-  --color-chart-1: #257de0;
-  --color-chart-2: #ea580c;
-  --color-chart-3: #009b7d;
-  --color-success: #15803d;
-  --color-error: #dc2626;
-  --color-warning: #b45309;
-  /* Highlight blocks: one at a time, like a sticky note on the page. */
-  --color-note-peach: #f6d5b8;
-  --color-note-yellow: #ffd76a;
-  --color-note-sky: #d6e9fb;
-  --color-note-night: #02093a;
+  --color-chart-1: #3b6fb6;
+  --color-chart-2: #a5321f;
+  --color-chart-3: #1f8a70;
+  /* States. The brand red is never the error colour: an error also carries
+     an icon or text, never colour alone. */
+  --color-success: #1d7a46;
+  --color-error: #c81e1e;
+  --color-warning: #9a5b00;
+  /* Soft grounds for chips and avatars. */
+  --color-note-peach: #e4e3df;
+  --color-note-yellow: #f3e3b3;
+  --color-note-sky: #dbe6f3;
+  --color-note-night: #1f2226;
   /* Text that sits on a note colour. */
-  --color-note-sky-ink: #0b5cab;
-  --color-note-peach-ink: #8a4b14;
-  --color-note-yellow-ink: #7a5200;
+  --color-note-sky-ink: #2b5a9a;
+  --color-note-peach-ink: #1f2226;
+  --color-note-yellow-ink: #6b4a00;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-schibsted), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* One family only. Kept as a name so older markup still resolves. */
+  --font-serif: var(--font-schibsted), system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
@@ -48,86 +58,113 @@ html {
   color-scheme: light;
 }
 
-/* Dark theme. It lives on the signed-in app only (.app-theme), so the public
-   pages keep their own look. "system" follows the device. */
+/* Dark theme: basalt ground, marble text, cinnabar for the detail. It lives
+   on the signed-in app only (.app-theme), so the public pages keep their own
+   look. "system" follows the device. */
 .app-theme[data-theme="dark"] {
-  --color-background: #141312;
-  --color-foreground: #f1efec;
-  --color-surface: #1d1c1a;
-  --color-surface-hover: #292724;
-  --color-border: #33312d;
-  --color-border-hover: #4a4741;
-  --color-muted: #a59f97;
-  --color-accent-soft: #3b2412;
-  --color-accent-hover: #fb8a3c;
-  --color-ai: #8b5cf6;
-  --color-ai-soft: #2b2145;
-  --color-chart-1: #338ced;
-  --color-chart-2: #e76624;
-  --color-chart-3: #00a888;
-  --color-success: #4ade80;
-  --color-error: #f87171;
-  --color-warning: #fbbf24;
-  --color-note-peach: #4d3421;
-  --color-note-yellow: #5b4a14;
-  --color-note-sky: #1c3956;
-  --color-note-sky-ink: #a5cdf7;
-  --color-note-peach-ink: #f3c9a3;
-  --color-note-yellow-ink: #f6d97c;
+  --color-background: #1f2226;
+  --color-foreground: #f3f3f1;
+  --color-surface: #282c31;
+  --color-surface-hover: #32363c;
+  --color-stone: #3a3e45;
+  --color-border: #3a3e45;
+  --color-border-hover: #50545c;
+  --color-muted: #a9acb3;
+  --color-accent: #ec6a50;
+  --color-accent-hover: #f08670;
+  --color-accent-soft: #4a2a22;
+  --color-on-accent: #1f2226;
+  --color-ai: #f3f3f1;
+  --color-ai-soft: #3a3e45;
+  --color-on-ai: #1f2226;
+  --color-chart-1: #5b9ae0;
+  --color-chart-2: #ec6a50;
+  --color-chart-3: #2fb597;
+  --color-success: #5fcf8a;
+  --color-error: #ff8a80;
+  --color-warning: #f2c14e;
+  --color-note-peach: #3a3e45;
+  --color-note-yellow: #4f4420;
+  --color-note-sky: #26374d;
+  --color-note-sky-ink: #a9c8ee;
+  --color-note-peach-ink: #f3f3f1;
+  --color-note-yellow-ink: #f0d98a;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .app-theme[data-theme="system"] {
-    --color-background: #141312;
-    --color-foreground: #f1efec;
-    --color-surface: #1d1c1a;
-    --color-surface-hover: #292724;
-    --color-border: #33312d;
-    --color-border-hover: #4a4741;
-    --color-muted: #a59f97;
-    --color-accent-soft: #3b2412;
-    --color-accent-hover: #fb8a3c;
-    --color-ai: #8b5cf6;
-    --color-ai-soft: #2b2145;
-    --color-success: #4ade80;
-    --color-error: #f87171;
-    --color-warning: #fbbf24;
-    --color-note-peach: #4d3421;
-    --color-note-yellow: #5b4a14;
-    --color-note-sky: #1c3956;
-    --color-note-sky-ink: #a5cdf7;
-    --color-note-peach-ink: #f3c9a3;
-    --color-note-yellow-ink: #f6d97c;
+    --color-background: #1f2226;
+    --color-foreground: #f3f3f1;
+    --color-surface: #282c31;
+    --color-surface-hover: #32363c;
+    --color-stone: #3a3e45;
+    --color-border: #3a3e45;
+    --color-border-hover: #50545c;
+    --color-muted: #a9acb3;
+    --color-accent: #ec6a50;
+    --color-accent-hover: #f08670;
+    --color-accent-soft: #4a2a22;
+    --color-on-accent: #1f2226;
+    --color-ai: #f3f3f1;
+    --color-ai-soft: #3a3e45;
+    --color-on-ai: #1f2226;
+    --color-chart-1: #5b9ae0;
+    --color-chart-2: #ec6a50;
+    --color-chart-3: #2fb597;
+    --color-success: #5fcf8a;
+    --color-error: #ff8a80;
+    --color-warning: #f2c14e;
+    --color-note-peach: #3a3e45;
+    --color-note-yellow: #4f4420;
+    --color-note-sky: #26374d;
+    --color-note-sky-ink: #a9c8ee;
+    --color-note-peach-ink: #f3f3f1;
+    --color-note-yellow-ink: #f0d98a;
     color-scheme: dark;
   }
 }
-/* Purple text needs to be lighter than purple fills to read on dark. */
-.app-theme[data-theme="dark"] .text-ai {
-  color: #b79cff;
+
+/* Text on a filled accent or AI button follows the ground: marble on Pompeian
+   red and on basalt, basalt on cinnabar and on marble. The markup says
+   text-white; this keeps it readable in both themes without touching it. */
+.bg-accent.text-white,
+.bg-accent .text-white,
+.hover\:bg-accent-hover.text-white {
+  color: var(--color-on-accent);
 }
-@media (prefers-color-scheme: dark) {
-  .app-theme[data-theme="system"] .text-ai {
-    color: #b79cff;
-  }
+.bg-ai.text-white,
+.bg-ai .text-white {
+  color: var(--color-on-ai);
+}
+
+/* The keyword, always as the person will type it: extrabold capitals on stone. */
+.keyword {
+  display: inline-block;
+  background: var(--color-stone);
+  color: var(--color-foreground);
+  border-radius: 6px;
+  padding: 0.05em 0.45em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
 }
 
 /* Headings sit tight, the way a printed title does. */
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
+  font-weight: 600;
 }
 
 /* Opening sentences under a page title: the one place the serif speaks. */
 .lede {
-  font-family: var(--font-serif);
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--color-muted);

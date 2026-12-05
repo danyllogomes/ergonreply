@@ -44,8 +44,8 @@ const CATEGORIES = [
   { id: "complaint", label: "Complaints", tone: "bg-error/10 text-error" },
   { id: "request", label: "Requests", tone: "bg-success/10 text-success" },
   { id: "praise", label: "Praise", tone: "bg-warning/10 text-warning" },
-  { id: "spam", label: "Spam", tone: "bg-zinc-500/10 text-muted" },
-  { id: "other", label: "Other", tone: "bg-zinc-500/10 text-muted" },
+  { id: "spam", label: "Spam", tone: "bg-stone text-muted" },
+  { id: "other", label: "Other", tone: "bg-stone text-muted" },
 ] as const;
 
 const ORDER = new Map<Category, number>(CATEGORIES.map((c, i) => [c.id, i]));

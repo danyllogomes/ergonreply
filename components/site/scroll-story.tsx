@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 const STEPS = [
   { at: 0, title: "Você publica o post", text: "E avisa na legenda qual palavra a pessoa deve comentar." },
   { at: 0.1, title: "Alguém comenta a palavra", text: "A Ana comentou GUIA no post do seu cliente." },
-  { at: 0.24, title: "O comentário chega ao ErgonReply", text: "Em segundos, pela API oficial do Instagram." },
+  { at: 0.24, title: "O comentário chega ao Tessera", text: "Em segundos, pela API oficial do Instagram." },
   { at: 0.46, title: "A campanha certa é encontrada", text: "A palavra-chave bate com a campanha e a resposta já está escrita." },
   { at: 0.6, title: "A resposta sai por DM", text: "Uma mensagem privada, com o link, direto para quem comentou." },
   { at: 0.8, title: "A mensagem chega", text: "Enquanto a pessoa ainda está olhando o post." },

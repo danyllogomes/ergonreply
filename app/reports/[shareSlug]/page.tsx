@@ -77,17 +77,17 @@ export default async function ReportPage({ params }: ReportPageProps) {
 
   return (
     <main className="min-h-screen bg-background text-foreground rise">
-      <section className="bg-note-peach">
+      <section className="border-b border-border bg-stone">
         <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#6b3a12]">
+              <p className="inline-flex rounded-full bg-surface px-3 py-1 text-xs font-semibold text-foreground">
                 {t("Client campaign report")}
               </p>
-              <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-[#2b1a0c] sm:text-5xl">
+              <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
                 {report.campaign.name}
               </h1>
-              <div className="mt-5 flex flex-wrap items-center gap-2 font-serif text-base text-[#6b4a2f]">
+              <div className="mt-5 flex flex-wrap items-center gap-2 text-base text-muted">
                 <span>@{report.campaign.instagramUsername}</span>
                 {report.campaign.goal && (
                   <>
@@ -115,7 +115,7 @@ export default async function ReportPage({ params }: ReportPageProps) {
                   href="/"
                   className="mt-4 inline-flex items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted transition hover:border-border-hover hover:text-foreground"
                 >
-                  {t("Powered by ErgonReply")}
+                  {t("Powered by Tessera")}
                 </Link>
               )}
             </div>
@@ -303,7 +303,7 @@ export default async function ReportPage({ params }: ReportPageProps) {
 
         {report.branded && (
           <footer className="mt-8 border-t border-border pt-6 text-center text-xs text-muted">
-            {t("Built with ErgonReply, the Instagram comment-to-DM campaign OS.")}
+            {t("Built with Tessera, the Instagram comment-to-DM campaign OS.")}
           </footer>
         )}
       </section>
