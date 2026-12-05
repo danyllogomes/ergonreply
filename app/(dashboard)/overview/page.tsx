@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useState } from "react";
 import AccountSelect from "@/components/account-select";
 import StatCard from "@/components/stat-card";
+import { ProfileCard } from "@/components/profile-card";
 import FollowerChart from "@/components/follower-chart";
 import { ActivityChart, NewContactsChart, PostsChart, ReachChart } from "@/components/overview-charts";
 import type { OverviewResponse } from "@/app/api/instagram/overview/route";
@@ -113,25 +114,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-8">
       {data.limitations?.map(note => <p key={note} className="text-sm text-muted">{note}</p>)}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-lg font-semibold text-foreground">{t("Overview")}</h1>
-          <p className="text-sm text-muted mt-1">
-            {t(data.period.days === 1 ? "{count} day" : "{count} days", { count: data.period.days })}{" "}
-            —{" "}
-            {t(totals.posts === 1 ? "{count} post" : "{count} posts", { count: totals.posts })} {t("from @")}
-            {data.account.username}
-            {data.truncated ? t(" (capped at {count})", { count: totals.posts }) : ""}
-          </p>
-          {followers !== null && (
-            // Kept out of the tile row below: that row sums the selected posts,
-            // whereas this is a current account-level total.
-            <p className="mt-1 text-sm text-muted">
-              {followers.toLocaleString(locale)} {t("followers")}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div className="space-y-4">
+        <ProfileCard accountId={data.account.id} username={data.account.username} followers={followers} />
+        <div className="flex flex-wrap items-end justify-end gap-x-4 gap-y-3">
           <PeriodPicker value={period} onChange={handlePeriodChange} />
           {accounts.length > 1 && (
             <AccountSelect

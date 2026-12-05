@@ -3,6 +3,8 @@ import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { getUserInfo } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
+import { metaCached } from "@/lib/meta/cache";
+import { getProfileCard, type MetaAuth } from "@/lib/meta/client";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const token = await createInstagramContext(account);
-    const info = await getUserInfo({ context: token });
+    // The whole profile, when Meta is asked directly; kept for half an hour.
+    const card =
+      token.provider === "META"
+        ? await metaCached(`profile-card:${account.instagramId}`, 1800, () => getProfileCard(token as MetaAuth)).catch(() => null)
+        : null;
+    const info = card ?? (await getUserInfo({ context: token }));
     return NextResponse.json(
       {
         success: true,
@@ -37,6 +44,10 @@ export async function GET(request: NextRequest) {
           username: info.username,
           name: info.name ?? null,
           profilePictureUrl: info.profile_picture_url ?? null,
+          biography: card?.biography ?? null,
+          followers: info.followers_count ?? null,
+          following: card?.follows_count ?? null,
+          posts: card?.media_count ?? null,
         },
       },
       { headers: { "Cache-Control": "private, max-age=300" } }

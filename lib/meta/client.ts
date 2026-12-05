@@ -856,6 +856,28 @@ export async function getUserInfo(
   return isUnified(auth) ? { ...user, user_id: user.id } : user;
 }
 
+/** What an Instagram profile shows at its top: name, bio and the three counts. */
+export interface InstagramProfileCard {
+  username: string;
+  name?: string;
+  biography?: string;
+  profile_picture_url?: string;
+  followers_count?: number;
+  follows_count?: number;
+  media_count?: number;
+}
+
+export async function getProfileCard(auth: MetaAuth): Promise<InstagramProfileCard> {
+  const url = new URL(`${instagramGraphBase(auth)}/${instagramNode(auth)}`);
+  url.searchParams.set("fields", "username,name,biography,profile_picture_url,followers_count,follows_count,media_count");
+  return handleResponse<InstagramProfileCard>(
+    await fetch(url.toString(), {
+      headers: { Authorization: `Bearer ${tokenOf(auth)}` },
+      signal: AbortSignal.timeout(8_000),
+    }),
+  );
+}
+
 const MEDIA_FIELDS =
   "id,caption,media_type,media_product_type,media_url,thumbnail_url,timestamp,permalink,like_count,comments_count";
 

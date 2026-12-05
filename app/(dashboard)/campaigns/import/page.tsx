@@ -87,8 +87,7 @@ export default function ImportCampaignsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">{t("Import campaigns")}</h1>
-        <p className="text-sm text-muted mt-1">
+        <p className="text-sm text-muted">
           {t("Paste a CSV with one row per campaign. Each row opens in the builder prefilled and editable, so you can review it and pick the reel before saving. Required columns are")}{" "}
           <code className="text-accent">keywords</code> {t("and")}{" "}
           <code className="text-accent">dm_message</code>{t(". Optional:")}{" "}

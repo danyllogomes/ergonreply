@@ -130,9 +130,6 @@ export default function CommentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{t("Comments")}</h1>
-        </div>
         {accounts.length > 1 && (
           <AccountSelect
             accounts={accounts}

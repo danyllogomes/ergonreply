@@ -474,8 +474,7 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        <h1 className="text-lg font-semibold text-foreground">{t("Inbox")}</h1>
+      <div className="flex items-end justify-end gap-4 empty:hidden">
         {accounts.length > 1 && (
           <AccountSelect
             accounts={accounts}

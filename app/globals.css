@@ -149,6 +149,20 @@ html {
   letter-spacing: 0.01em;
 }
 
+/* The connected profile, on gold: the one card that is about the account
+   itself rather than its numbers. */
+.profile-card {
+  background: linear-gradient(135deg, #f7e7b4 0%, #ecd08a 55%, #e2bd6a 100%);
+  border: 1px solid #c9a24a;
+  color: #2b2210;
+}
+.profile-card-soft {
+  color: #6b5621;
+}
+.profile-card-photo {
+  background: linear-gradient(135deg, #fff6d6, #b98a2e);
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);
