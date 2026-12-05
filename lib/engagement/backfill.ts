@@ -16,6 +16,8 @@ import { classifyPendingContacts } from "@/lib/engagement/intent";
 export const BACKFILL_DAYS = 30;
 
 export interface BackfillResult {
+  /** Stopped early: Meta was limiting the app's calls. */
+  limited?: boolean;
   posts: number;
   comments: number;
   conversations: number;
@@ -39,6 +41,11 @@ interface Interaction {
 
 function reason(error: unknown) {
   return error instanceof Error ? error.message.slice(0, 200) : String(error);
+}
+
+/** Meta is holding back the app's calls: asking more only keeps it there. */
+export function isRateLimited(error: unknown): boolean {
+  return /\(#4\)|\(#17\)|\(#32\)|\(#613\)|request limit/i.test(reason(error));
 }
 
 /**
@@ -117,11 +124,14 @@ async function store(
  */
 export async function backfillAccount(instagramAccountId: string): Promise<BackfillResult> {
   await prisma.instagramAccount.update({ where: { id: instagramAccountId }, data: { syncStartedAt: new Date() } });
+  let limited = false;
   try {
-    return await fillIn(instagramAccountId);
+    const result = await fillIn(instagramAccountId);
+    limited = Boolean(result.limited);
+    return result;
   } finally {
     await prisma.instagramAccount
-      .update({ where: { id: instagramAccountId }, data: { syncedAt: new Date() } })
+      .update({ where: { id: instagramAccountId }, data: { syncedAt: new Date(), syncLimited: limited } })
       .catch(() => {});
   }
 }
@@ -193,6 +203,10 @@ async function fillIn(instagramAccountId: string): Promise<BackfillResult> {
         }
       } catch (error) {
         result.problems.push(`Comments on post ${post.id}: ${reason(error)}`);
+        if (isRateLimited(error)) {
+          result.limited = true;
+          break;
+        }
       }
     }
   } catch (error) {
@@ -204,6 +218,7 @@ async function fillIn(instagramAccountId: string): Promise<BackfillResult> {
   try {
     const conversations = await listConversationIdsSince(auth, account.instagramId, since);
     for (const conversation of conversations) {
+      if (result.limited) break;
       try {
         const messages = await getConversationMessages(auth, conversation.id);
         let counted = false;
@@ -227,10 +242,12 @@ async function fillIn(instagramAccountId: string): Promise<BackfillResult> {
         if (counted) result.conversations++;
       } catch (error) {
         result.problems.push(`Conversation ${conversation.id}: ${reason(error)}`);
+        if (isRateLimited(error)) result.limited = true;
       }
     }
   } catch (error) {
     result.problems.push(`Direct messages: ${reason(error)}`);
+    if (isRateLimited(error)) result.limited = true;
   }
 
   result.contacts = await store(account, items);

@@ -101,9 +101,12 @@ export function AccountSyncBadge() {
   const lastLabel = last
     ? new Date(last).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
     : null;
+  const limited = !syncing && accounts.some((account) => account.limited);
   const gearTitle = syncing
     ? t("Syncing the last 30 days from Instagram…")
-    : lastLabel
+    : limited
+      ? t("Instagram limited the app during the last sync, so some messages were not brought in. Try again in about an hour.")
+      : lastLabel
       ? t("Synced on {date}. Click to sync the last 30 days again.", { date: lastLabel })
       : t("Click to sync the last 30 days from Instagram.");
 
@@ -117,9 +120,13 @@ export function AccountSyncBadge() {
       <span className="max-w-40 truncate">
         {accounts.length > 1 ? t("{count} accounts", { count: accounts.length }) : `@${accounts[0].username}`}
       </span>
-      {(syncing || justDone) && (
-        <span role="status" className={`hidden text-xs sm:inline ${syncing ? "text-accent-hover" : "text-success"}`}>
-          {syncing ? t("Syncing…") : t("Up to date")}
+      {(syncing || justDone || limited) && (
+        <span
+          role="status"
+          title={limited ? gearTitle : undefined}
+          className={`hidden text-xs sm:inline ${syncing ? "text-accent-hover" : limited ? "text-warning" : "text-success"}`}
+        >
+          {syncing ? t("Syncing…") : limited ? t("Incomplete sync") : t("Up to date")}
         </span>
       )}
       <button

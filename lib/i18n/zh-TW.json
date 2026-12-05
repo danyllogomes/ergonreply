@@ -901,5 +901,7 @@
   "Synced on {date}. Click to sync the last 30 days again.": "已於 {date} 同步。點擊可重新同步最近 30 天。",
   "Click to sync the last 30 days from Instagram.": "點擊以同步 Instagram 最近 30 天的資料。",
   "Syncing…": "同步中…",
-  "Up to date": "已更新"
+  "Up to date": "已更新",
+  "Instagram limited the app during the last sync, so some messages were not brought in. Try again in about an hour.": "上次同步時 Instagram 限制了應用程式，因此部分訊息未同步。請約一小時後再試。",
+  "Incomplete sync": "同步未完成"
 }

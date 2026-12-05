@@ -901,5 +901,7 @@
   "Synced on {date}. Click to sync the last 30 days again.": "Синхронизировано {date}. Нажмите, чтобы снова синхронизировать последние 30 дней.",
   "Click to sync the last 30 days from Instagram.": "Нажмите, чтобы синхронизировать последние 30 дней из Instagram.",
   "Syncing…": "Синхронизация…",
-  "Up to date": "Обновлено"
+  "Up to date": "Обновлено",
+  "Instagram limited the app during the last sync, so some messages were not brought in. Try again in about an hour.": "Instagram ограничил приложение при последней синхронизации, поэтому часть сообщений не загрузилась. Попробуйте снова примерно через час.",
+  "Incomplete sync": "Синхронизация не завершена"
 }

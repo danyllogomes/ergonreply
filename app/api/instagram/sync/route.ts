@@ -19,6 +19,8 @@ export interface SyncAccount {
   picture: string | null;
   syncing: boolean;
   syncedAt: string | null;
+  /** The last sync stopped early because Meta was limiting the app. */
+  limited: boolean;
 }
 
 /** The workspace's accounts, their photo, and whether the 30-day fill-in is running. */
@@ -28,7 +30,7 @@ export async function GET() {
   const accounts = await prisma.instagramAccount.findMany({
     where: { workspaceId: context.workspaceId },
     orderBy: { connectedAt: "asc" },
-    select: { id: true, username: true, profilePictureUrl: true, syncStartedAt: true, syncedAt: true },
+    select: { id: true, username: true, profilePictureUrl: true, syncStartedAt: true, syncedAt: true, syncLimited: true },
   });
   const data: SyncAccount[] = accounts.map((account) => ({
     id: account.id,
@@ -36,6 +38,7 @@ export async function GET() {
     picture: account.profilePictureUrl,
     syncing: isSyncing(account),
     syncedAt: account.syncedAt?.toISOString() ?? null,
+    limited: account.syncLimited,
   }));
   return NextResponse.json({ success: true, data }, { headers: { "Cache-Control": "no-store" } });
 }

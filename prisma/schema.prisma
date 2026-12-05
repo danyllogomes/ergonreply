@@ -171,6 +171,8 @@ model InstagramAccount {
   /// When the last fill-in of the past 30 days started and when it ended.
   syncStartedAt     DateTime?
   syncedAt          DateTime?
+  /// The last fill-in stopped early: Meta was limiting the app's calls.
+  syncLimited       Boolean  @default(false)
   connectedAt       DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
