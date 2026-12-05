@@ -612,6 +612,8 @@ export interface InstagramMessage {
   id: string;
   created_time?: string;
   message?: string;
+  /** Instagram holds content here (a reel, post, sticker...) it did not list. */
+  is_unsupported?: boolean;
   from?: InstagramParticipant;
   to?: { data: InstagramParticipant[] };
 }
@@ -767,7 +769,7 @@ export async function getConversationMessages(
 ): Promise<InstagramMessage[]> {
   const accessToken = tokenOf(auth);
   const url = new URL(`${instagramGraphBase(auth)}/${conversationId}`);
-  url.searchParams.set("fields", "messages{id,created_time,from,to,message}");
+  url.searchParams.set("fields", "messages{id,created_time,from,to,message,is_unsupported}");
   url.searchParams.set("access_token", accessToken);
 
   const response = await fetch(url.toString());
@@ -775,6 +777,28 @@ export async function getConversationMessages(
     response
   );
   return data.messages?.data ?? [];
+}
+
+/**
+ * One message with what it carried: attachments, shared reels and posts,
+ * story replies and reactions. Asked per message: listing these fields for a
+ * whole conversation is refused for some conversations.
+ */
+export async function getMessageDetails(
+  auth: MetaAuth,
+  messageId: string
+): Promise<Record<string, unknown>> {
+  const url = new URL(`${instagramGraphBase(auth)}/${messageId}`);
+  url.searchParams.set(
+    "fields",
+    "id,created_time,from,message,attachments,shares,story,reactions,is_unsupported"
+  );
+  return handleResponse<Record<string, unknown>>(
+    await fetch(url.toString(), {
+      headers: { Authorization: `Bearer ${tokenOf(auth)}` },
+      signal: AbortSignal.timeout(10_000),
+    })
+  );
 }
 
 // A Unified login token belongs to the client business's system user, not to

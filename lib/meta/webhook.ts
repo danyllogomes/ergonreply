@@ -82,9 +82,70 @@ interface WebhookEntry {
       is_echo?: boolean;
       is_deleted?: boolean;
       is_unsupported?: boolean;
-      attachments?: Array<{ type?: string }>;
+      attachments?: Array<{ type?: string; payload?: { url?: string; title?: string } }>;
     };
   }>;
+}
+
+export interface WebhookShareEvent {
+  instagramAccountId: string;
+  messageId: string;
+  senderId: string;
+  /** "reel", "post", "story", "image", "video", "audio", "file", "sticker", "link" or "unsupported". */
+  attachment: string;
+}
+
+/** The word stored for a webhook attachment type. */
+function attachmentWord(type: string | undefined): string {
+  switch ((type ?? "").toLowerCase()) {
+    case "ig_reel":
+    case "reel":
+      return "reel";
+    case "share":
+    case "ig_post":
+      return "post";
+    case "story_mention":
+    case "story_reply":
+      return "story";
+    case "image":
+    case "video":
+    case "audio":
+    case "file":
+    case "sticker":
+      return type!.toLowerCase();
+    default:
+      return type ? "link" : "unsupported";
+  }
+}
+
+/**
+ * Direct messages that carry only something shared (a reel, a post, a story,
+ * a picture, audio) and no text. They are not answered by campaigns or the
+ * SDR, but they are an interaction to count, told apart from written ones.
+ */
+export function parseShareEvents(payload: WebhookPayload): WebhookShareEvent[] {
+  const events: WebhookShareEvent[] = [];
+  if (payload.object !== "instagram") return events;
+  for (const entry of payload.entry ?? []) {
+    for (const messaging of entry.messaging ?? []) {
+      const message = messaging.message;
+      if (!message || message.is_echo || message.is_deleted) continue;
+      if (message.text?.trim()) continue;
+      const messageId = message.mid;
+      const senderId = messaging.sender?.id;
+      const accountId = entry.id ?? messaging.recipient?.id;
+      if (!messageId || !senderId || !accountId || senderId === accountId) continue;
+      events.push({
+        instagramAccountId: accountId,
+        messageId,
+        senderId,
+        attachment: message.is_unsupported && !message.attachments?.length
+          ? "unsupported"
+          : attachmentWord(message.attachments?.[0]?.type),
+      });
+    }
+  }
+  return events;
 }
 
 export interface WebhookMessageEvent {

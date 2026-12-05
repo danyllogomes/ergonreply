@@ -2,14 +2,23 @@ import { prisma } from "@/lib/db/client";
 import { hashRecipientId } from "@/lib/tracking/server";
 import { ACTIONS, contactWindow, nextAction, type NextAction } from "./action";
 import { classifyStage, engagementScore, STAGES, type Stage } from "./stage";
+import { isIntent, type Intent } from "./intent-types";
+import { dayKey, emptyDays } from "@/lib/reports/daily-activity";
 
 export interface EngagementContact {
   id: string;
   igUserId: string;
   username: string | null;
   accountId: string;
-  /** On the list of people the AI never writes to. */
+  /** On the list of people the AI never writes to: a friend, not a lead. */
   blocked: boolean;
+  /** What their conversation is about, read by AI; null until read. */
+  intent: Intent | null;
+  /** Why, in one sentence. */
+  intentNote: string | null;
+  /** Direct messages with text, and those that only shared something. */
+  writtenMessages: number;
+  shares: number;
   /** The product or topic of their SDR conversation, when known. */
   topic: string | null;
   /** The account's proactive SDR does this action by itself. */
@@ -38,6 +47,10 @@ export interface EngagementData {
   actions: Record<NextAction, number>;
   /** Accounts whose SDR is not proactive: there, every action waits for a person. */
   manualAccounts: string[];
+  /** People by what their conversation is about ("unread": not read yet). Friends left out. */
+  intents: Record<Intent | "unread", number>;
+  /** Per day, last 30 days: written messages, shares, and people showing buying signs. */
+  daily: Array<{ date: string; written: number; shares: number; comments: number; buyingPeople: number }>;
 }
 
 /**
@@ -93,6 +106,13 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
       _max: { createdAt: true },
     }),
   ]);
+  // Messages that only shared something (a reel, a post...), per person.
+  const shareRows = await prisma.contactEvent.groupBy({
+    by: ["contactId"],
+    where: { contact: { workspaceId }, kind: "message", attachment: { not: null } },
+    _count: { _all: true },
+  });
+  const sharesByContact = new Map(shareRows.map((row) => [row.contactId, row._count._all]));
 
   const logsByPerson = new Map<string, { requests: number; sent: number; last: Date | null; lastSent: Date | null }>();
   for (const row of logs) {
@@ -136,10 +156,14 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
     const click = clicksByHash.get(hashRecipientId(contact.igUserId));
     const lastSeenAt = log?.last && log.last > contact.lastSeenAt ? log.last : contact.lastSeenAt;
     const requests = log?.requests ?? 0;
+    const shares = Math.min(sharesByContact.get(contact.id) ?? 0, contact.messages);
+    const intent = isIntent(contact.intent) ? contact.intent : null;
     const activity = {
       // Someone known only from the log still commented once per request.
       comments: Math.max(contact.comments, contact.messages === 0 ? requests : 0),
       messages: contact.messages,
+      writtenMessages: contact.messages - shares,
+      intent,
       requests,
       dmsReceived: log?.sent ?? 0,
       clicks: click?.count ?? 0,
@@ -148,7 +172,8 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
       lastClickAt: click?.last ?? null,
       qualified: sdrByPerson.get(key) === "QUALIFIED",
     };
-    const stage = classifyStage(activity, now);
+    // A friend is not a lead: kept apart from every lead stage.
+    const stage = contact.aiBlocked ? "friend" : classifyStage(activity, now);
     stages[stage] += 1;
     const window = contactWindow(
       {
@@ -172,6 +197,10 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
     return {
       accountId: contact.instagramAccountId,
       blocked: contact.aiBlocked,
+      intent,
+      intentNote: contact.intentNote,
+      writtenMessages: activity.writtenMessages,
+      shares,
       topic: topicByPerson.get(key) ?? null,
       sdrDoesIt:
         proactive.has(contact.instagramAccountId) &&
@@ -199,7 +228,35 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
   });
 
   rows.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
+
+  const intents: EngagementData["intents"] = { buying: 0, question: 0, business: 0, casual: 0, content: 0, unread: 0 };
+  for (const row of rows) {
+    if (row.blocked) continue;
+    intents[row.intent ?? "unread"] += 1;
+  }
+
+  // The last 30 days: what people sent, and how many with buying signs wrote.
+  const days = emptyDays(30, now);
+  const byDay = new Map(days.map((day) => [day.date, { date: day.date, written: 0, shares: 0, comments: 0, buyers: new Set<string>() }]));
+  const buyerIds = new Set(rows.filter((row) => !row.blocked && (row.intent === "buying" || row.intent === "question" || row.requests > 0)).map((row) => row.id));
+  const friendIds = new Set(rows.filter((row) => row.blocked).map((row) => row.id));
+  const recent = await prisma.contactEvent.findMany({
+    where: { contact: { workspaceId }, createdAt: { gte: new Date(now.getTime() - 31 * 86_400_000) } },
+    select: { contactId: true, kind: true, attachment: true, createdAt: true },
+  });
+  for (const event of recent) {
+    if (friendIds.has(event.contactId)) continue;
+    const day = byDay.get(dayKey(event.createdAt));
+    if (!day) continue;
+    if (event.kind === "comment") day.comments++;
+    else if (event.attachment) day.shares++;
+    else day.written++;
+    if (buyerIds.has(event.contactId)) day.buyers.add(event.contactId);
+  }
+
   return {
+    intents,
+    daily: [...byDay.values()].map(({ buyers, ...day }) => ({ ...day, buyingPeople: buyers.size })),
     contacts: rows,
     total: rows.length,
     stages,

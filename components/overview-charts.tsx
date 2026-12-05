@@ -26,15 +26,15 @@ import type { OverviewPost } from "@/app/api/instagram/overview/route";
 
 const MESSAGES_COLOR = "var(--color-chart-1)";
 const COMMENTS_COLOR = "var(--color-chart-2)";
-const GRID_COLOR = "var(--color-border)";
+export const GRID_COLOR = "var(--color-border)";
 const AXIS_TEXT = "var(--color-muted)";
-const AXIS = {
+export const AXIS = {
   tick: { fill: AXIS_TEXT, fontSize: 12 },
   stroke: GRID_COLOR,
   tickLine: false,
 } as const;
 
-function formatDay(iso: string, locale: Locale): string {
+export function formatDay(iso: string, locale: Locale): string {
   return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
@@ -46,16 +46,17 @@ function formatDay(iso: string, locale: Locale): string {
  * The lower segment of a two-part stacked bar: round its top when nothing
  * sits on it, so every bar ends the same way.
  */
-function lowerSegment(upperKey: string) {
+export function lowerSegment(...upperKeys: string[]) {
   function LowerSegment(props: unknown) {
     const p = props as React.ComponentProps<typeof Rectangle> & { payload?: Record<string, number> };
-    return <Rectangle {...p} radius={p.payload?.[upperKey] ? 0 : [4, 4, 0, 0]} />;
+    const covered = upperKeys.some((key) => p.payload?.[key]);
+    return <Rectangle {...p} radius={covered ? 0 : [4, 4, 0, 0]} />;
   }
   return LowerSegment;
 }
 
 /** A panel with a title, a one-line summary, and a chart / table switch. */
-function ChartPanel({
+export function ChartPanel({
   title,
   summary,
   legend,
@@ -101,7 +102,7 @@ function ChartPanel({
   );
 }
 
-function LegendItem({ color, label }: { color: string; label: string }) {
+export function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
@@ -110,7 +111,7 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   );
 }
 
-function TooltipBox({ title, rows }: { title: string; rows: Array<{ color?: string; label: string; value: string }> }) {
+export function TooltipBox({ title, rows }: { title: string; rows: Array<{ color?: string; label: string; value: string }> }) {
   return (
     <div className="rounded border border-border bg-surface px-3 py-2 text-xs shadow-lg">
       <p className="text-muted">{title}</p>
@@ -125,7 +126,7 @@ function TooltipBox({ title, rows }: { title: string; rows: Array<{ color?: stri
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: Array<Array<ReactNode>> }) {
+export function Table({ head, rows }: { head: string[]; rows: Array<Array<ReactNode>> }) {
   return (
     <table className="w-full text-sm">
       <thead>

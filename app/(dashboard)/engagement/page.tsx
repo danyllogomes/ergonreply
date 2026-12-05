@@ -14,6 +14,7 @@ import type { StaticMessageKey } from "@/lib/i18n";
 import type { EngagementData } from "@/lib/engagement/data";
 import type { Stage } from "@/lib/engagement/stage";
 import { ACTIONS, type NextAction } from "@/lib/engagement/action";
+import { EngagementCharts, INTENT_INFO } from "@/components/engagement-charts";
 
 const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMessageKey; tone: string }> = {
   call_now: {
@@ -63,8 +64,8 @@ const SDR_DOES: Partial<Record<NextAction, { label: StaticMessageKey; hint: Stat
   },
 };
 const OUTSIDE_AI: { label: StaticMessageKey; hint: StaticMessageKey } = {
-  label: "Outside the AI",
-  hint: "On the list of people the AI does not talk to.",
+  label: "Friend",
+  hint: "Marked as a friend: the AI does not talk to them and they are not a lead.",
 };
 const URGENCY = new Map(ACTIONS.map((action, index) => [action, index]));
 // Where each action is carried out.
@@ -79,13 +80,13 @@ const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKe
   },
   interested: {
     label: "Interested",
-    hint: "Asked for an offer but has not clicked recently.",
+    hint: "Asked about a product or for an offer, but has not clicked recently.",
     tone: "bg-accent-soft text-accent-hover",
     dot: "bg-accent",
   },
   engaged: {
     label: "Engaged",
-    hint: "Interacts often, but never asked for an offer.",
+    hint: "Talks about the business, but never asked about buying.",
     tone: "bg-note-sky text-note-sky-ink",
     dot: "bg-note-sky-ink",
   },
@@ -95,6 +96,18 @@ const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKe
     tone: "bg-note-yellow/50 text-note-yellow-ink",
     dot: "bg-[#c99700]",
   },
+  casual: {
+    label: "Casual",
+    hint: "Writes, but about other things, or only sends reels and posts.",
+    tone: "bg-surface-hover text-foreground",
+    dot: "bg-[#8a8580]",
+  },
+  friend: {
+    label: "Friends",
+    hint: "Marked as a friend: not a lead, and the SDR does not talk to them.",
+    tone: "bg-success/10 text-success",
+    dot: "bg-success/60",
+  },
   cooling: {
     label: "Cooling off",
     hint: "No sign of life for more than 30 days.",
@@ -103,7 +116,7 @@ const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKe
   },
 };
 
-const ORDER: Stage[] = ["ready", "interested", "engaged", "new", "cooling"];
+const ORDER: Stage[] = ["ready", "interested", "engaged", "new", "casual", "cooling", "friend"];
 
 export default function EngagementPage() {
   const { t, locale } = useI18n();
@@ -223,7 +236,7 @@ export default function EngagementPage() {
           </button>
         </div>
       )}
-      <div className="rise-children grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="rise-children grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {ORDER.map((id) => {
           const info = STAGE_INFO[id];
           const active = stage === id;
@@ -248,6 +261,8 @@ export default function EngagementPage() {
           );
         })}
       </div>
+
+      {data && data.total > 0 && <EngagementCharts data={data} />}
 
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
@@ -410,6 +425,12 @@ export default function EngagementPage() {
                               @{contact.account}
                               {contact.topic ? ` · ${contact.topic}` : ""}
                             </p>
+                            {contact.intent && !contact.blocked && (
+                              <p className="max-w-64 truncate text-xs text-foreground" title={contact.intentNote ?? t(INTENT_INFO[contact.intent].hint)}>
+                                {t(INTENT_INFO[contact.intent].label)}
+                                {contact.intentNote ? <span className="text-muted"> · {contact.intentNote}</span> : null}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -457,8 +478,16 @@ export default function EngagementPage() {
                           <span className="figure w-7 text-xs text-muted">{contact.score}</span>
                         </div>
                       </td>
-                      <td className="figure px-3 py-3 text-right" title={`${t("Comments")}: ${contact.comments} · ${t("Messages")}: ${contact.messages}`}>
-                        {number(contact.comments + contact.messages)}
+                      <td
+                        className="figure px-3 py-3 text-right"
+                        title={`${t("Comments")}: ${contact.comments} · ${t("Written messages")}: ${contact.writtenMessages} · ${t("Reels, posts and stickers")}: ${contact.shares}`}
+                      >
+                        {number(contact.comments + contact.writtenMessages)}
+                        {contact.shares > 0 && (
+                          <span className="block text-[11px] font-normal text-muted">
+                            {t("+{count} shared", { count: contact.shares })}
+                          </span>
+                        )}
                       </td>
                       <td className="figure px-3 py-3 text-right">{number(contact.requests)}</td>
                       <td className="figure px-3 py-3 text-right">{number(contact.clicks)}</td>

@@ -3,6 +3,7 @@ import { recordWorkerHeartbeat } from "@/lib/ops/worker-health";
 import { reconcileComments } from "@/lib/polling/comment-reconciler";
 import { attachPendingNextReels } from "@/lib/automation/attach-next-reel";
 import { runProactiveSweep } from "@/lib/sdr/proactive";
+import { classifyPendingContacts } from "@/lib/engagement/intent";
 import os from "node:os";
 
 const worker = createDMWorker();
@@ -53,6 +54,14 @@ async function poll() {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[DM Worker] Proactive SDR sweep failed:", message);
+  }
+  // What new conversations are about, for the Engagement ranking.
+  try {
+    const read = await classifyPendingContacts(40);
+    if (read > 0) console.log("[DM Worker] Conversations read:", read);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[DM Worker] Reading conversations failed:", message);
   }
 }
 

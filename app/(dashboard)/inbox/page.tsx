@@ -14,6 +14,7 @@
  * start it, take over or hand the lead back. The SDR sends its own replies.
  */
 
+import { MessageMedia } from "@/components/message-media";
 import type { Locale } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -219,6 +220,50 @@ export default function InboxPage() {
   );
 
   const activeContactId = active?.contact.id ?? "";
+
+  // Whether this person is a friend, and what their conversation is about.
+  const [person, setPerson] = useState<{ friend: boolean; intent: string | null; intentNote: string | null } | null>(null);
+  const [friendBusy, setFriendBusy] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPerson(null);
+    if (!selectedAccountId || !activeContactId) return;
+    let cancelled = false;
+    fetch(`/api/engagement/friend?instagramAccountId=${selectedAccountId}&igUserId=${encodeURIComponent(activeContactId)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data.success) setPerson(data.data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedAccountId, activeContactId]);
+
+  async function toggleFriend() {
+    if (!active?.contact.id || !person || friendBusy) return;
+    const friend = !person.friend;
+    setFriendBusy(true);
+    try {
+      const res = await fetch("/api/engagement/friend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          instagramAccountId: selectedAccountId,
+          igUserId: active.contact.id,
+          username: active.contact.username,
+          friend,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPerson({ ...person, friend });
+        if (friend) await loadSdr();
+      }
+    } finally {
+      setFriendBusy(false);
+    }
+  }
   const loadSdr = useCallback(async () => {
     if (!selectedAccountId || !activeContactId) return setSdr(null);
     try {
@@ -512,8 +557,27 @@ export default function InboxPage() {
                 <span className="truncate">
                   {active.detailsUnavailable ? t("Details unavailable") : `@${active.contact.username ?? "unknown"}`}
                 </span>
+                {person && (
+                  <button
+                    type="button"
+                    onClick={() => void toggleFriend()}
+                    disabled={friendBusy}
+                    title={
+                      person.friend
+                        ? t("Marked as a friend: the SDR does not talk to them and they are not counted as a lead. Click to undo.")
+                        : t("Mark as a friend: the SDR stops talking to them and they are not counted as a lead.")
+                    }
+                    className={`ml-auto shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      person.friend
+                        ? "border-success/30 bg-success/10 text-success"
+                        : "border-border text-muted hover:border-border-hover hover:text-foreground"
+                    }`}
+                  >
+                    {person.friend ? t("Friend ✓") : t("Mark as friend")}
+                  </button>
+                )}
                 {sdr && (
-                  <span className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${(SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).tone}`}>
+                  <span className={`${person ? "" : "ml-auto "}inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${(SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).tone}`}>
                     <SdrMark />
                     {t((SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).label)}
                   </span>
@@ -542,7 +606,12 @@ export default function InboxPage() {
                             : "bg-surface text-foreground border border-border"
                         }`}
                       >
-                        <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                        {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
+                        {m.media && (
+                          <div className={m.text ? "mt-2" : ""}>
+                            <MessageMedia media={m.media} mine={m.fromMe} />
+                          </div>
+                        )}
                         <p
                           className={`mt-1 text-[10px] ${
                             m.fromMe ? "text-white/70" : "text-zinc-500"
@@ -593,8 +662,16 @@ export default function InboxPage() {
 
                   {sdrError && <p className="text-xs text-error">{sdrError}</p>}
 
+                  {person?.intentNote && (
+                    <p className="text-xs">
+                      <span className="font-semibold text-ai">{t("What they talk about")}</span> · {person.intentNote}
+                    </p>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    {sdr && LISTED.has(sdr.status) ? (
+                    {person?.friend ? (
+                      <span className="text-muted">{t("Marked as a friend: the SDR does not talk to them.")}</span>
+                    ) : sdr && LISTED.has(sdr.status) ? (
                       <button type="button" disabled={sdrBusy} onClick={() => void takeOver()} className="rounded-lg border border-border bg-surface px-3 py-1.5 font-semibold hover:border-border-hover disabled:opacity-50">
                         {t("Take over this conversation")}
                       </button>

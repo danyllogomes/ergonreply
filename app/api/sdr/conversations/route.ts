@@ -95,6 +95,13 @@ export async function POST(request: NextRequest) {
   });
   if (!account) return fail("not-found", 404);
 
+  // Marked as a friend: the SDR does not talk to them.
+  const person = await prisma.contact.findUnique({
+    where: { instagramAccountId_igUserId: { instagramAccountId: account.id, igUserId } },
+    select: { aiBlocked: true },
+  });
+  if (person?.aiBlocked) return fail("friend", 409);
+
   // No guidelines saved yet: the SDR still works, on its basic skill.
   const agent = await prisma.sdrAgent.upsert({
     where: { instagramAccountId: account.id },

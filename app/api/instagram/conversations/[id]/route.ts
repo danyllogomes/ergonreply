@@ -8,6 +8,7 @@ import {
 } from "@/lib/instagram/provider";
 import { createInstagramContext } from "@/lib/instagram/provider";
 import { getSampleMessages, isSampleAccount } from "@/lib/instagram/sample-data";
+import { getMessagesMedia, type MessageMediaData } from "@/lib/instagram/message-media";
 
 export interface ThreadMessage {
   id: string;
@@ -15,6 +16,8 @@ export interface ThreadMessage {
   fromMe: boolean;
   fromUsername: string | null;
   createdTime: string | null;
+  /** Reels, posts, images, audio, stickers and reactions the message carried. */
+  media?: MessageMediaData;
 }
 
 export interface ThreadResponse {
@@ -86,6 +89,15 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
       conversationId: conversationId,
     });
 
+    // What the messages without text carried. Never fails the thread.
+    const media =
+      accessToken.provider === "META"
+        ? await getMessagesMedia(
+            accessToken,
+            raw.map((m) => ({ id: m.id, text: m.message ?? "", unsupported: m.is_unsupported }))
+          ).catch(() => new Map<string, MessageMediaData>())
+        : new Map<string, MessageMediaData>();
+
     // The API returns newest-first; reverse to read top-to-bottom.
     const messages: ThreadMessage[] = raw
       .map((m) => ({
@@ -94,6 +106,7 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
         fromMe: m.from?.id === account.instagramId,
         fromUsername: m.from?.username ?? null,
         createdTime: m.created_time ?? null,
+        media: media.get(m.id) ?? (m.is_unsupported || !m.message ? { items: [], reactions: [], unsupported: true } : undefined),
       }))
       .reverse();
 

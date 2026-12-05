@@ -9,6 +9,7 @@ import {
 } from "@/lib/meta/client";
 import { createInstagramContext } from "@/lib/instagram/provider";
 import { ensureFollowerHistory } from "@/lib/reports/follower-history";
+import { classifyPendingContacts } from "@/lib/engagement/intent";
 
 /** How far back a freshly connected account is filled in. */
 export const BACKFILL_DAYS = 30;
@@ -31,6 +32,7 @@ interface Interaction {
   externalId: string;
   text?: string | null;
   mediaId?: string | null;
+  attachment?: string | null;
   at: Date;
 }
 
@@ -88,6 +90,7 @@ async function store(
         externalId: item.externalId,
         text: item.text?.trim().slice(0, 500) || null,
         mediaId: item.mediaId ?? null,
+        attachment: item.attachment ?? null,
         createdAt: item.at,
       })),
       skipDuplicates: true,
@@ -185,6 +188,8 @@ export async function backfillAccount(instagramAccountId: string): Promise<Backf
             kind: "message",
             externalId: message.id,
             text: message.message,
+            // No text: something shared (a reel, a post...); read later.
+            attachment: message.message?.trim() ? null : "unsupported",
             at,
           });
           result.messages++;
@@ -210,6 +215,9 @@ export async function backfillAccount(instagramAccountId: string): Promise<Backf
   } catch (error) {
     result.problems.push(`Followers: ${reason(error)}`);
   }
+
+  // Read what each new contact's conversation is about.
+  await classifyPendingContacts(200, account.id).catch(() => 0);
 
   await prisma.operationalEvent
     .create({

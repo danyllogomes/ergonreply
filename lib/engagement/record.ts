@@ -14,6 +14,7 @@ export async function recordInteraction({
   externalId,
   text,
   mediaId,
+  attachment,
 }: {
   /** The account's Instagram id, as it arrives in webhooks. */
   instagramId: string;
@@ -26,6 +27,8 @@ export async function recordInteraction({
   text?: string | null;
   /** The post a comment was left on. */
   mediaId?: string | null;
+  /** What a message carried instead of text: "reel", "post", "image"... */
+  attachment?: string | null;
 }): Promise<void> {
   try {
     const account = await prisma.instagramAccount.findFirst({
@@ -48,7 +51,7 @@ export async function recordInteraction({
       select: { id: true },
     });
     const added = await prisma.contactEvent.createMany({
-      data: [{ contactId: contact.id, kind, externalId, text: text?.trim().slice(0, 500) || null, mediaId: mediaId ?? null }],
+      data: [{ contactId: contact.id, kind, externalId, text: text?.trim().slice(0, 500) || null, mediaId: mediaId ?? null, attachment: attachment ?? null }],
       skipDuplicates: true,
     });
     if (added.count === 0) return;
