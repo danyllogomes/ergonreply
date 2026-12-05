@@ -921,6 +921,45 @@ export async function getMediaInsights(
   return result;
 }
 
+/** Accounts reached on one day, as reported by account insights. */
+export interface DailyReachPoint {
+  /** ISO date (YYYY-MM-DD) of the day measured. */
+  date: string;
+  reach: number;
+}
+
+/**
+ * Accounts reached per day over the last 30 days (the most Instagram keeps).
+ * Requires `instagram_business_manage_insights`; null when Instagram has no
+ * series for the account.
+ */
+export async function getDailyReachSeries(
+  auth: MetaAuth,
+  instagramAccountId: string
+): Promise<DailyReachPoint[] | null> {
+  const until = Math.floor(Date.now() / 1000);
+  const since = until - 29 * 86_400;
+  const url = new URL(`${instagramGraphBase(auth)}/${instagramAccountId}/insights`);
+  url.searchParams.set("metric", "reach");
+  url.searchParams.set("period", "day");
+  url.searchParams.set("since", String(since));
+  url.searchParams.set("until", String(until));
+  url.searchParams.set("access_token", tokenOf(auth));
+  const data = await handleResponse<{
+    data: Array<{ name: string; values: Array<{ value: number; end_time?: string }> }>;
+  }>(await fetch(url.toString()));
+  const metric = data.data.find((d) => d.name === "reach");
+  if (!metric?.values?.length) return null;
+  // end_time marks the end of the measured day (midnight Pacific), so the
+  // day itself is the one before it.
+  return metric.values
+    .filter((v) => v.end_time)
+    .map((v) => ({
+      date: new Date(Date.parse(v.end_time!) - 86_400_000).toISOString().slice(0, 10),
+      reach: v.value ?? 0,
+    }));
+}
+
 /** One day of net follower change, as reported by account insights. */
 export interface FollowerCountPoint {
   /** ISO date (YYYY-MM-DD) the change is attributed to. */

@@ -843,5 +843,8 @@
   "{count} people interacted for the first time in the last 30 days": "{count} человек впервые проявили активность за последние 30 дней",
   "New people": "Новые люди",
   "Interactions per post": "Взаимодействия по публикациям",
-  "{count} posts in the last 30 days · best: {caption}": "{count} публикаций за последние 30 дней · лучшая: {caption}"
+  "{count} posts in the last 30 days · best: {caption}": "{count} публикаций за последние 30 дней · лучшая: {caption}",
+  "Accounts reached per day": "Охват аккаунтов по дням",
+  "{average} a day on average · peak of {peak} on {day}": "в среднем {average} в день · пик {peak} — {day}",
+  "Accounts reached": "Охвачено аккаунтов"
 }

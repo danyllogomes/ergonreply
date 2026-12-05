@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import AccountSelect from "@/components/account-select";
 import StatCard from "@/components/stat-card";
 import FollowerChart from "@/components/follower-chart";
-import { ActivityChart, NewContactsChart, PostsChart } from "@/components/overview-charts";
+import { ActivityChart, NewContactsChart, PostsChart, ReachChart } from "@/components/overview-charts";
 import type { OverviewResponse } from "@/app/api/instagram/overview/route";
 
 function formatNumber(n: number | null, locale: Locale): string {
@@ -206,6 +206,7 @@ export default function OverviewPage() {
             <StatCard label={t("New people (30 days)")} value={formatNumber(received.people, locale)} />
           </div>
           <ActivityChart data={daily} />
+          <ReachChart data={data.dailyReach ?? []} />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <NewContactsChart data={daily} />
             <FollowerChart data={followerHistory} followers={followers} />

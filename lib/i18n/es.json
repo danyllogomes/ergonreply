@@ -843,5 +843,8 @@
   "{count} people interacted for the first time in the last 30 days": "{count} personas interactuaron por primera vez en los últimos 30 días",
   "New people": "Personas nuevas",
   "Interactions per post": "Interacciones por publicación",
-  "{count} posts in the last 30 days · best: {caption}": "{count} publicaciones en los últimos 30 días · mejor: {caption}"
+  "{count} posts in the last 30 days · best: {caption}": "{count} publicaciones en los últimos 30 días · mejor: {caption}",
+  "Accounts reached per day": "Cuentas alcanzadas por día",
+  "{average} a day on average · peak of {peak} on {day}": "promedio de {average} por día · pico de {peak} el {day}",
+  "Accounts reached": "Cuentas alcanzadas"
 }

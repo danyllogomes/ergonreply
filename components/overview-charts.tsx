@@ -10,9 +10,12 @@ import type { Locale } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { useState, type ReactNode } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Rectangle,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -37,6 +40,18 @@ function formatDay(iso: string, locale: Locale): string {
     day: "numeric",
     timeZone: "UTC",
   });
+}
+
+/**
+ * The lower segment of a two-part stacked bar: round its top when nothing
+ * sits on it, so every bar ends the same way.
+ */
+function lowerSegment(upperKey: string) {
+  function LowerSegment(props: unknown) {
+    const p = props as React.ComponentProps<typeof Rectangle> & { payload?: Record<string, number> };
+    return <Rectangle {...p} radius={p.payload?.[upperKey] ? 0 : [4, 4, 0, 0]} />;
+  }
+  return LowerSegment;
 }
 
 /** A panel with a title, a one-line summary, and a chart / table switch. */
@@ -183,7 +198,7 @@ export function ActivityChart({ data }: { data: DailyActivityPoint[] }) {
               );
             }}
           />
-          <Bar dataKey="messages" stackId="in" fill={MESSAGES_COLOR} stroke="var(--color-surface)" strokeWidth={1} isAnimationActive={false} />
+          <Bar dataKey="messages" stackId="in" fill={MESSAGES_COLOR} stroke="var(--color-surface)" strokeWidth={1} shape={lowerSegment("comments")} isAnimationActive={false} />
           <Bar dataKey="comments" stackId="in" fill={COMMENTS_COLOR} stroke="var(--color-surface)" strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       }
@@ -284,7 +299,7 @@ export function PostsChart({ posts }: { posts: OverviewPost[] }) {
               );
             }}
           />
-          <Bar dataKey="likes" stackId="p" fill={MESSAGES_COLOR} stroke="var(--color-surface)" strokeWidth={1} isAnimationActive={false} />
+          <Bar dataKey="likes" stackId="p" fill={MESSAGES_COLOR} stroke="var(--color-surface)" strokeWidth={1} shape={lowerSegment("comments")} isAnimationActive={false} />
           <Bar dataKey="comments" stackId="p" fill={COMMENTS_COLOR} stroke="var(--color-surface)" strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       }
@@ -292,6 +307,61 @@ export function PostsChart({ posts }: { posts: OverviewPost[] }) {
         <Table
           head={[t("Post"), t("Likes"), t("Comments"), t("Date")]}
           rows={[...rows].reverse().map((r) => [r.caption.slice(0, 60), r.likes, r.comments, r.label])}
+        />
+      }
+    />
+  );
+}
+
+/** Accounts reached per day, from Instagram's account insights. */
+export function ReachChart({ data }: { data: Array<{ date: string; reach: number }> }) {
+  const { t, locale } = useI18n();
+  if (data.length < 2) return null;
+  const peak = data.reduce((top, d) => (d.reach > top.reach ? d : top), data[0]);
+  const average = Math.round(data.reduce((sum, d) => sum + d.reach, 0) / data.length);
+  return (
+    <ChartPanel
+      title={t("Accounts reached per day")}
+      summary={t("{average} a day on average · peak of {peak} on {day}", {
+        average: average.toLocaleString(locale),
+        peak: peak.reach.toLocaleString(locale),
+        day: formatDay(peak.date, locale),
+      })}
+      chart={
+        <AreaChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
+          <XAxis dataKey="date" tickFormatter={(v) => formatDay(v, locale)} minTickGap={24} {...AXIS} />
+          <YAxis allowDecimals={false} width={44} {...AXIS} />
+          <Tooltip
+            cursor={{ stroke: GRID_COLOR, strokeWidth: 1 }}
+            content={({ active, payload }) => {
+              if (!active || !payload?.length) return null;
+              const point = payload[0].payload as { date: string; reach: number };
+              return (
+                <TooltipBox
+                  title={formatDay(point.date, locale)}
+                  rows={[{ label: t("Accounts reached"), value: point.reach.toLocaleString(locale) }]}
+                />
+              );
+            }}
+          />
+          <Area
+            type="monotone"
+            dataKey="reach"
+            stroke={MESSAGES_COLOR}
+            strokeWidth={2}
+            fill={MESSAGES_COLOR}
+            fillOpacity={0.12}
+            dot={false}
+            activeDot={{ r: 4, fill: MESSAGES_COLOR, stroke: "var(--color-surface)", strokeWidth: 2 }}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      }
+      table={
+        <Table
+          head={[t("Date"), t("Accounts reached")]}
+          rows={[...data].reverse().map((d) => [formatDay(d.date, locale), d.reach.toLocaleString(locale)])}
         />
       }
     />

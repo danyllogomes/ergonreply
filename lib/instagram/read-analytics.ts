@@ -95,6 +95,17 @@ export async function getFollowerCountSeries({
   return null;
 }
 
+export async function getDailyReachSeries({
+  context,
+  igUserId,
+}: {
+  context: InstagramContext;
+  igUserId: string;
+}): Promise<meta.DailyReachPoint[] | null> {
+  if (context.provider === "META") return meta.getDailyReachSeries(context, igUserId);
+  return null;
+}
+
 export async function getZernioFollowerSnapshots(context: ZernioContext) {
   const until = new Date().toISOString().slice(0, 10);
   const since = new Date(Date.now() - 90 * 86_400_000)

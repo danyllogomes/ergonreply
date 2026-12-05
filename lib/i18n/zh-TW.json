@@ -843,5 +843,8 @@
   "{count} people interacted for the first time in the last 30 days": "過去 30 天有 {count} 人首次互動",
   "New people": "新的人",
   "Interactions per post": "每則貼文的互動",
-  "{count} posts in the last 30 days · best: {caption}": "過去 30 天 {count} 則貼文 · 最佳：{caption}"
+  "{count} posts in the last 30 days · best: {caption}": "過去 30 天 {count} 則貼文 · 最佳：{caption}",
+  "Accounts reached per day": "每日觸及帳號數",
+  "{average} a day on average · peak of {peak} on {day}": "平均每天 {average} · 高峰 {peak}（{day}）",
+  "Accounts reached": "觸及帳號數"
 }

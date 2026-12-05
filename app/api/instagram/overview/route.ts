@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/client";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import {
   getAllUserMedia,
+  getDailyReachSeries,
   getMediaInsights,
   PermissionError,
   type InstagramMedia,
@@ -75,6 +76,8 @@ export interface OverviewResponse {
   requestedCount: "all" | "30d" | number;
   /** Comments, direct messages and new people per day, last 30 days. */
   daily: DailyActivityPoint[];
+  /** Accounts reached per day, from account insights; empty without them. */
+  dailyReach: Array<{ date: string; reach: number }>;
   truncated: boolean;
   insightsAvailable: boolean;
   /** Current follower total, or null if Instagram did not return it. */
@@ -275,11 +278,18 @@ export async function GET(request: NextRequest) {
       return [];
     });
 
+    // Needs the insights permission; without it the chart is simply left out.
+    const dailyReach =
+      accessToken && accessToken.provider === "META"
+        ? ((await getDailyReachSeries({ context: accessToken, igUserId: account.instagramId }).catch(() => null)) ?? [])
+        : [];
+
     const data: OverviewResponse = {
       account: { id: account.id, username: account.username },
       accounts,
       requestedCount,
       daily,
+      dailyReach,
       provider: account.provider,
       limitations:
         account.provider === "ZERNIO"
