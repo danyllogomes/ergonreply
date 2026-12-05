@@ -893,5 +893,8 @@
   "Writes, but about other things, or only sends reels and posts.": "Escreve, mas sobre outros assuntos, ou só envia reels e posts.",
   "Friends": "Amigos",
   "Marked as a friend: not a lead, and the SDR does not talk to them.": "Marcado como amigo: não é lead, e o SDR não conversa com essa pessoa.",
-  "+{count} shared": "+{count} compartilhados"
+  "+{count} shared": "+{count} compartilhados",
+  "Said no, only chats about other things, or has been quiet for more than 30 days.": "Disse não, só conversa sobre outros assuntos, ou está em silêncio há mais de 30 dias.",
+  "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "O Instagram está limitando agora quantas vezes o app pode ler mensagens. Isso costuma passar em até uma hora; a conversa volta a carregar sozinha.",
+  "Could not load this conversation. Try again in a moment.": "Não foi possível carregar esta conversa. Tente de novo em instantes."
 }

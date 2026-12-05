@@ -893,5 +893,8 @@
   "Writes, but about other things, or only sends reels and posts.": "有來訊，但談的是其他事，或只傳 Reel 和貼文。",
   "Friends": "朋友",
   "Marked as a friend: not a lead, and the SDR does not talk to them.": "已標記為朋友：不是潛在客戶，SDR 也不會與對方對話。",
-  "+{count} shared": "+{count} 則分享"
+  "+{count} shared": "+{count} 則分享",
+  "Said no, only chats about other things, or has been quiet for more than 30 days.": "已拒絕、只聊其他話題，或超過 30 天沒有動靜。",
+  "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "Instagram 目前限制了應用程式讀取訊息的頻率。通常一小時內會恢復，對話會自動重新載入。",
+  "Could not load this conversation. Try again in a moment.": "無法載入此對話，請稍後再試。"
 }

@@ -893,5 +893,8 @@
   "Writes, but about other things, or only sends reels and posts.": "Пишет, но о другом, или только присылает Reels и публикации.",
   "Friends": "Друзья",
   "Marked as a friend: not a lead, and the SDR does not talk to them.": "Отмечен как друг: не лид, SDR с ним не общается.",
-  "+{count} shared": "+{count} репостов"
+  "+{count} shared": "+{count} репостов",
+  "Said no, only chats about other things, or has been quiet for more than 30 days.": "Отказался, общается только на другие темы или молчит больше 30 дней.",
+  "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "Instagram сейчас ограничивает, как часто приложение может читать сообщения. Обычно это проходит в течение часа; разговор загрузится сам.",
+  "Could not load this conversation. Try again in a moment.": "Не удалось загрузить разговор. Попробуйте ещё раз чуть позже."
 }

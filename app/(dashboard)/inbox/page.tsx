@@ -97,6 +97,9 @@ export default function InboxPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
   const [threadLoading, setThreadLoading] = useState(false);
+  // Why the open conversation could not be loaded: "limit" when Meta is
+  // holding back the app's calls for a while, "other" otherwise.
+  const [threadFailed, setThreadFailed] = useState<"limit" | "other" | null>(null);
 
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -208,7 +211,10 @@ export default function InboxPage() {
         const data = await res.json();
         if (data.success) {
           setMessages(data.data.messages);
+          setThreadFailed(null);
           writeCache(msgCacheKey(conversationId), data.data.messages);
+        } else if (!silent) {
+          setThreadFailed(/request limit|\(#4\)|\(#17\)|\(#32\)/i.test(String(data.error)) ? "limit" : "other");
         }
       } catch {
         // keep whatever is shown
@@ -354,6 +360,7 @@ export default function InboxPage() {
       setMessages([]);
       setThreadLoading(true);
     }
+    setThreadFailed(null);
     void loadMessages(activeId, Boolean(cached.data));
     const timer = window.setInterval(
       () => void loadMessages(activeId, true),
@@ -591,6 +598,12 @@ export default function InboxPage() {
                   </p>
                 ) : threadLoading && messages.length === 0 ? (
                   <p className="text-sm text-muted">{t("Loading…")}</p>
+                ) : messages.length === 0 && threadFailed ? (
+                  <p role="status" className="text-sm text-muted">
+                    {threadFailed === "limit"
+                      ? t("Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.")
+                      : t("Could not load this conversation. Try again in a moment.")}
+                  </p>
                 ) : messages.length === 0 ? (
                   <p className="text-sm text-muted">{t("No messages.")}</p>
                 ) : (

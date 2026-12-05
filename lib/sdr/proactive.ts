@@ -61,8 +61,22 @@ async function startWaitingLeads(agent: Agent, now: Date): Promise<number> {
     take: PER_SWEEP,
     include: { messages: { orderBy: { createdAt: "desc" }, take: 1, select: { role: true, origin: true } } },
   });
+  // People whose conversation the AI read as chat or shared content only.
+  const chatting = new Set(
+    (
+      await prisma.contact.findMany({
+        where: {
+          instagramAccountId: agent.instagramAccountId,
+          igUserId: { in: waiting.map((conversation) => conversation.igUserId) },
+          intent: { in: ["casual", "content"] },
+        },
+        select: { igUserId: true },
+      })
+    ).map((contact) => contact.igUserId),
+  );
   let started = 0;
   for (const conversation of waiting) {
+    if (chatting.has(conversation.igUserId)) continue;
     const last = conversation.messages[0];
     if (!last || last.role !== "LEAD" || last.origin) continue;
     const claimed = await prisma.sdrConversation.updateMany({

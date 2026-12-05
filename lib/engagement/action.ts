@@ -78,6 +78,9 @@ export function nextAction({
   blocked?: boolean;
 }): NextAction {
   if (blocked || sdrStatus === "NOT_INTERESTED") return "leave";
+  // Chats about other things or only shares content: nothing to sell, unless
+  // the SDR is already in the conversation.
+  if (stage === "casual" && !sdrStatus) return "leave";
 
   if (window.kind === "dm") {
     if (sdrStatus === "QUALIFIED" || sdrStatus === "NEEDS_HUMAN" || stage === "ready") return "call_now";

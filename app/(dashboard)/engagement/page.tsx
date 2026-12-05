@@ -49,7 +49,7 @@ const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMes
   },
   leave: {
     label: "Leave them be",
-    hint: "Said no, or has been quiet for more than 30 days.",
+    hint: "Said no, only chats about other things, or has been quiet for more than 30 days.",
     tone: "bg-surface-hover text-muted",
   },
 };
