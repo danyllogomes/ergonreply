@@ -77,12 +77,15 @@ export default function Sidebar({
         .then((json) => alive && setUnread(json?.data?.count ?? 0))
         .catch(() => undefined);
     load();
-    const timer = window.setInterval(() => document.visibilityState === "visible" && load(), 60_000);
+    const timer = window.setInterval(() => document.visibilityState === "visible" && load(), 10_000);
+    const onVisible = () => document.visibilityState === "visible" && load();
     window.addEventListener("inbox-read", load);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
       window.clearInterval(timer);
       window.removeEventListener("inbox-read", load);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [pathname]);
 

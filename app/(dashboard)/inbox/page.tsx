@@ -40,6 +40,10 @@ const SDR_STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
 const LISTED = new Set(["ACTIVE", "QUALIFIED", "NEEDS_HUMAN"]);
 
 const POLL_MS = 20_000;
+// The list and the open thread are asked again this often while the page is
+// in view. Cheap: the server answers from its cache until a webhook says a
+// message came, and only then asks Meta.
+const LIVE_MS = 5_000;
 
 // What a text-less message carried, as the list's preview says it.
 const SHARED: Record<string, StaticMessageKey> = {
@@ -152,6 +156,7 @@ export default function InboxPage() {
     window.sessionStorage.setItem("inbox:selectedAccount", selectedAccountId);
   }, [selectedAccountId]);
 
+  const lastUnread = useRef<string | null>(null);
   const loadConversations = useCallback(
     async (silent: boolean) => {
       if (!selectedAccountId || conversationRequests.current.has(selectedAccountId)) return;
@@ -164,7 +169,14 @@ export default function InboxPage() {
         );
         const data = await res.json();
         if (data.success) {
-          setConversations(data.data.conversations);
+          const list = data.data.conversations as ConversationListItem[];
+          const unreadKey = list.filter((c) => c.unread).map((c) => c.id).join(",");
+          // The menu's count follows the list as soon as it changes.
+          if (lastUnread.current !== null && lastUnread.current !== unreadKey) {
+            window.dispatchEvent(new Event("inbox-read"));
+          }
+          lastUnread.current = unreadKey;
+          setConversations(list);
           writeCache(convCacheKey(selectedAccountId), data.data.conversations);
           setConvError(null);
           if (wantedLead.current) {
@@ -212,8 +224,16 @@ export default function InboxPage() {
     // Only while the tab is in view: a hidden tab would spend Meta's quota.
     const timer = window.setInterval(() => {
       if (!document.hidden) void loadConversations(true);
-    }, POLL_MS);
-    return () => window.clearInterval(timer);
+    }, LIVE_MS);
+    // Coming back to the tab brings it up to date at once.
+    const onVisible = () => {
+      if (!document.hidden) void loadConversations(true);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [selectedAccountId, loadConversations]);
 
   const loadMessages = useCallback(
@@ -381,7 +401,7 @@ export default function InboxPage() {
     void loadMessages(activeId, Boolean(cached.data));
     const timer = window.setInterval(() => {
       if (!document.hidden) void loadMessages(activeId, true);
-    }, POLL_MS);
+    }, LIVE_MS);
     return () => window.clearInterval(timer);
   }, [activeId, active?.detailsUnavailable, loadMessages]);
 
