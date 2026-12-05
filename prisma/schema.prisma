@@ -165,6 +165,12 @@ model InstagramAccount {
   accessToken       String
   tokenExpiresAt    DateTime?
   webhookSubscribed Boolean  @default(false)
+  /// Instagram's link to the profile photo. It expires after some days; the
+  /// app asks for a new one when it stops loading.
+  profilePictureUrl String?
+  /// When the last fill-in of the past 30 days started and when it ended.
+  syncStartedAt     DateTime?
+  syncedAt          DateTime?
   connectedAt       DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

@@ -896,5 +896,10 @@
   "+{count} shared": "+{count} репостов",
   "Said no, only chats about other things, or has been quiet for more than 30 days.": "Отказался, общается только на другие темы или молчит больше 30 дней.",
   "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "Instagram сейчас ограничивает, как часто приложение может читать сообщения. Обычно это проходит в течение часа; разговор загрузится сам.",
-  "Could not load this conversation. Try again in a moment.": "Не удалось загрузить разговор. Попробуйте ещё раз чуть позже."
+  "Could not load this conversation. Try again in a moment.": "Не удалось загрузить разговор. Попробуйте ещё раз чуть позже.",
+  "Syncing the last 30 days from Instagram…": "Синхронизация последних 30 дней из Instagram…",
+  "Synced on {date}. Click to sync the last 30 days again.": "Синхронизировано {date}. Нажмите, чтобы снова синхронизировать последние 30 дней.",
+  "Click to sync the last 30 days from Instagram.": "Нажмите, чтобы синхронизировать последние 30 дней из Instagram.",
+  "Syncing…": "Синхронизация…",
+  "Up to date": "Обновлено"
 }

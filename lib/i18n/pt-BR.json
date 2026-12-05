@@ -896,5 +896,10 @@
   "+{count} shared": "+{count} compartilhados",
   "Said no, only chats about other things, or has been quiet for more than 30 days.": "Disse não, só conversa sobre outros assuntos, ou está em silêncio há mais de 30 dias.",
   "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "O Instagram está limitando agora quantas vezes o app pode ler mensagens. Isso costuma passar em até uma hora; a conversa volta a carregar sozinha.",
-  "Could not load this conversation. Try again in a moment.": "Não foi possível carregar esta conversa. Tente de novo em instantes."
+  "Could not load this conversation. Try again in a moment.": "Não foi possível carregar esta conversa. Tente de novo em instantes.",
+  "Syncing the last 30 days from Instagram…": "Sincronizando os últimos 30 dias do Instagram…",
+  "Synced on {date}. Click to sync the last 30 days again.": "Sincronizado em {date}. Clique para sincronizar os últimos 30 dias de novo.",
+  "Click to sync the last 30 days from Instagram.": "Clique para sincronizar os últimos 30 dias do Instagram.",
+  "Syncing…": "Sincronizando…",
+  "Up to date": "Atualizado"
 }

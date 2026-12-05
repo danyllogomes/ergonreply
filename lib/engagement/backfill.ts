@@ -5,6 +5,7 @@ import {
   getConversationMessages,
   listConversationIdsSince,
   getRecentMediaComments,
+  getUserInfo,
   type MetaAuth,
 } from "@/lib/meta/client";
 import { createInstagramContext } from "@/lib/instagram/provider";
@@ -115,6 +116,24 @@ async function store(
  * without this a new account starts empty.
  */
 export async function backfillAccount(instagramAccountId: string): Promise<BackfillResult> {
+  await prisma.instagramAccount.update({ where: { id: instagramAccountId }, data: { syncStartedAt: new Date() } });
+  try {
+    return await fillIn(instagramAccountId);
+  } finally {
+    await prisma.instagramAccount
+      .update({ where: { id: instagramAccountId }, data: { syncedAt: new Date() } })
+      .catch(() => {});
+  }
+}
+
+/** Whether an account's fill-in is running. One left unfinished for 15 minutes was cut off. */
+export function isSyncing(account: { syncStartedAt: Date | null; syncedAt: Date | null }, now = Date.now()): boolean {
+  const started = account.syncStartedAt?.getTime();
+  if (!started || now - started > 15 * 60_000) return false;
+  return !account.syncedAt || account.syncedAt.getTime() < started;
+}
+
+async function fillIn(instagramAccountId: string): Promise<BackfillResult> {
   const account = await prisma.instagramAccount.findUniqueOrThrow({
     where: { id: instagramAccountId },
   });
@@ -139,6 +158,16 @@ export async function backfillAccount(instagramAccountId: string): Promise<Backf
   const igUserId = account.metaLogin === "UNIFIED" ? account.instagramId : undefined;
   const since = Date.now() - BACKFILL_DAYS * 86_400_000;
   const items: Interaction[] = [];
+
+  // A fresh profile photo link: Instagram's expire after some days.
+  try {
+    const profile = await getUserInfo(auth, igUserId);
+    if (profile.profile_picture_url) {
+      await prisma.instagramAccount.update({ where: { id: account.id }, data: { profilePictureUrl: profile.profile_picture_url } });
+    }
+  } catch {
+    // Not worth stopping the fill-in for.
+  }
 
   // Comments. A comment from the last 30 days can sit on an older post, so
   // read every post that still gets comments, not only the recent ones.

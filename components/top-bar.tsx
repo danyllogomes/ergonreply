@@ -11,6 +11,7 @@ import type { StaticMessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { usePathname } from "next/navigation";
 import { MenuIcon } from "@/components/icons";
+import { AccountSyncBadge } from "@/components/account-sync-badge";
 
 const pageTitles: Record<string, StaticMessageKey> = {
   "/dashboard": "Dashboard",
@@ -70,12 +71,7 @@ export default function TopBar({
       </div>
 
       {instagramAccountCount > 0 ? (
-        <p className="flex shrink-0 items-center gap-2 truncate rounded-full border border-border bg-surface px-3 py-1 text-sm text-muted">
-          <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
-          {instagramAccountCount > 1
-            ? t("{count} accounts", { count: instagramAccountCount })
-            : `@${instagramUsername}`}
-        </p>
+        <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} />
       ) : (
         <ConnectInstagramButton className="shrink-0 whitespace-nowrap text-sm font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover">
           {/* Full label needs more room than a 360px header has to spare. */}

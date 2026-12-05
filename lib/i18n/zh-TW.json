@@ -896,5 +896,10 @@
   "+{count} shared": "+{count} 則分享",
   "Said no, only chats about other things, or has been quiet for more than 30 days.": "已拒絕、只聊其他話題，或超過 30 天沒有動靜。",
   "Instagram is limiting how often the app can read messages right now. This usually clears within an hour; the conversation loads again by itself.": "Instagram 目前限制了應用程式讀取訊息的頻率。通常一小時內會恢復，對話會自動重新載入。",
-  "Could not load this conversation. Try again in a moment.": "無法載入此對話，請稍後再試。"
+  "Could not load this conversation. Try again in a moment.": "無法載入此對話，請稍後再試。",
+  "Syncing the last 30 days from Instagram…": "正在同步 Instagram 最近 30 天的資料…",
+  "Synced on {date}. Click to sync the last 30 days again.": "已於 {date} 同步。點擊可重新同步最近 30 天。",
+  "Click to sync the last 30 days from Instagram.": "點擊以同步 Instagram 最近 30 天的資料。",
+  "Syncing…": "同步中…",
+  "Up to date": "已更新"
 }

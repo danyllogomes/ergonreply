@@ -1,3 +1,4 @@
+import { rereadAccountConversations } from "@/lib/engagement/intent";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/client";
@@ -115,10 +116,18 @@ export async function PUT(request: NextRequest) {
   });
   if (!account) return fail("not-found", 404);
 
+  const before = await prisma.sdrAgent.findUnique({
+    where: { instagramAccountId: account.id },
+    select: { businessContext: true },
+  });
   const agent = await prisma.sdrAgent.upsert({
     where: { instagramAccountId: account.id },
     create: { workspaceId: context.workspaceId, instagramAccountId: account.id, ...settings },
     update: settings,
   });
+  // What the account sells is what conversations are judged against.
+  if ((before?.businessContext ?? "") !== agent.businessContext) {
+    await rereadAccountConversations(account.id);
+  }
   return NextResponse.json({ success: true, data: agent });
 }

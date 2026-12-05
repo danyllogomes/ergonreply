@@ -1,3 +1,4 @@
+import { rereadAccountConversations } from "@/lib/engagement/intent";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/client";
@@ -64,6 +65,7 @@ export async function PUT(request: NextRequest) {
       data: { sdrTopicId: topicId },
     }),
   ]);
+  await rereadAccountConversations(account.id);
   return NextResponse.json({ success: true, data: { id: topicId } });
 }
 
@@ -72,9 +74,14 @@ export async function DELETE(request: NextRequest) {
   if (!context) return fail("unauthorized", 401);
   if (!canManageWorkspace(context.role)) return fail("forbidden", 403);
   const id = request.nextUrl.searchParams.get("id") ?? "";
+  const topic = await prisma.sdrTopic.findFirst({
+    where: { id, agent: { workspaceId: context.workspaceId } },
+    select: { agent: { select: { instagramAccountId: true } } },
+  });
   const removed = await prisma.sdrTopic.deleteMany({
     where: { id, agent: { workspaceId: context.workspaceId } },
   });
   if (removed.count === 0) return fail("not-found", 404);
+  if (topic) await rereadAccountConversations(topic.agent.instagramAccountId);
   return NextResponse.json({ success: true });
 }

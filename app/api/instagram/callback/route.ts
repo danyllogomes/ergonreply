@@ -157,6 +157,9 @@ export async function GET(request: NextRequest) {
       const data = {
         username: userInfo.username,
         name: userInfo.name,
+        profilePictureUrl: userInfo.profile_picture_url ?? null,
+        // The 30-day fill-in starts right after this; the header shows it.
+        syncStartedAt: new Date(),
         accessToken: encryptedToken,
         tokenExpiresAt,
         webhookSubscribed,
