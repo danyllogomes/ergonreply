@@ -220,7 +220,7 @@ export function ScrollStory() {
               <span className="lp-dot" />
               <span className="lp-dot" />
               <span className="lp-dot" />
-              <span className="lp-url">reply.ergon.business</span>
+              <span className="lp-url">tessera.ergon.business</span>
             </div>
             <div className="story-panel-body">
               <div className="lp-head">
