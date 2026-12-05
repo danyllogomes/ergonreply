@@ -6,6 +6,7 @@
  * Page title, mobile hamburger, and connection status.
  */
 
+import { ConnectInstagramButton } from "@/components/connect-instagram";
 import type { StaticMessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { usePathname } from "next/navigation";
@@ -76,14 +77,11 @@ export default function TopBar({
             : `@${instagramUsername}`}
         </p>
       ) : (
-        <a
-          href="/api/instagram/connect"
-          className="shrink-0 whitespace-nowrap text-sm font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover"
-        >
+        <ConnectInstagramButton className="shrink-0 whitespace-nowrap text-sm font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover">
           {/* Full label needs more room than a 360px header has to spare. */}
           <span className="sm:hidden">{t("Connect")}</span>
           <span className="hidden sm:inline">{t("Connect Instagram")}</span>
-        </a>
+        </ConnectInstagramButton>
       )}
     </header>
   );

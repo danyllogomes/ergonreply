@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import { AccountSettings } from "@/components/account-settings";
+import { ConnectInstagramButton } from "@/components/connect-instagram";
 
 interface SettingsData {
   workspace: {
@@ -195,12 +196,9 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-6 pt-4 border-t border-border flex gap-3">
-          <a
-            href="/api/instagram/connect"
-            className="px-4 py-2 rounded text-sm font-medium transition-colors bg-accent text-white hover:bg-accent-hover"
-          >
+          <ConnectInstagramButton className="px-4 py-2 rounded text-sm font-medium transition-colors bg-accent text-white hover:bg-accent-hover">
             {t("Connect using your own Meta app")}
-          </a>
+          </ConnectInstagramButton>
         </div>
       </section>
 

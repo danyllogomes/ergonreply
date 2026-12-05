@@ -8,6 +8,7 @@
  * the insights permission); likes and comments are always available.
  */
 
+import { ConnectInstagramButton } from "@/components/connect-instagram";
 import type { Locale } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useState } from "react";
@@ -92,12 +93,9 @@ export default function OverviewPage() {
       <div className="panel rounded p-8 text-center">
         <p className="text-sm text-error">{error === "Failed to load overview" ? t("Failed to load overview") : error}</p>
         {error.includes("connect") && (
-          <a
-            href="/api/instagram/connect"
-            className="mt-4 inline-block text-sm text-accent hover:underline"
-          >
+          <ConnectInstagramButton className="mt-4 inline-block text-sm text-accent hover:underline">
             {t("Connect Instagram")}
-          </a>
+          </ConnectInstagramButton>
         )}
       </div>
     );
@@ -167,12 +165,9 @@ export default function OverviewPage() {
           <p className="text-sm text-muted mt-1">
             {t("Reconnect your account to grant it — likes and comments are shown in the meantime.")}
           </p>
-          <a
-            href="/api/instagram/connect"
-            className="mt-3 inline-block text-sm text-accent hover:underline"
-          >
+          <ConnectInstagramButton className="mt-3 inline-block text-sm text-accent hover:underline">
             {t("Reconnect Instagram")}
-          </a>
+          </ConnectInstagramButton>
         </div>
       )}
 

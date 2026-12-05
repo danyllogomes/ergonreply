@@ -780,5 +780,11 @@
   "Product or topic": "產品或主題",
   "The SDR finds it": "由 SDR 判斷",
   "On the list of people the AI does not talk to.": "在 AI 不互動的名單中。",
-  "Every product or topic": "所有產品與主題"
+  "Every product or topic": "所有產品與主題",
+  "The account must be professional (Business or Creator). Personal accounts cannot connect.": "帳號必須是專業帳號（商業或創作者）。個人帳號無法連結。",
+  "You will go to Instagram to log in with the account you want to connect.": "你會前往 Instagram，以要連結的帳號登入。",
+  "Accept every permission Instagram asks for: messages, comments and insights. Without them, campaigns and the SDR do not work.": "請接受 Instagram 要求的所有權限：訊息、留言與洞察報告。缺少這些權限，活動與 SDR 都無法運作。",
+  "Before you continue, check these three points.": "繼續之前，請確認這三點。",
+  "Opening Instagram...": "正在開啟 Instagram…",
+  "Continue to Instagram": "前往 Instagram"
 }

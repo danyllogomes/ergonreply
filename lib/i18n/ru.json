@@ -780,5 +780,11 @@
   "Product or topic": "Продукт или тема",
   "The SDR finds it": "SDR определит сам",
   "On the list of people the AI does not talk to.": "В списке людей, с которыми ИИ не общается.",
-  "Every product or topic": "Все продукты и темы"
+  "Every product or topic": "Все продукты и темы",
+  "The account must be professional (Business or Creator). Personal accounts cannot connect.": "Аккаунт должен быть профессиональным (бизнес или автор). Личные аккаунты подключить нельзя.",
+  "You will go to Instagram to log in with the account you want to connect.": "Вы перейдёте в Instagram, чтобы войти в аккаунт, который хотите подключить.",
+  "Accept every permission Instagram asks for: messages, comments and insights. Without them, campaigns and the SDR do not work.": "Примите все разрешения, которые запросит Instagram: сообщения, комментарии и статистика. Без них кампании и SDR не работают.",
+  "Before you continue, check these three points.": "Прежде чем продолжить, проверьте три пункта.",
+  "Opening Instagram...": "Открываем Instagram...",
+  "Continue to Instagram": "Перейти в Instagram"
 }

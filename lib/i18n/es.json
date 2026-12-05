@@ -780,5 +780,11 @@
   "Product or topic": "Producto o tema",
   "The SDR finds it": "El SDR lo identifica",
   "On the list of people the AI does not talk to.": "Está en la lista de personas con las que la IA no habla.",
-  "Every product or topic": "Todos los productos y temas"
+  "Every product or topic": "Todos los productos y temas",
+  "The account must be professional (Business or Creator). Personal accounts cannot connect.": "La cuenta debe ser profesional (Empresa o Creador). Las cuentas personales no se conectan.",
+  "You will go to Instagram to log in with the account you want to connect.": "Irás a Instagram para iniciar sesión con la cuenta que quieres conectar.",
+  "Accept every permission Instagram asks for: messages, comments and insights. Without them, campaigns and the SDR do not work.": "Acepta todos los permisos que pida Instagram: mensajes, comentarios y estadísticas. Sin ellos, las campañas y el SDR no funcionan.",
+  "Before you continue, check these three points.": "Antes de continuar, revisa estos tres puntos.",
+  "Opening Instagram...": "Abriendo Instagram...",
+  "Continue to Instagram": "Continuar a Instagram"
 }
