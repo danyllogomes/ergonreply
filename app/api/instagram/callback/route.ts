@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { backfillAccount } from "@/lib/engagement/backfill";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
 import { getBaseUrl, isUnifiedLogin, requireEnv } from "@/lib/env";
@@ -36,6 +37,9 @@ async function record(workspaceId: string | null, outcome: string, reason?: stri
     })
     .catch(() => {});
 }
+
+// Filling in 30 days of comments and messages runs after the redirect.
+export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
   await loadMetaApp({ fresh: true });
@@ -121,6 +125,7 @@ export async function GET(request: NextRequest) {
     // What the page shows after connecting: each account and whether its
     // webhook subscription, the last step of the check, went through.
     const done: string[] = [];
+    const connectedIds: string[] = [];
 
     for (const accountId of accountIds) {
       const userInfo = await getUserInfo(auth, accountId);
@@ -165,8 +170,10 @@ export async function GET(request: NextRequest) {
           where: { id: existing.id, workspaceId: state.workspaceId, provider: 'META' }, data,
         });
         if (!updated.count) continue;
+        connectedIds.push(existing.id);
       } else {
-        await prisma.instagramAccount.create({ data: { ...data, workspaceId: state.workspaceId, instagramId, provider: 'META' } });
+        const created = await prisma.instagramAccount.create({ data: { ...data, workspaceId: state.workspaceId, instagramId, provider: 'META' } });
+        connectedIds.push(created.id);
       }
       done.push(`${userInfo.username}:${webhookSubscribed ? 1 : 0}`);
     }
@@ -177,6 +184,15 @@ export async function GET(request: NextRequest) {
         `${baseUrl}/settings?instagram=already_connected`
       );
     }
+
+    // Webhooks only bring what happens from now on; fill in the last 30 days.
+    after(async () => {
+      for (const id of connectedIds) {
+        await backfillAccount(id).catch((backfillError) =>
+          console.error("[Instagram Callback] History fill failed:", backfillError)
+        );
+      }
+    });
 
     // Reaching here means the token was exchanged and each profile was read
     // with it: the connection is proven, not assumed.

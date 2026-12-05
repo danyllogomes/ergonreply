@@ -7,7 +7,7 @@ const { mockPrisma, mockExchange } = vi.hoisted(() => ({
     instagramAccount: {
       findUnique: vi.fn(),
       updateMany: vi.fn(),
-      create: vi.fn(),
+      create: vi.fn(async () => ({ id: "account" })),
     },
     operationalEvent: { create: vi.fn() },
   },
@@ -15,6 +15,12 @@ const { mockPrisma, mockExchange } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db/client", () => ({ prisma: mockPrisma }));
+// Filling in the history runs after the response; not what these tests check.
+vi.mock("@/lib/engagement/backfill", () => ({ backfillAccount: vi.fn(async () => ({})) }));
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({
   auth: vi.fn(async () => ({ user: { id: "user" } })),
 }));

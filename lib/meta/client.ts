@@ -716,6 +716,48 @@ export async function getConversations(
 }
 
 /**
+ * Every conversation updated since `sinceMs`, newest first, as bare IDs. The
+ * expanded listing above can take longer than its timeout on a busy inbox;
+ * IDs alone come back in a couple of seconds, so this is what filling in an
+ * account's history walks. Bounded by `max` and a page ceiling.
+ */
+export async function listConversationIdsSince(
+  auth: MetaAuth,
+  igUserId: string,
+  sinceMs: number,
+  max = 1000
+): Promise<{ id: string; updated_time?: string }[]> {
+  const accessToken = tokenOf(auth);
+  const results: { id: string; updated_time?: string }[] = [];
+  let after: string | undefined;
+  for (let pages = 0; pages < 40 && results.length < max; pages++) {
+    const url = new URL(`${instagramGraphBase(auth)}/${igUserId}/conversations`);
+    url.searchParams.set("platform", "instagram");
+    url.searchParams.set("fields", "id,updated_time");
+    url.searchParams.set("limit", "50");
+    if (after) url.searchParams.set("after", after);
+    const page = await handleResponse<{
+      data?: { id: string; updated_time?: string }[];
+      paging?: { next?: string; cursors?: { after?: string } };
+    }>(
+      await fetch(url.toString(), {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(30_000),
+      })
+    );
+    const rows = page.data ?? [];
+    for (const row of rows) {
+      if (row.updated_time && Date.parse(row.updated_time) < sinceMs) return results;
+      results.push(row);
+    }
+    const next = page.paging?.cursors?.after;
+    if (!page.paging?.next || !rows.length || !next || next === after) break;
+    after = next;
+  }
+  return results.slice(0, max);
+}
+
+/**
  * The messages in a conversation, with content. Meta only returns full details
  * for the 20 most recent messages, newest first.
  */
