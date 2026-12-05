@@ -4,6 +4,7 @@ import {
   parseCommentEvents,
   verifyWebhookSignature,
 } from "@/lib/meta/webhook";
+import { loadMetaApp } from "@/lib/meta/app-settings";
 import { processInstagramWebhook } from "@/lib/queue/process-webhook";
 
 
@@ -12,6 +13,7 @@ export async function GET(request: NextRequest) {
   const mode = searchParams.get("hub.mode");
   const token = searchParams.get("hub.verify_token");
   const challenge = searchParams.get("hub.challenge");
+  await loadMetaApp();
 
   if (mode === "subscribe" && token === process.env.WEBHOOK_VERIFY_TOKEN) {
     return new NextResponse(challenge, { status: 200 });
@@ -26,6 +28,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
   const signature = request.headers.get("x-hub-signature-256");
+  await loadMetaApp();
 
   if (!verifyWebhookSignature(rawBody, signature)) {
     // Record the attempt so a signature mismatch is visible rather than a

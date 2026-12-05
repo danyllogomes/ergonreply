@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentAdminUserId } from "@/lib/auth";
+import { getBaseUrl } from "@/lib/env";
+import { metaAppStatus, removeMetaApp, saveMetaApp } from "@/lib/meta/app-settings";
+
+const forbidden = () =>
+  NextResponse.json({ success: false, error: "forbidden" }, { status: 403 });
+
+async function status() {
+  const base = getBaseUrl();
+  return {
+    ...(await metaAppStatus()),
+    // What the administrator pastes into Meta's dashboard.
+    redirectUri: `${base}/api/instagram/callback`,
+    webhookUrl: `${base}/api/webhook`,
+  };
+}
+
+/** The Meta app's credentials. Administrators only; secrets never leave the server. */
+export async function GET() {
+  if (!(await getCurrentAdminUserId())) return forbidden();
+  return NextResponse.json({ success: true, data: await status() });
+}
+
+const id = z.string().trim().regex(/^\d{5,25}$/);
+const secret = z.string().trim().regex(/^[a-f0-9]{16,64}$/i);
+const blank = z.literal("");
+
+const saveSchema = z.discriminatedUnion("login", [
+  z.object({
+    login: z.literal("instagram"),
+    INSTAGRAM_APP_ID: id,
+    INSTAGRAM_APP_SECRET: secret.or(blank),
+  }),
+  z.object({
+    login: z.literal("unified"),
+    META_LOGIN_CONFIG_ID: id,
+    META_APP_ID: id,
+    FACEBOOK_APP_SECRET: secret.or(blank),
+  }),
+]);
+
+export async function PUT(request: NextRequest) {
+  if (!(await getCurrentAdminUserId())) return forbidden();
+  const parsed = saveSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ success: false, error: "invalid" }, { status: 400 });
+  }
+  const { login, ...values } = parsed.data;
+  await saveMetaApp(login, values);
+  const data = await status();
+  // A blank secret keeps the saved one; with none saved, the form is incomplete.
+  if (!data.ready) {
+    return NextResponse.json({ success: false, error: "secret", data }, { status: 400 });
+  }
+  return NextResponse.json({ success: true, data });
+}
+
+export async function DELETE() {
+  if (!(await getCurrentAdminUserId())) return forbidden();
+  await removeMetaApp();
+  return NextResponse.json({ success: true, data: await status() });
+}

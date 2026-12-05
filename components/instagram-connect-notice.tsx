@@ -53,7 +53,10 @@ export function InstagramConnectNotice() {
 
     return (
       <Notice tone="error" title={t("Instagram app not configured")}>
-        <p>
+        <p className="mb-2">
+          {t("An administrator can fill in the Meta app's details under \"Meta app\" on this page. No server access is needed.")}
+        </p>
+        <p className="opacity-80">
           {t("Set")}{" "}
           {missing.length > 0
             ? t("these environment variables")

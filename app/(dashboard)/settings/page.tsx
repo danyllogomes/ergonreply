@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import { AccountSettings } from "@/components/account-settings";
+import { MetaAppSettings } from "@/components/meta-app-settings";
 import { ConnectInstagramButton } from "@/components/connect-instagram";
 
 interface SettingsData {
@@ -201,6 +202,8 @@ export default function SettingsPage() {
           </ConnectInstagramButton>
         </div>
       </section>
+
+      <MetaAppSettings />
 
       <section className="panel rounded p-4 sm:p-6">
         <h2 className="text-base font-semibold mb-6">{t("Team")}</h2>
