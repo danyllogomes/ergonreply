@@ -170,9 +170,12 @@ h3 {
   color: var(--color-muted);
 }
 
-/* Figures line up in columns and do not jiggle as they change. */
+/* Figures line up in columns and do not jiggle as they change. Only on number
+   cells: in Schibsted Grotesk the tabular setting also widens commas and
+   full stops, which pulls sentences apart. */
 .figure,
-table {
+table .text-right,
+table .text-center {
   font-variant-numeric: tabular-nums;
 }
 
