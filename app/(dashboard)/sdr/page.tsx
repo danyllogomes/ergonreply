@@ -101,7 +101,7 @@ function blankAgent(accountId: string, questions: string[]): Agent {
     questions,
     handoffMessage: null,
     maxReplies: 8,
-    proactive: true,
+    proactive: false,
     commentRepliesPerDay: 20,
   };
 }

@@ -535,8 +535,8 @@ model SdrAgent {
   maxReplies         Int      @default(8)
   // Proactive: it starts on every lead by itself, follows up once before
   // Instagram's 24-hour window closes, and answers comments that show buying
-  // intent. On unless the workspace turns it off.
-  proactive            Boolean @default(true)
+  // intent. Off until the workspace turns it on, like the agent itself.
+  proactive            Boolean @default(false)
   // Ceiling of private replies to comments per day, so the SDR never uses up
   // what the account's campaigns need.
   commentRepliesPerDay Int     @default(20)
