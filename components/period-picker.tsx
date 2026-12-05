@@ -121,7 +121,7 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
         </form>
       ) : (
         <span className="text-xs text-muted">
-          {label(value.from)} – {label(value.to)}
+          {value.from === value.to ? label(value.from) : `${label(value.from)} – ${label(value.to)}`}
         </span>
       )}
     </div>
