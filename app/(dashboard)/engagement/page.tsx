@@ -15,6 +15,7 @@ import type { EngagementData } from "@/lib/engagement/data";
 import type { Stage } from "@/lib/engagement/stage";
 import { ACTIONS, type NextAction } from "@/lib/engagement/action";
 import { EngagementCharts, INTENT_INFO } from "@/components/engagement-charts";
+import { PeriodPicker, periodQuery, usePeriod } from "@/components/period-picker";
 
 const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMessageKey; tone: string }> = {
   call_now: {
@@ -126,7 +127,8 @@ export default function EngagementPage() {
   const [query, setQuery] = useState("");
   const [loadedAt, setLoadedAt] = useState(0);
   const [account, setAccount] = useState("all");
-  const [seen, setSeen] = useState("all");
+  const [period, setPeriod] = usePeriod();
+  const periodKey = periodQuery(period);
   const [did, setDid] = useState<"all" | "comments" | "messages" | "requests" | "clicks">("all");
   const [sort, setSort] = useState<"todo" | "score" | "recent" | "comments" | "clicks">("todo");
   const [action, setAction] = useState<NextAction | "all">("all");
@@ -135,7 +137,7 @@ export default function EngagementPage() {
   const [switching, setSwitching] = useState(false);
 
   function load() {
-    return fetch("/api/engagement")
+    return fetch(`/api/engagement?${periodKey}`)
       .then((res) => res.json())
       .then((payload) => {
         if (!payload.success) return setFailed(true);
@@ -146,7 +148,8 @@ export default function EngagementPage() {
   }
   useEffect(() => {
     void load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the period changes
+  }, [periodKey]);
 
   /** Proactive mode is per account: this switches it on for all of them. */
   async function switchOnProactive() {
@@ -162,7 +165,6 @@ export default function EngagementPage() {
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase().replace(/^@/, "");
-    const since = seen === "all" ? 0 : loadedAt - Number(seen) * 86_400_000;
     const list = (data?.contacts ?? []).filter(
       (contact) =>
         (stage === "all" || contact.stage === stage) &&
@@ -170,7 +172,7 @@ export default function EngagementPage() {
         (topic === "all" || contact.topic === topic) &&
         (account === "all" || contact.account === account) &&
         (did === "all" || contact[did] > 0) &&
-        (!since || new Date(contact.lastSeenAt).getTime() >= since) &&
+        contact.inPeriod !== false &&
         (!needle || (contact.username ?? contact.igUserId).toLowerCase().includes(needle)),
     );
     // What to do first: the most urgent action, then the window closing soonest.
@@ -187,7 +189,19 @@ export default function EngagementPage() {
     if (sort === "comments") list.sort((a, b) => b.comments - a.comments || b.score - a.score);
     if (sort === "clicks") list.sort((a, b) => b.clicks - a.clicks || b.score - a.score);
     return list;
-  }, [data, stage, action, topic, query, account, seen, did, sort, loadedAt]);
+  }, [data, stage, action, topic, query, account, did, sort]);
+
+  // Counted among the people active in the period.
+  const counts = useMemo(() => {
+    const stages: Record<string, number> = {};
+    const actions: Record<string, number> = {};
+    for (const contact of data?.contacts ?? []) {
+      if (contact.inPeriod === false) continue;
+      stages[contact.stage] = (stages[contact.stage] ?? 0) + 1;
+      actions[contact.action] = (actions[contact.action] ?? 0) + 1;
+    }
+    return { stages, actions };
+  }, [data]);
 
   const accountNames = useMemo(
     () => [...new Set((data?.contacts ?? []).map((contact) => contact.account))].sort(),
@@ -197,7 +211,7 @@ export default function EngagementPage() {
     () => [...new Set((data?.contacts ?? []).flatMap((contact) => (contact.topic ? [contact.topic] : [])))].sort(),
     [data],
   );
-  const filtered = stage !== "all" || action !== "all" || topic !== "all" || account !== "all" || seen !== "all" || did !== "all" || query.trim() !== "";
+  const filtered = stage !== "all" || action !== "all" || topic !== "all" || account !== "all" || did !== "all" || query.trim() !== "";
   const select = "border border-border bg-surface px-2.5 py-1.5 text-sm";
 
   const number = (value: number) => value.toLocaleString(locale);
@@ -236,6 +250,11 @@ export default function EngagementPage() {
           </button>
         </div>
       )}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <p className="text-sm text-muted">{t("People who commented or wrote in the period.")}</p>
+        <PeriodPicker value={period} onChange={(next) => periodQuery(next) !== periodKey && setPeriod(next)} />
+      </div>
+
       <div className="rise-children grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {ORDER.map((id) => {
           const info = STAGE_INFO[id];
@@ -254,7 +273,7 @@ export default function EngagementPage() {
                 {t(info.label)}
               </span>
               <span className="figure mt-2 block text-2xl font-semibold tracking-tight">
-                {data ? number(data.stages[id]) : "–"}
+                {data ? number(counts.stages[id] ?? 0) : "–"}
               </span>
               <span className="mt-1 block text-[11px] leading-4 text-muted">{t(info.hint)}</span>
             </button>
@@ -295,7 +314,7 @@ export default function EngagementPage() {
                 }`}
               >
                 {t(info.label)}
-                <span className="figure font-semibold text-foreground">{data ? number(data.actions[id]) : "–"}</span>
+                <span className="figure font-semibold text-foreground">{data ? number(counts.actions[id] ?? 0) : "–"}</span>
               </button>
             );
           })}
@@ -333,12 +352,6 @@ export default function EngagementPage() {
             <option value="requests">{t("Asked for an offer")}</option>
             <option value="clicks">{t("Clicked the link")}</option>
           </select>
-          <select aria-label={t("Last seen")} value={seen} onChange={(event) => setSeen(event.target.value)} className={select}>
-            <option value="all">{t("Any time")}</option>
-            <option value="7">{t("Seen in the last 7 days")}</option>
-            <option value="30">{t("Seen in the last 30 days")}</option>
-            <option value="90">{t("Seen in the last 90 days")}</option>
-          </select>
           <select aria-label={t("Sort by")} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className={`${select} ml-auto`}>
             <option value="todo">{t("Sort: what to do first")}</option>
             <option value="score">{t("Sort: most engaged")}</option>
@@ -354,7 +367,6 @@ export default function EngagementPage() {
                 setAction("all");
                 setTopic("all");
                 setAccount("all");
-                setSeen("all");
                 setDid("all");
                 setQuery("");
               }}
@@ -379,7 +391,7 @@ export default function EngagementPage() {
           <Paged
             items={rows}
             storageKey="engagement"
-            resetKey={[stage, action, topic, account, seen, did, sort, query].join("|")}
+            resetKey={[stage, action, topic, account, did, sort, query].join("|")}
             pagerClassName="border-t border-border px-5 py-3"
           >
             {(pageRows) => (

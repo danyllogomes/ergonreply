@@ -163,7 +163,7 @@ export function ActivityChart({ data }: { data: DailyActivityPoint[] }) {
       title={t("Interactions received per day")}
       summary={
         <>
-          {t("{messages} direct messages and {comments} comments in the last 30 days", {
+          {t("{messages} direct messages and {comments} comments in the period", {
             messages: messages.toLocaleString(locale),
             comments: comments.toLocaleString(locale),
           })}
@@ -220,7 +220,7 @@ export function NewContactsChart({ data }: { data: DailyActivityPoint[] }) {
   return (
     <ChartPanel
       title={t("New people per day")}
-      summary={t("{count} people interacted for the first time in the last 30 days", { count: total.toLocaleString(locale) })}
+      summary={t("{count} people interacted for the first time in the period", { count: total.toLocaleString(locale) })}
       chart={
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
@@ -269,7 +269,7 @@ export function PostsChart({ posts }: { posts: OverviewPost[] }) {
   return (
     <ChartPanel
       title={t("Interactions per post")}
-      summary={t("{count} posts in the last 30 days · best: {caption}", {
+      summary={t("{count} posts in the period · best: {caption}", {
         count: rows.length,
         caption: best.caption.slice(0, 50),
       })}

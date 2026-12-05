@@ -15,6 +15,7 @@
  */
 
 import { MessageMedia } from "@/components/message-media";
+import { PersonAvatar } from "@/components/person-avatar";
 import type { Locale } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -38,7 +39,20 @@ const SDR_STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
 // The states worth a marker in the list: the SDR is talking, or it is your turn.
 const LISTED = new Set(["ACTIVE", "QUALIFIED", "NEEDS_HUMAN"]);
 
-const POLL_MS = 12_000;
+const POLL_MS = 20_000;
+
+// What a text-less message carried, as the list's preview says it.
+const SHARED: Record<string, StaticMessageKey> = {
+  reel: "Sent a reel",
+  post: "Sent a post",
+  story: "Replied to a story",
+  image: "Sent a photo",
+  video: "Sent a video",
+  audio: "Sent a voice message",
+  file: "Sent a file",
+  sticker: "Sent a sticker",
+  link: "Sent a link",
+};
 // Cached list/threads are shown instantly on revisit, then revalidated in the
 // background. The Instagram Conversations API is slow (often several seconds),
 // so this is what makes the inbox feel fast after the first load.
@@ -195,7 +209,10 @@ export default function InboxPage() {
       setConvLoading(true);
     }
     void loadConversations(Boolean(cached.data));
-    const timer = window.setInterval(() => void loadConversations(true), POLL_MS);
+    // Only while the tab is in view: a hidden tab would spend Meta's quota.
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void loadConversations(true);
+    }, POLL_MS);
     return () => window.clearInterval(timer);
   }, [selectedAccountId, loadConversations]);
 
@@ -362,10 +379,9 @@ export default function InboxPage() {
     }
     setThreadFailed(null);
     void loadMessages(activeId, Boolean(cached.data));
-    const timer = window.setInterval(
-      () => void loadMessages(activeId, true),
-      POLL_MS
-    );
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void loadMessages(activeId, true);
+    }, POLL_MS);
     return () => window.clearInterval(timer);
   }, [activeId, active?.detailsUnavailable, loadMessages]);
 
@@ -494,6 +510,9 @@ export default function InboxPage() {
                       isActive ? "bg-surface-hover" : "hover:bg-surface-hover"
                     }`}
                   >
+                    <div className="flex items-start gap-3">
+                    <PersonAvatar name={c.contact.username ?? "?"} picture={c.contact.picture} />
+                    <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate text-sm font-medium text-foreground">
@@ -519,7 +538,7 @@ export default function InboxPage() {
                     {c.lastMessage && (
                       <p className="mt-0.5 truncate text-xs text-muted">
                         {c.lastMessage.fromMe ? t("You: ") : ""}
-                        {c.lastMessage.text || t("(no text)")}
+                        {c.lastMessage.text || t(SHARED[c.lastMessage.kind ?? ""] ?? "Sent something")}
                       </p>
                     )}
                     {mark && (
@@ -532,6 +551,8 @@ export default function InboxPage() {
                         )}
                       </span>
                     )}
+                    </div>
+                    </div>
                   </button>
                 );
               })
@@ -561,6 +582,9 @@ export default function InboxPage() {
                 >
                   {t("Back")}
                 </button>
+                {!active.detailsUnavailable && (
+                  <PersonAvatar name={active.contact.username ?? "?"} picture={active.contact.picture} size="h-8 w-8" />
+                )}
                 <span className="truncate">
                   {active.detailsUnavailable ? t("Details unavailable") : `@${active.contact.username ?? "unknown"}`}
                 </span>

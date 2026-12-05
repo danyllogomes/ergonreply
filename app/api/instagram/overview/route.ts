@@ -16,7 +16,9 @@ import {
   getFollowerHistory,
   type FollowerHistoryPoint,
 } from "@/lib/reports/follower-history";
-import { getDailyActivity, type DailyActivityPoint } from "@/lib/reports/daily-activity";
+import { dayKey, getDailyActivity, type DailyActivityPoint } from "@/lib/reports/daily-activity";
+import { inPeriod, periodFromQuery } from "@/lib/reports/period";
+import { metaCached } from "@/lib/meta/cache";
 
 // Allow time for paginated media + per-post insight calls on larger accounts.
 export const maxDuration = 60;
@@ -66,15 +68,13 @@ export interface OverviewPost {
   shares: number | null;
 }
 
-// The default view: everything published and received in the last 30 days.
-const PERIOD_DAYS = 30;
 
 export interface OverviewResponse {
   account: { id: string; username: string };
   accounts: Array<{ id: string; username: string }>;
-  /** "30d" covers posts published in the last 30 days. */
-  requestedCount: "all" | "30d" | number;
-  /** Comments, direct messages and new people per day, last 30 days. */
+  /** The days covered: posts published, and everything received, in them. */
+  period: { from: string; to: string; days: number };
+  /** Comments, direct messages and new people per day of the period. */
   daily: DailyActivityPoint[];
   /** Accounts reached per day, from account insights; empty without them. */
   dailyReach: Array<{ date: string; reach: number }>;
@@ -136,35 +136,23 @@ export async function GET(request: NextRequest) {
     // A sample account has no token; everything below reads sample data for it.
     const accessToken = sample ? null : await createInstagramContext(account);
 
-    // `count` is either "all" or a positive integer (last N posts).
-    const countParam = request.nextUrl.searchParams.get("count") ?? "30d";
-    const isAll = countParam === "all";
-    const isPeriod = countParam === "30d";
-    const parsedCount = Number.parseInt(countParam, 10);
-    const requestedCount: "all" | "30d" | number = isAll
-      ? "all"
-      : isPeriod
-        ? "30d"
-        : Number.isFinite(parsedCount)
-          ? Math.max(parsedCount, 1)
-          : 50;
+    const period = periodFromQuery(request.nextUrl.searchParams);
 
-    // For the 30-day view, read enough recent posts to cover the period;
-    // they come newest first, so the older ones are dropped below.
-    const target = isAll || isPeriod
-      ? MAX_POSTS
-      : Math.min(requestedCount as number, MAX_POSTS);
-    const periodStart = Date.now() - PERIOD_DAYS * 86_400_000;
-
-    const sampleMedia = sample ? getSampleMedia(account, target) : null;
+    // Posts come newest first; read enough to reach back to the period's
+    // start, then keep the ones published in it. Cached for a few minutes:
+    // every visit and every change of period would otherwise ask again.
+    const sampleMedia = sample ? getSampleMedia(account, MAX_POSTS) : null;
     const allMedia: InstagramMedia[] =
-      sampleMedia ?? (await getAllUserMedia({ context: accessToken!, max: target }));
-    const media = isPeriod && !sampleMedia
-      ? allMedia.filter((m) => Date.parse(m.timestamp) >= periodStart)
-      : allMedia;
+      sampleMedia ??
+      (await metaCached(`media:${account.instagramId}`, 600, () =>
+        getAllUserMedia({ context: accessToken!, max: MAX_POSTS })
+      ));
+    const media = sampleMedia ? allMedia : allMedia.filter((m) => inPeriod(period, new Date(m.timestamp)));
+    // The oldest post read is still inside the period: older ones were not reached.
+    const oldest = allMedia.at(-1);
     const truncated =
-      (!isPeriod && media.length >= MAX_POSTS) ||
-      (account.provider === "ZERNIO" && media.length >= 25);
+      (allMedia.length >= MAX_POSTS && Boolean(oldest) && dayKey(new Date(oldest!.timestamp)) > period.from) ||
+      (account.provider === "ZERNIO" && allMedia.length >= 25);
 
     // Likes and comments come free with basic media fields. Views / reach /
     // saved / shares require the insights permission, so fetch them per media
@@ -185,11 +173,10 @@ export async function GET(request: NextRequest) {
           ? ["views", "reach", "saved", "shares", "total_interactions"]
           : ["reach", "saved", "shares", "total_interactions"];
         try {
-          const data = await getMediaInsights({
-            context: accessToken!,
-            mediaId: m.id,
-            metrics: metrics,
-          });
+          // A post's numbers change slowly: half an hour of reuse.
+          const data = await metaCached(`insights:${m.id}`, 1800, () =>
+            getMediaInsights({ context: accessToken!, mediaId: m.id, metrics })
+          );
           insightsAvailable = true;
           return data;
         } catch (err) {
@@ -273,7 +260,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const daily = await getDailyActivity(account.id, PERIOD_DAYS).catch((err) => {
+    const daily = await getDailyActivity(account.id, period).catch((err) => {
       console.warn("[Instagram Overview] Daily activity unavailable:", err);
       return [];
     });
@@ -281,13 +268,13 @@ export async function GET(request: NextRequest) {
     // Needs the insights permission; without it the chart is simply left out.
     const dailyReach =
       accessToken && accessToken.provider === "META"
-        ? ((await getDailyReachSeries({ context: accessToken, igUserId: account.instagramId }).catch(() => null)) ?? [])
+        ? ((await getDailyReachSeries({ context: accessToken, igUserId: account.instagramId, range: period }).catch(() => null)) ?? [])
         : [];
 
     const data: OverviewResponse = {
       account: { id: account.id, username: account.username },
       accounts,
-      requestedCount,
+      period: { from: period.from, to: period.to, days: period.days.length },
       daily,
       dailyReach,
       provider: account.provider,

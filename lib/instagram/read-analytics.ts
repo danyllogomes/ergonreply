@@ -1,3 +1,4 @@
+import { metaCached } from "@/lib/meta/cache";
 import * as meta from "@/lib/meta/client";
 import { zernioRequest } from "@/lib/zernio/client";
 import type { InstagramContext, ZernioContext } from "./context";
@@ -98,12 +99,17 @@ export async function getFollowerCountSeries({
 export async function getDailyReachSeries({
   context,
   igUserId,
+  range,
 }: {
   context: InstagramContext;
   igUserId: string;
+  range?: { from: string; to: string };
 }): Promise<meta.DailyReachPoint[] | null> {
-  if (context.provider === "META") return meta.getDailyReachSeries(context, igUserId);
-  return null;
+  if (context.provider !== "META") return null;
+  // A day's reach barely moves once it is over: an hour of reuse is plenty.
+  return metaCached(`reach:${igUserId}:${range?.from ?? "30"}:${range?.to ?? "now"}`, 3600, () =>
+    meta.getDailyReachSeries(context, igUserId, range),
+  );
 }
 
 export async function getZernioFollowerSnapshots(context: ZernioContext) {

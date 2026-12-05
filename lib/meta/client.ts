@@ -641,7 +641,7 @@ export async function getConversations(
 ): Promise<InstagramConversation[]> {
   const accessToken = tokenOf(auth);
   const fields =
-    "participants,updated_time,messages.limit(1){message,from,created_time}";
+    "participants,updated_time,messages.limit(1){id,message,from,created_time}";
   type Page = {
     data?: InstagramConversation[];
     paging?: { next?: string; cursors?: { after?: string } };
@@ -959,29 +959,39 @@ export interface DailyReachPoint {
  */
 export async function getDailyReachSeries(
   auth: MetaAuth,
-  instagramAccountId: string
+  instagramAccountId: string,
+  range?: { from: string; to: string }
 ): Promise<DailyReachPoint[] | null> {
-  const until = Math.floor(Date.now() / 1000);
-  const since = until - 29 * 86_400;
-  const url = new URL(`${instagramGraphBase(auth)}/${instagramAccountId}/insights`);
-  url.searchParams.set("metric", "reach");
-  url.searchParams.set("period", "day");
-  url.searchParams.set("since", String(since));
-  url.searchParams.set("until", String(until));
-  url.searchParams.set("access_token", tokenOf(auth));
-  const data = await handleResponse<{
-    data: Array<{ name: string; values: Array<{ value: number; end_time?: string }> }>;
-  }>(await fetch(url.toString()));
-  const metric = data.data.find((d) => d.name === "reach");
-  if (!metric?.values?.length) return null;
-  // end_time marks the end of the measured day (midnight Pacific), so the
-  // day itself is the one before it.
-  return metric.values
-    .filter((v) => v.end_time)
-    .map((v) => ({
-      date: new Date(Date.parse(v.end_time!) - 86_400_000).toISOString().slice(0, 10),
-      reach: v.value ?? 0,
-    }));
+  // Meta answers at most 30 days per request: ask window by window.
+  const DAY = 86_400;
+  const endAt = range ? Math.floor(Date.parse(`${range.to}T23:59:59-03:00`) / 1000) : Math.floor(Date.now() / 1000);
+  const startAt = range ? Math.floor(Date.parse(`${range.from}T00:00:00-03:00`) / 1000) : endAt - 29 * DAY;
+  const until = Math.min(endAt + DAY, Math.floor(Date.now() / 1000));
+  const points = new Map<string, number>();
+  for (let windowEnd = until; windowEnd > startAt; windowEnd -= 30 * DAY) {
+    const windowStart = Math.max(startAt, windowEnd - 30 * DAY);
+    const url = new URL(`${instagramGraphBase(auth)}/${instagramAccountId}/insights`);
+    url.searchParams.set("metric", "reach");
+    url.searchParams.set("period", "day");
+    url.searchParams.set("since", String(windowStart));
+    url.searchParams.set("until", String(windowEnd));
+    url.searchParams.set("access_token", tokenOf(auth));
+    const data = await handleResponse<{
+      data: Array<{ name: string; values: Array<{ value: number; end_time?: string }> }>;
+    }>(await fetch(url.toString()));
+    const metric = data.data.find((d) => d.name === "reach");
+    // end_time marks the end of the measured day (midnight Pacific), so the
+    // day itself is the one before it.
+    for (const value of metric?.values ?? []) {
+      if (!value.end_time) continue;
+      points.set(new Date(Date.parse(value.end_time) - 86_400_000).toISOString().slice(0, 10), value.value ?? 0);
+    }
+  }
+  if (!points.size) return null;
+  return [...points.entries()]
+    .filter(([date]) => !range || (date >= range.from && date <= range.to))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, reach]) => ({ date, reach }));
 }
 
 /** One day of net follower change, as reported by account insights. */
@@ -1137,4 +1147,22 @@ export async function debugToken(inputToken: string, accessToken: string) {
   url.searchParams.set("access_token", accessToken);
   const response = await fetch(url.toString());
   return handleResponse(response);
+}
+
+/**
+ * Name, username and profile photo of someone who wrote to the account
+ * (Instagram's User Profile API). Only works for people who messaged it.
+ */
+export async function getMessagingUserProfile(
+  auth: MetaAuth,
+  igsid: string
+): Promise<{ name?: string; username?: string; profile_pic?: string }> {
+  const url = new URL(`${instagramGraphBase(auth)}/${igsid}`);
+  url.searchParams.set("fields", "name,username,profile_pic");
+  return handleResponse(
+    await fetch(url.toString(), {
+      headers: { Authorization: `Bearer ${tokenOf(auth)}` },
+      signal: AbortSignal.timeout(8_000),
+    })
+  );
 }

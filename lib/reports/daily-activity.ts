@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/client";
+import { lastDays, type Period } from "@/lib/reports/period";
 
 /** Days are counted in the timezone the team works in. */
 export const REPORT_TIMEZONE = "America/Sao_Paulo";
@@ -32,24 +33,25 @@ export function emptyDays(days: number, now = new Date()): DailyActivityPoint[] 
 
 /**
  * Comments and direct messages received per day, and people seen for the
- * first time, over the last `days` days. Read from the contacts the webhooks
- * and the 30-day history fill record, so it needs no call to Instagram.
+ * first time, over a period (the last `days` days when given a number). Read
+ * from the contacts the webhooks and the history fill record, so it needs no
+ * call to Instagram.
  */
 export async function getDailyActivity(
   instagramAccountId: string,
-  days = 30,
+  range: number | Period = 30,
 ): Promise<DailyActivityPoint[]> {
-  const series = emptyDays(days);
+  const period = typeof range === "number" ? lastDays(range) : range;
+  const series: DailyActivityPoint[] = period.days.map((date) => ({ date, comments: 0, messages: 0, newContacts: 0 }));
   const index = new Map(series.map((point) => [point.date, point]));
-  const since = new Date(Date.now() - (days + 1) * 86_400_000);
 
   const [events, contacts] = await Promise.all([
     prisma.contactEvent.findMany({
-      where: { createdAt: { gte: since }, contact: { instagramAccountId } },
+      where: { createdAt: { gte: period.start, lte: period.end }, contact: { instagramAccountId } },
       select: { kind: true, createdAt: true },
     }),
     prisma.contact.findMany({
-      where: { instagramAccountId, firstSeenAt: { gte: since } },
+      where: { instagramAccountId, firstSeenAt: { gte: period.start, lte: period.end } },
       select: { firstSeenAt: true },
     }),
   ]);

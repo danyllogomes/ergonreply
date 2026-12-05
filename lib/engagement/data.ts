@@ -3,7 +3,8 @@ import { hashRecipientId } from "@/lib/tracking/server";
 import { ACTIONS, contactWindow, nextAction, type NextAction } from "./action";
 import { classifyStage, engagementScore, STAGES, type Stage } from "./stage";
 import { isIntent, type Intent } from "./intent-types";
-import { dayKey, emptyDays } from "@/lib/reports/daily-activity";
+import { dayKey } from "@/lib/reports/daily-activity";
+import { lastDays, type Period } from "@/lib/reports/period";
 
 export interface EngagementContact {
   id: string;
@@ -19,6 +20,8 @@ export interface EngagementContact {
   /** Direct messages with text, and those that only shared something. */
   writtenMessages: number;
   shares: number;
+  /** Commented or wrote on one of the period's days. */
+  inPeriod?: boolean;
   /** The product or topic of their SDR conversation, when known. */
   topic: string | null;
   /** The account's proactive SDR does this action by itself. */
@@ -47,9 +50,11 @@ export interface EngagementData {
   actions: Record<NextAction, number>;
   /** Accounts whose SDR is not proactive: there, every action waits for a person. */
   manualAccounts: string[];
-  /** People by what their conversation is about ("unread": not read yet). Friends left out. */
+  /** The days the charts and `inPeriod` cover. */
+  period: { from: string; to: string };
+  /** People by what their conversation is about ("unread": not read yet), among those active in the period. Friends left out. */
   intents: Record<Intent | "unread", number>;
-  /** Per day, last 30 days: written messages, shares, and people showing buying signs. */
+  /** Per day of the period: written messages, shares, and people showing buying signs. */
   daily: Array<{ date: string; written: number; shares: number; comments: number; buyingPeople: number }>;
 }
 
@@ -68,7 +73,7 @@ async function adoptContactsFromLogs(workspaceId: string) {
     ON CONFLICT ("instagramAccountId", "igUserId") DO NOTHING`;
 }
 
-export async function getEngagement(workspaceId: string, now = new Date()): Promise<EngagementData> {
+export async function getEngagement(workspaceId: string, now = new Date(), period: Period = lastDays(30, now)): Promise<EngagementData> {
   await adoptContactsFromLogs(workspaceId);
 
   const [contacts, logs, clicks, talks, events] = await Promise.all([
@@ -229,32 +234,35 @@ export async function getEngagement(workspaceId: string, now = new Date()): Prom
 
   rows.sort((a, b) => b.score - a.score || b.lastSeenAt.localeCompare(a.lastSeenAt));
 
-  const intents: EngagementData["intents"] = { buying: 0, question: 0, business: 0, casual: 0, content: 0, unread: 0 };
-  for (const row of rows) {
-    if (row.blocked) continue;
-    intents[row.intent ?? "unread"] += 1;
-  }
-
-  // The last 30 days: what people sent, and how many with buying signs wrote.
-  const days = emptyDays(30, now);
-  const byDay = new Map(days.map((day) => [day.date, { date: day.date, written: 0, shares: 0, comments: 0, buyers: new Set<string>() }]));
+  // The period: what people sent, and how many with buying signs wrote.
+  const byDay = new Map(period.days.map((date) => [date, { date, written: 0, shares: 0, comments: 0, buyers: new Set<string>() }]));
   const buyerIds = new Set(rows.filter((row) => !row.blocked && (row.intent === "buying" || row.intent === "question" || row.requests > 0)).map((row) => row.id));
   const friendIds = new Set(rows.filter((row) => row.blocked).map((row) => row.id));
   const recent = await prisma.contactEvent.findMany({
-    where: { contact: { workspaceId }, createdAt: { gte: new Date(now.getTime() - 31 * 86_400_000) } },
+    where: { contact: { workspaceId }, createdAt: { gte: period.start, lte: period.end } },
     select: { contactId: true, kind: true, attachment: true, createdAt: true },
   });
+  const active = new Set<string>();
   for (const event of recent) {
-    if (friendIds.has(event.contactId)) continue;
     const day = byDay.get(dayKey(event.createdAt));
     if (!day) continue;
+    active.add(event.contactId);
+    if (friendIds.has(event.contactId)) continue;
     if (event.kind === "comment") day.comments++;
     else if (event.attachment) day.shares++;
     else day.written++;
     if (buyerIds.has(event.contactId)) day.buyers.add(event.contactId);
   }
 
+  for (const row of rows) row.inPeriod = active.has(row.id);
+  const intents: EngagementData["intents"] = { buying: 0, question: 0, business: 0, casual: 0, content: 0, unread: 0 };
+  for (const row of rows) {
+    if (row.blocked || !row.inPeriod) continue;
+    intents[row.intent ?? "unread"] += 1;
+  }
+
   return {
+    period: { from: period.from, to: period.to },
     intents,
     daily: [...byDay.values()].map(({ buyers, ...day }) => ({ ...day, buyingPeople: buyers.size })),
     contacts: rows,

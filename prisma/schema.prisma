@@ -489,6 +489,10 @@ model Contact {
   instagramAccountId String
   igUserId           String
   username           String?
+  /// Instagram's link to their profile photo (expires after some days) and
+  /// when it was last asked for.
+  profilePic         String?
+  profilePicAt       DateTime?
   comments           Int      @default(0)
   messages           Int      @default(0)
   // Family, friends, staff: the AI never writes to them. Campaigns that

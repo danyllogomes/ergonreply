@@ -1,4 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { refreshPhotos, storedPhotos } from "@/lib/instagram/contact-photos";
+import { metaCached } from "@/lib/meta/cache";
+import type { MetaAuth } from "@/lib/meta/client";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { prisma } from "@/lib/db/client";
@@ -17,12 +20,14 @@ import {
 export interface ConversationListItem {
   id: string;
   detailsUnavailable?: boolean;
-  contact: { id: string; username: string | null };
+  contact: { id: string; username: string | null; picture?: string | null };
   updatedTime: string | null;
   lastMessage: {
     text: string;
     fromMe: boolean;
     createdTime: string | null;
+    /** What a message with no text carried: "reel", "post", "image"... */
+    kind?: string | null;
   } | null;
   /** Where SDR Reply stands with this person, when it knows them. */
   sdr?: { id: string; status: string } | null;
@@ -127,10 +132,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const accessToken = await createInstagramContext(account);
-    const raw = await getConversations({
-      context: accessToken,
-      igUserId: account.instagramId,
-    });
+    // Several tabs and the 20-second refresh share one read.
+    const raw = await metaCached(`conversations:${account.instagramId}`, 15, () =>
+      getConversations({ context: accessToken, igUserId: account.instagramId })
+    );
 
     const conversations: ConversationListItem[] = raw.map((c) => {
       const participants = c.participants?.data ?? [];
@@ -155,6 +160,27 @@ export async function GET(request: NextRequest) {
           : null,
       };
     });
+
+    // Photos and what a text-less last message carried, from what is stored.
+    const ids = conversations.map((conversation) => conversation.contact.id);
+    const lastIds = raw.map((c) => c.messages?.data?.[0]?.id).filter((id): id is string => Boolean(id));
+    const [photos, kinds] = await Promise.all([
+      storedPhotos(account.id, ids),
+      lastIds.length
+        ? prisma.contactEvent.findMany({ where: { externalId: { in: lastIds }, attachment: { not: null } }, select: { externalId: true, attachment: true } })
+        : Promise.resolve([]),
+    ]);
+    const kindOf = new Map(kinds.map((row) => [row.externalId, row.attachment]));
+    raw.forEach((c, index) => {
+      const item = conversations[index];
+      item.contact.picture = photos.get(item.contact.id)?.profilePic ?? null;
+      const lastId = c.messages?.data?.[0]?.id;
+      if (item.lastMessage && !item.lastMessage.text) item.lastMessage.kind = (lastId && kindOf.get(lastId)) || "shared";
+    });
+    if (accessToken.provider === "META") {
+      const people = conversations.map((conversation) => ({ igUserId: conversation.contact.id, username: conversation.contact.username }));
+      after(() => refreshPhotos(account, accessToken as MetaAuth, people).catch(() => undefined));
+    }
 
     const data: ConversationsResponse = {
       conversations: await withSdr(account.id, conversations),

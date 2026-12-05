@@ -17,6 +17,7 @@ import StatCard from "@/components/stat-card";
 import FollowerChart from "@/components/follower-chart";
 import { ActivityChart, NewContactsChart, PostsChart, ReachChart } from "@/components/overview-charts";
 import type { OverviewResponse } from "@/app/api/instagram/overview/route";
+import { PeriodPicker, periodQuery, usePeriod } from "@/components/period-picker";
 
 function formatNumber(n: number | null, locale: Locale): string {
   if (n === null) return "—";
@@ -30,30 +31,21 @@ function formatDate(iso: string, locale: Locale): string {
   return d.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-const COUNT_OPTIONS = [
-  { value: "30d", label: "Last 30 days" },
-  { value: "25", label: "Last 25" },
-  { value: "50", label: "Last 50" },
-  { value: "100", label: "Last 100" },
-  { value: "all", label: "All time" },
-] as const;
-
 export default function OverviewPage() {
   const { t, locale } = useI18n();
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState("all");
-  const [count, setCount] = useState("30d");
+  const [period, setPeriod] = usePeriod();
+  const query = periodQuery(period);
 
   useEffect(() => {
     const params = new URLSearchParams();
     if (selectedAccountId !== "all") {
       params.set("instagramAccountId", selectedAccountId);
     }
-    params.set("count", count);
-
-    fetch(`/api/instagram/overview?${params}`)
+    fetch(`/api/instagram/overview?${params}&${query}`)
       .then((r) => r.json())
       .then((res) => {
         if (res.success) {
@@ -65,16 +57,17 @@ export default function OverviewPage() {
       })
       .catch(() => setError("Failed to load overview"))
       .finally(() => setLoading(false));
-  }, [selectedAccountId, count]);
+  }, [selectedAccountId, query]);
 
   function handleAccountChange(accountId: string) {
     setLoading(true);
     setSelectedAccountId(accountId);
   }
 
-  function handleCountChange(next: string) {
+  function handlePeriodChange(next: typeof period) {
+    if (periodQuery(next) === query) return;
     setLoading(true);
-    setCount(next);
+    setPeriod(next);
   }
 
   if (loading) {
@@ -124,11 +117,7 @@ export default function OverviewPage() {
         <div className="min-w-0">
           <h1 className="text-lg font-semibold text-foreground">{t("Overview")}</h1>
           <p className="text-sm text-muted mt-1">
-            {data.requestedCount === "30d"
-              ? t("Last 30 days")
-              : data.provider !== "ZERNIO" && data.requestedCount === "all"
-                ? t("All-time")
-                : t("Recent")}{" "}
+            {t(data.period.days === 1 ? "{count} day" : "{count} days", { count: data.period.days })}{" "}
             —{" "}
             {t(totals.posts === 1 ? "{count} post" : "{count} posts", { count: totals.posts })} {t("from @")}
             {data.account.username}
@@ -143,22 +132,7 @@ export default function OverviewPage() {
           )}
         </div>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <label className="flex flex-col gap-2 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-              {t("Range")}
-            </span>
-            <select
-              value={count}
-              onChange={(e) => handleCountChange(e.target.value)}
-              className="border-0 bg-transparent py-2 pr-1 text-sm text-foreground outline-none"
-            >
-              {COUNT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {t(o.label)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <PeriodPicker value={period} onChange={handlePeriodChange} />
           {accounts.length > 1 && (
             <AccountSelect
               accounts={accounts.map((a) => ({
@@ -201,9 +175,9 @@ export default function OverviewPage() {
       {daily.length > 0 && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <StatCard label={t("Direct messages received (30 days)")} value={formatNumber(received.messages, locale)} />
-            <StatCard label={t("Comments received (30 days)")} value={formatNumber(received.comments, locale)} />
-            <StatCard label={t("New people (30 days)")} value={formatNumber(received.people, locale)} />
+            <StatCard label={t("Direct messages received")} value={formatNumber(received.messages, locale)} />
+            <StatCard label={t("Comments received")} value={formatNumber(received.comments, locale)} />
+            <StatCard label={t("New people")} value={formatNumber(received.people, locale)} />
           </div>
           <ActivityChart data={daily} />
           <ReachChart data={data.dailyReach ?? []} />
@@ -215,7 +189,7 @@ export default function OverviewPage() {
       )}
       {daily.length === 0 && <FollowerChart data={followerHistory} followers={followers} />}
 
-      {data.requestedCount === "30d" && <PostsChart posts={posts} />}
+      <PostsChart posts={posts} />
 
       {/* Per-post table */}
       <div className="panel rounded p-4 sm:p-6">
