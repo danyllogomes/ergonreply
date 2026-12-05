@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { refreshPhotos, storedPhotos } from "@/lib/instagram/contact-photos";
 import { bumpInboxVersion, inboxVersion, metaCached } from "@/lib/meta/cache";
+import { getRedisConnection } from "@/lib/queue/client";
 import type { MetaAuth } from "@/lib/meta/client";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
@@ -138,9 +139,19 @@ export async function GET(request: NextRequest) {
     // Asked of Meta again only when a message came or went (the webhook moves
     // the version), or after two minutes in case a webhook was missed.
     const version = await inboxVersion(account.instagramId);
-    const raw = await metaCached(`conversations:${account.instagramId}:${version}`, 120, () =>
-      getConversations({ context: accessToken, igUserId: account.instagramId })
-    );
+    // The last list that did load is kept for a day: when Meta is slow or
+    // refuses, the inbox shows it instead of an error.
+    const lastKey = `meta-cache:conversations-last:${account.instagramId}`;
+    const raw = await metaCached(`conversations:${account.instagramId}:${version}`, 120, async () => {
+      const fresh = await getConversations({ context: accessToken, igUserId: account.instagramId });
+      await getRedisConnection().set(lastKey, JSON.stringify(fresh), "EX", 86_400).catch(() => undefined);
+      return fresh;
+    }).catch(async (error) => {
+      const last = await getRedisConnection().get(lastKey).catch(() => null);
+      if (!last) throw error;
+      console.warn("[Conversations] Meta did not answer; showing the last list that loaded.");
+      return JSON.parse(last) as Awaited<ReturnType<typeof getConversations>>;
+    });
 
     const conversations: ConversationListItem[] = raw.map((c) => {
       const participants = c.participants?.data ?? [];

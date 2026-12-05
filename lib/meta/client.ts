@@ -663,7 +663,9 @@ export async function getConversations(
     return handleResponse<Page>(
       await fetch(url.toString(), {
         headers: { Authorization: `Bearer ${accessToken}` },
-        signal: AbortSignal.timeout(10_000),
+        // Meta often takes eight or nine seconds to list conversations with
+        // their last message.
+        signal: AbortSignal.timeout(25_000),
       })
     );
   }
@@ -867,8 +869,8 @@ export interface InstagramProfileCard {
   media_count?: number;
 }
 
-export async function getProfileCard(auth: MetaAuth): Promise<InstagramProfileCard> {
-  const url = new URL(`${instagramGraphBase(auth)}/${instagramNode(auth)}`);
+export async function getProfileCard(auth: MetaAuth, igUserId?: string): Promise<InstagramProfileCard> {
+  const url = new URL(`${instagramGraphBase(auth)}/${instagramNode(auth, igUserId)}`);
   url.searchParams.set("fields", "username,name,biography,profile_picture_url,followers_count,follows_count,media_count");
   return handleResponse<InstagramProfileCard>(
     await fetch(url.toString(), {

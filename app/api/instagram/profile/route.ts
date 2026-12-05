@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     // The whole profile, when Meta is asked directly; kept for half an hour.
     const card =
       token.provider === "META"
-        ? await metaCached(`profile-card:${account.instagramId}`, 1800, () => getProfileCard(token as MetaAuth)).catch(() => null)
+        ? await metaCached(`profile-card:${account.instagramId}`, 1800, () => getProfileCard(token as MetaAuth, account.instagramId)).catch(() => null)
         : null;
     const info = card ?? (await getUserInfo({ context: token }));
     return NextResponse.json(
