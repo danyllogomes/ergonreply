@@ -286,7 +286,8 @@ export async function GET(request: NextRequest) {
             ]
           : [],
       truncated,
-      insightsAvailable: insightsAvailable && !permissionDenied,
+      // With no post in the period nothing was asked, so nothing is missing.
+      insightsAvailable: !permissionDenied && (insightsAvailable || media.length === 0),
       followers,
       followerHistory,
       totals,

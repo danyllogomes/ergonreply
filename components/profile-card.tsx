@@ -74,7 +74,7 @@ export function ProfileCard({
           </a>
         </p>
         {profile?.biography && (
-          <p title={profile.biography} className="mt-0.5 line-clamp-2 text-xs leading-4">
+          <p title={profile.biography} className="mt-1 line-clamp-3 whitespace-pre-line text-xs leading-[1.35]">
             {profile.biography}
           </p>
         )}
