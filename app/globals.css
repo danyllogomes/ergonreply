@@ -168,7 +168,7 @@ html {
 .ai-pen .ai-pen-star {
   color: #b98a2e;
   transition: transform 200ms ease;
-  transform-origin: 19.5px 5px;
+  transform-origin: 19px 5px;
 }
 .ai-pen:hover,
 .ai-pen.is-open {

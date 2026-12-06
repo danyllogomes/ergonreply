@@ -164,9 +164,11 @@ function AiPen({
       >
         {/* A pen with a star: the AI writes it. */}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
-          <path d="M3.5 20.5l.9-3.6L13.6 7.7a1.9 1.9 0 0 1 2.7 2.7L7.1 19.6l-3.6.9Z" />
-          <path d="M12.2 9.1l2.7 2.7" />
-          <path className="ai-pen-star" d="M18.5 1.8l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85Z" fill="currentColor" stroke="none" />
+          <g transform="translate(-1 1.2)">
+            <path d="M3.5 20.5l.9-3.6L13.6 7.7a1.9 1.9 0 0 1 2.7 2.7L7.1 19.6l-3.6.9Z" />
+            <path d="M12.2 9.1l2.7 2.7" />
+          </g>
+          <path className="ai-pen-star" d="M19 .6l1.15 3.25L23.4 5l-3.25 1.15L19 9.4l-1.15-3.25L14.6 5l3.25-1.15Z" fill="currentColor" stroke="none" />
         </svg>
       </button>
       {open && (
