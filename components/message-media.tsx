@@ -15,6 +15,7 @@ const LABELS: Record<MediaItem["type"], StaticMessageKey> = {
   file: "File",
   sticker: "Sticker",
   link: "Link",
+  template: "Message with buttons",
 };
 
 function Item({ item, mine }: { item: MediaItem; mine: boolean }) {
@@ -22,6 +23,33 @@ function Item({ item, mine }: { item: MediaItem; mine: boolean }) {
   const label = t(LABELS[item.type]);
   const frame = `block overflow-hidden rounded-md border ${mine ? "border-white/30" : "border-border"}`;
 
+  if (item.type === "template") {
+    // A campaign message: its text, then its buttons as Instagram shows them.
+    return (
+      <div className="space-y-2">
+        {item.title && <p className="whitespace-pre-wrap break-words">{item.title}</p>}
+        {item.subtitle && <p className="whitespace-pre-wrap break-words text-xs opacity-80">{item.subtitle}</p>}
+        {item.buttons && item.buttons.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            {item.buttons.map((button, index) => {
+              const look = `block rounded-lg px-3 py-1.5 text-center text-sm font-semibold ${
+                mine ? "bg-white/15 hover:bg-white/25" : "border border-border bg-surface hover:bg-surface-hover"
+              }`;
+              return button.url ? (
+                <a key={index} href={button.url} target="_blank" rel="noopener noreferrer" className={look}>
+                  {button.title} ↗
+                </a>
+              ) : (
+                <span key={index} className={look}>
+                  {button.title}
+                </span>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
   if (item.type === "sticker" && item.url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={item.url} alt={label} className="h-24 w-24 object-contain" loading="lazy" />;

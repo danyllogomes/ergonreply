@@ -3,7 +3,7 @@ import { getMessageDetails, type MetaAuth } from "@/lib/meta/client";
 
 /** Something a direct message carried besides text, ready to show. */
 export interface MediaItem {
-  type: "reel" | "post" | "story_reply" | "story_mention" | "image" | "video" | "audio" | "file" | "sticker" | "link";
+  type: "reel" | "post" | "story_reply" | "story_mention" | "image" | "video" | "audio" | "file" | "sticker" | "link" | "template";
   /** The media itself, when Instagram hands it over (images, video, audio). */
   url?: string;
   /** A still to show in place of the media. */
@@ -11,6 +11,9 @@ export interface MediaItem {
   /** Where to open it on Instagram. */
   link?: string;
   title?: string;
+  /** A message with buttons (sent by a campaign): its text under title, and its buttons. */
+  subtitle?: string;
+  buttons?: Array<{ title: string; url?: string }>;
 }
 
 export interface MessageMediaData {
@@ -40,6 +43,20 @@ export function parseMessageMedia(raw: Record<string, unknown>): MessageMediaDat
   const items: MediaItem[] = [];
   const attachments = (raw.attachments as { data?: Array<Record<string, unknown>> } | undefined)?.data ?? [];
   for (const attachment of attachments) {
+    // A message with buttons, as campaigns send: the text and its buttons.
+    const template = (attachment.generic_template ?? attachment.button_template ?? attachment.template) as
+      | { title?: unknown; subtitle?: unknown; text?: unknown; cta?: unknown; buttons?: unknown }
+      | undefined;
+    if (template && typeof template === "object") {
+      const ctas = (Array.isArray(template.cta) ? template.cta : Array.isArray(template.buttons) ? template.buttons : []) as Array<Record<string, unknown>>;
+      items.push({
+        type: "template",
+        title: str(template.title) ?? str(template.text),
+        subtitle: str(template.subtitle),
+        buttons: ctas.map((cta) => ({ title: str(cta.title) ?? "", url: str(cta.url) })).filter((cta) => cta.title),
+      });
+      continue;
+    }
     const image = attachment.image_data as Record<string, unknown> | undefined;
     const video = attachment.video_data as Record<string, unknown> | undefined;
     const mime = str(attachment.mime_type) ?? "";
@@ -82,6 +99,8 @@ export function parseMessageMedia(raw: Record<string, unknown>): MessageMediaDat
 /** The one word stored on a contact event for what a message carried. */
 export function attachmentKind(media: MessageMediaData): string | null {
   const first = media.items[0];
+  // Buttons are what the account sent; nothing the person shared.
+  if (first?.type === "template") return null;
   if (first) return first.type === "story_reply" || first.type === "story_mention" ? "story" : first.type;
   return media.unsupported ? "unsupported" : null;
 }
@@ -103,7 +122,12 @@ export async function getMessagesMedia(
   if (!wanted.length) return found;
 
   const cached = await prisma.messageMedia.findMany({ where: { messageId: { in: wanted } } });
-  for (const row of cached) found.set(row.messageId, row.data as unknown as MessageMediaData);
+  for (const row of cached) {
+    const data = row.data as unknown as MessageMediaData;
+    // Read before messages with buttons were understood: nothing kept, so read again.
+    if (!data.items?.length && !data.unsupported && !data.reactions?.length) continue;
+    found.set(row.messageId, data);
+  }
 
   const missing = wanted.filter((id) => !found.has(id)).slice(0, LOOKUPS_PER_OPEN);
   for (const id of missing) {

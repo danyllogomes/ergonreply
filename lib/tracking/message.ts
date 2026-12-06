@@ -45,10 +45,19 @@ export function renderMessageWithoutLink({
   message: string;
   commenterName?: string | null;
 }) {
-  return message
-    .replace(/\{username\}/gi, commenterName ?? "there")
-    .replace(/\s*\{link\}\s*/gi, " ")
-    .trim();
+  return (
+    message
+      .replace(/\{username\}/gi, commenterName ?? "there")
+      .replace(/\s*\{link\}\s*/gi, " ")
+      // Mid-sentence, what led into the link has nothing to lead into any more:
+      // "Aqui está o seu acesso: {link}. Se tiver…" becomes "…acesso. Se tiver…".
+      // A colon at the end stays: the button follows right under it.
+      .replace(/\s*:\s*([.!?;,])/g, "$1")
+      .replace(/\s+([.!?;,])/g, "$1")
+      .replace(/([.!?;,])\1+/g, "$1")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim()
+  );
 }
 
 export function buildTrackedUrl(
