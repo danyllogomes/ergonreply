@@ -15,6 +15,7 @@
  */
 
 import { MessageMedia } from "@/components/message-media";
+import { ListIcon } from "@/components/icons";
 import { PersonAvatar } from "@/components/person-avatar";
 import type { Locale } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
@@ -120,6 +121,12 @@ export default function InboxPage() {
   const [threadFailed, setThreadFailed] = useState<"limit" | "other" | null>(null);
 
   const [draft, setDraft] = useState("");
+  // Tap-to-answer buttons to send under the reply (Instagram quick replies).
+  const [draftButtons, setDraftButtons] = useState<string[]>([]);
+  const [editingButtons, setEditingButtons] = useState(false);
+  const [newButton, setNewButton] = useState("");
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const [qualifying, setQualifying] = useState<Array<{ text: string; options: string[] }>>([]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
@@ -437,9 +444,30 @@ export default function InboxPage() {
     setThreadLoading(!cached.data);
   }
 
+  // The account's qualifying questions, to send by hand with their buttons.
+  useEffect(() => {
+    if (!selectedAccountId) return;
+    let alive = true;
+    fetch(`/api/sdr/questions?instagramAccountId=${selectedAccountId}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => alive && json?.success && setQualifying(json.data.questions))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [selectedAccountId]);
+
+  function addButton(label: string) {
+    const title = label.trim().slice(0, 20);
+    if (!title) return;
+    setDraftButtons((list) => (list.includes(title) || list.length >= 13 ? list : [...list, title]));
+    setNewButton("");
+  }
+
   async function handleSend() {
     const text = draft.trim();
     if (!text || !active?.contact.id || sending) return;
+    const quickReplies = draftButtons;
     setSending(true);
     setSendError(null);
 
@@ -450,9 +478,12 @@ export default function InboxPage() {
       fromMe: true,
       fromUsername: null,
       createdTime: new Date().toISOString(),
+      quickReplies,
     };
     setMessages((prev) => [...prev, optimistic]);
     setDraft("");
+    setDraftButtons([]);
+    setEditingButtons(false);
 
     try {
       const res = await fetch("/api/instagram/conversations", {
@@ -462,6 +493,7 @@ export default function InboxPage() {
           instagramAccountId: selectedAccountId,
           recipientId: active.contact.id,
           text,
+          quickReplies,
         }),
       });
       const data = await res.json();
@@ -474,11 +506,13 @@ export default function InboxPage() {
         // Roll the optimistic message back and restore the draft so it's not lost.
         setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
         setDraft(text);
+        setDraftButtons(quickReplies);
         setSendError(data.error ?? t("Failed to send message"));
       }
     } catch {
       setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
       setDraft(text);
+      setDraftButtons(quickReplies);
       setSendError(t("Failed to send message"));
     } finally {
       setSending(false);
@@ -780,7 +814,98 @@ export default function InboxPage() {
                 {sendError && (
                   <p className="mb-2 text-xs text-error">{sendError}</p>
                 )}
-                <div className="flex items-end gap-2">
+                {(draftButtons.length > 0 || editingButtons) && (
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-muted">{t("Buttons")}:</span>
+                    {draftButtons.map((option) => (
+                      <span key={option} className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold">
+                        {option}
+                        <button
+                          type="button"
+                          onClick={() => setDraftButtons((list) => list.filter((item) => item !== option))}
+                          aria-label={t("Remove")}
+                          className="text-muted hover:text-error"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    {draftButtons.length < 13 && (
+                      <input
+                        value={newButton}
+                        maxLength={20}
+                        onChange={(e) => setNewButton(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === ",") {
+                            e.preventDefault();
+                            addButton(newButton);
+                          }
+                        }}
+                        onBlur={() => addButton(newButton)}
+                        placeholder={t("+ button")}
+                        aria-label={t("Add a button")}
+                        className="w-28 rounded-full border border-dashed border-border bg-transparent px-2.5 py-0.5 text-xs"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftButtons([]);
+                        setEditingButtons(false);
+                      }}
+                      className="ml-auto text-xs text-muted hover:text-foreground"
+                    >
+                      {t("No buttons")}
+                    </button>
+                  </div>
+                )}
+                <div className="relative flex items-end gap-2">
+                  {questionsOpen && (
+                    <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(28rem,90vw)] rounded-xl border border-border bg-surface p-1.5 shadow-[0_12px_32px_rgba(28,27,26,0.14)]">
+                      {qualifying.length === 0 ? (
+                        <p className="px-3 py-2 text-xs text-muted">{t("No qualifying questions yet. Add them in SDR Reply.")}</p>
+                      ) : (
+                        qualifying.map((question) => (
+                          <button
+                            key={question.text}
+                            type="button"
+                            onClick={() => {
+                              setDraft(question.text);
+                              setDraftButtons(question.options);
+                              setEditingButtons(question.options.length > 0);
+                              setQuestionsOpen(false);
+                            }}
+                            className="block w-full rounded-lg px-3 py-2 text-left hover:bg-surface-hover"
+                          >
+                            <span className="block text-sm text-foreground">{question.text}</span>
+                            {question.options.length > 0 && (
+                              <span className="mt-0.5 block truncate text-xs text-muted">{question.options.join(" · ")}</span>
+                            )}
+                          </button>
+                        ))
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingButtons(true);
+                          setQuestionsOpen(false);
+                        }}
+                        className="mt-1 block w-full rounded-lg border-t border-border px-3 py-2 text-left text-xs font-semibold text-muted hover:bg-surface-hover hover:text-foreground"
+                      >
+                        {t("Add buttons to this message")}
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setQuestionsOpen((open) => !open)}
+                    disabled={active.detailsUnavailable || !active.contact.id}
+                    aria-expanded={questionsOpen}
+                    title={t("Qualifying questions and buttons")}
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border text-muted hover:text-foreground disabled:opacity-50 ${questionsOpen ? "bg-surface-hover text-foreground" : "bg-surface"}`}
+                  >
+                    <ListIcon className="h-[18px] w-[18px]" />
+                  </button>
                   <textarea
                     disabled={active.detailsUnavailable || !active.contact.id}
                     value={draft}

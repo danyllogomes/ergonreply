@@ -6,6 +6,7 @@ import {
   sendPrivateReply,
 } from "@/lib/instagram/provider";
 import { isSampleAccount } from "@/lib/instagram/sample-data";
+import { rememberButtons } from "@/lib/inbox/sent-buttons";
 import { nextSdrTurn, type SdrMoment, type SdrTurnMessage } from "./agent";
 import { conversationBrief } from "./brief";
 import { decideResume } from "./resume";
@@ -249,6 +250,7 @@ export async function deliverSdrMessage(messageId: string): Promise<string | nul
           message: message.text,
           quickReplies: message.quickReplies,
         });
+        await rememberButtons(account.instagramId, conversation.igUserId, message.text, message.quickReplies);
       }
     }
     await prisma.$transaction([

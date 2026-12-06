@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { refreshPhotos, storedPhotos } from "@/lib/instagram/contact-photos";
 import { bumpInboxVersion, inboxVersion, metaCached } from "@/lib/meta/cache";
+import { rememberButtons } from "@/lib/inbox/sent-buttons";
 import { getRedisConnection } from "@/lib/queue/client";
 import type { MetaAuth } from "@/lib/meta/client";
 import { getCurrentWorkspaceId } from "@/lib/auth";
@@ -236,6 +237,8 @@ export async function POST(request: NextRequest) {
     instagramAccountId?: string;
     recipientId?: string;
     text?: string;
+    /** Tap-to-answer buttons under the message (Instagram quick replies). */
+    quickReplies?: unknown;
   };
   try {
     body = await request.json();
@@ -253,6 +256,10 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+
+  const quickReplies = Array.isArray(body.quickReplies)
+    ? [...new Set(body.quickReplies.filter((o): o is string => typeof o === "string").map((o) => o.trim().slice(0, 20)).filter(Boolean))].slice(0, 13)
+    : [];
 
   const account = await getWorkspaceInstagramAccount(
     workspaceId,
@@ -279,7 +286,9 @@ export async function POST(request: NextRequest) {
       instagramAccountId: account.instagramId,
       userId: body.recipientId,
       message: text,
+      quickReplies,
     });
+    await rememberButtons(account.instagramId, body.recipientId, text, quickReplies);
     await bumpInboxVersion(account.instagramId);
     // A person answered by hand: the SDR steps back from this conversation
     // and keeps the reply in its history, in case it is handed back later.
@@ -297,6 +306,7 @@ export async function POST(request: NextRequest) {
             conversationId: talk.id,
             role: "SDR",
             text: text.slice(0, 900),
+            quickReplies,
             status: "SENT",
           },
         }),

@@ -946,5 +946,12 @@
   "Message with buttons": "Mensaje con botones",
   "Buttons, comma-separated (optional)": "Botones, separados por coma (opcional)",
   "Instagram cuts buttons at 20 characters: {list}": "Instagram corta los botones a 20 caracteres: {list}",
-  "Buttons sent": "Botones enviados"
+  "Buttons sent": "Botones enviados",
+  "Buttons": "Botones",
+  "+ button": "+ botón",
+  "Add a button": "Agregar botón",
+  "No buttons": "Sin botones",
+  "No qualifying questions yet. Add them in SDR Reply.": "Aún no hay preguntas de calificación. Agrégalas en SDR Reply.",
+  "Add buttons to this message": "Agregar botones a este mensaje",
+  "Qualifying questions and buttons": "Preguntas de calificación y botones"
 }

@@ -946,5 +946,12 @@
   "Message with buttons": "Сообщение с кнопками",
   "Buttons, comma-separated (optional)": "Кнопки через запятую (необязательно)",
   "Instagram cuts buttons at 20 characters: {list}": "Instagram обрезает кнопки до 20 символов: {list}",
-  "Buttons sent": "Отправленные кнопки"
+  "Buttons sent": "Отправленные кнопки",
+  "Buttons": "Кнопки",
+  "+ button": "+ кнопка",
+  "Add a button": "Добавить кнопку",
+  "No buttons": "Без кнопок",
+  "No qualifying questions yet. Add them in SDR Reply.": "Вопросов квалификации пока нет. Добавьте их в SDR Reply.",
+  "Add buttons to this message": "Добавить кнопки к этому сообщению",
+  "Qualifying questions and buttons": "Вопросы квалификации и кнопки"
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { prisma } from "@/lib/db/client";
+import { buttonsSent } from "@/lib/inbox/sent-buttons";
 import {
   getConversationMessages,
   MetaApiError,
@@ -129,6 +130,11 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
         select: { text: true, quickReplies: true },
       });
       const buttons = new Map(withButtons.map((m) => [m.text, m.quickReplies]));
+      // And the ones a person sent by hand from the inbox.
+      const person = raw.find((m) => m.from?.id && m.from.id !== account.instagramId)?.from?.id;
+      if (person) {
+        for (const [text, options] of await buttonsSent(account.instagramId, person, mine)) buttons.set(text, options);
+      }
       for (const m of messages) {
         if (m.fromMe && buttons.has(m.text)) m.quickReplies = buttons.get(m.text);
       }
