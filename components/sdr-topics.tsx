@@ -237,9 +237,9 @@ export function SdrTopics({
 
         <label className="block">
           <span className="text-sm font-medium">{t("Qualifying questions")}</span>
-          <span className="mt-0.5 block text-xs text-muted">{t("One per line. Empty uses the general questions.")}</span>
           <textarea
             value={draft.questions}
+            placeholder={t("One per line. Empty uses the general questions.")}
             rows={3}
             disabled={!canManage}
             onChange={(event) => edit({ questions: event.target.value })}
@@ -249,9 +249,9 @@ export function SdrTopics({
 
         <label className="block">
           <span className="text-sm font-medium">{t("Handoff message")}</span>
-          <span className="mt-0.5 block text-xs text-muted">{t("Optional. Empty uses the general one.")}</span>
           <input
             value={draft.handoffMessage ?? ""}
+            placeholder={t("Optional. Empty uses the general one.")}
             maxLength={500}
             disabled={!canManage}
             onChange={(event) => edit({ handoffMessage: event.target.value })}
