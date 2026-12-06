@@ -15,7 +15,22 @@ export interface SdrSettings {
   businessContext: string;
   guidelines: string;
   questions: string[];
+  /** Tap-to-answer options for each question, in the same order. */
+  questionOptions?: unknown;
   handoffMessage: string | null;
+}
+
+/** Instagram's limits for quick replies. */
+export const MAX_OPTIONS = 13;
+export const MAX_OPTION_LENGTH = 20;
+
+/** The options of each question, cleaned: at most 13, each at most 20 characters. */
+export function optionsOf(value: unknown, count: number): string[][] {
+  const lists = Array.isArray(value) ? value : [];
+  return Array.from({ length: count }, (_, index) => {
+    const list = Array.isArray(lists[index]) ? (lists[index] as unknown[]) : [];
+    return [...new Set(list.filter((item): item is string => typeof item === "string").map((item) => item.trim().slice(0, MAX_OPTION_LENGTH)).filter(Boolean))].slice(0, MAX_OPTIONS);
+  });
 }
 
 /** A product or topic with its own information and approach. */
@@ -63,9 +78,13 @@ const turnSchema = z.object({
   summary: z.string().max(400),
   answers: z.array(z.object({ question: z.string().max(200), answer: z.string().max(300) })).max(12),
   topic: z.number().int().min(0).max(MAX_TOPICS),
+  asking: z.number().int().min(0).max(12),
 });
 
-export type SdrTurn = z.infer<typeof turnSchema>;
+export type SdrTurn = z.infer<typeof turnSchema> & {
+  /** Options to send under the reply, as quick replies. */
+  quickReplies: string[];
+};
 
 export const DEFAULT_QUESTIONS = [
   "Você tem interesse em saber mais?",
@@ -121,6 +140,7 @@ Sometimes you are asked to write without the lead having just written: a follow-
 Products and topics:
 The business may list the products or topics it handles, each with a line on when it applies. You get the full details of one of them at most: the topic in use. Its information and approach come on top of the general ones and win where they differ, and its qualifying questions and handoff message replace the general ones.
 - Never state facts about a topic you do not have the details of, and never carry a price, term or condition from one topic to another.
+- asking: the number of the qualifying question your reply asks, or 0 when it asks none of them. When that question lists answer options, the lead sees them as buttons under your message: ask it plainly and do not list the options in your text.
 - topic: the number of the topic the lead is talking about now, or 0 when none fits or none is listed. If that is not the topic in use, answer its number anyway: your reply is then written again with the right details.
 - When the lead has not said what they want, ask, rather than guess a topic.
 
@@ -155,7 +175,7 @@ async function askTurn({
   topics?: SdrTopicSettings[];
   /** The topic in use, counted from 1 in `topics`; 0 for none. */
   topic?: number;
-}): Promise<SdrTurn> {
+}): Promise<Omit<SdrTurn, "quickReplies">> {
   const inUse = topics[topic - 1];
   const topicList = topics
     .map((item, index) => `${index + 1}. ${quote(item.name, 80)}: ${quote(item.whenToUse || "(no hint given)", 300)}`)
@@ -175,8 +195,14 @@ async function askTurn({
     comment:
       "The lead has not sent a direct message. They left the comment shown as the last <lead> line on one of the business's posts. This is the one private reply Instagram allows to it: answer what they said or asked, then ask one qualifying question. They can only keep talking if they answer, so make answering easy. Set the status to ACTIVE, or NEEDS_HUMAN if only a person can answer what they asked.",
   };
-  const questions = (inUse?.questions.length ? inUse.questions : settings.questions.length ? settings.questions : DEFAULT_QUESTIONS)
-    .map((question, index) => `${index + 1}. ${quote(question, 200)}`)
+  const ownQuestions = Boolean(inUse?.questions.length);
+  const list = ownQuestions ? inUse!.questions : settings.questions.length ? settings.questions : DEFAULT_QUESTIONS;
+  const options = ownQuestions || !settings.questions.length ? [] : optionsOf(settings.questionOptions, list.length);
+  const questions = list
+    .map((question, index) => {
+      const choices = options[index]?.length ? ` (answer options shown as buttons: ${options[index].map((option) => quote(option, 20)).join(" / ")})` : "";
+      return `${index + 1}. ${quote(question, 200)}${choices}`;
+    })
     .join("\n");
   const recent = history.slice(-30);
   const conversation = recent
@@ -237,10 +263,29 @@ export async function nextSdrTurn(input: TurnInput): Promise<SdrTurn> {
   const topics = (input.topics ?? []).slice(0, MAX_TOPICS);
   const given = input.topic && input.topic <= topics.length ? input.topic : 0;
   const turn = await askTurn({ ...input, topics, topic: given });
-  if (topics.length === 0) return { ...turn, topic: 0 };
+  if (topics.length === 0) return withOptions(input, topics, { ...turn, topic: 0 });
 
   const picked = turn.topic <= topics.length ? turn.topic : given;
-  if (picked === given || picked === 0) return { ...turn, topic: picked };
+  if (picked === given || picked === 0) return withOptions(input, topics, { ...turn, topic: picked });
   const again = await askTurn({ ...input, topics, topic: picked });
-  return { ...again, topic: picked };
+  return withOptions(input, topics, { ...again, topic: picked });
+}
+
+/**
+ * The buttons that go under the reply: the options of the qualifying question
+ * it asks. Only the general questions carry options; a topic with its own
+ * questions sends none.
+ */
+function withOptions(
+  input: TurnInput,
+  topics: SdrTopicSettings[],
+  turn: Omit<SdrTurn, "quickReplies">,
+): SdrTurn {
+  const ownQuestions = Boolean(topics[turn.topic - 1]?.questions.length);
+  const { questions, questionOptions } = input.settings;
+  const options =
+    !ownQuestions && turn.reply.trim() && turn.status === "ACTIVE" && turn.asking > 0 && turn.asking <= questions.length
+      ? optionsOf(questionOptions, questions.length)[turn.asking - 1]
+      : [];
+  return { ...turn, quickReplies: options };
 }

@@ -457,7 +457,9 @@ export async function sendDirectMessage(
   auth: MetaAuth,
   instagramAccountId: string,
   userId: string,
-  message: string
+  message: string,
+  /** Shown under the message as tap-to-answer buttons (at most 13, 20 characters each). */
+  quickReplies: string[] = []
 ): Promise<{ recipient_id: string; message_id: string }> {
   const accessToken = tokenOf(auth);
   const response = await fetch(
@@ -470,7 +472,16 @@ export async function sendDirectMessage(
       },
       body: JSON.stringify({
         recipient: { id: userId },
-        message: { text: message },
+        message: quickReplies.length
+          ? {
+              text: message,
+              quick_replies: quickReplies.slice(0, 13).map((title, index) => ({
+                content_type: "text",
+                title: title.slice(0, 20),
+                payload: `sdr_option_${index + 1}`,
+              })),
+            }
+          : { text: message },
       }),
     }
   );

@@ -25,6 +25,8 @@ interface Agent {
   businessContext: string;
   guidelines: string;
   questions: string[];
+  /** Buttons to answer each question with a tap, in the same order. */
+  questionOptions: string[][];
   handoffMessage: string | null;
   maxReplies: number;
   proactive: boolean;
@@ -69,6 +71,7 @@ interface Turn {
   summary: string;
   answers: Array<{ question: string; answer: string }>;
   topic: number;
+  quickReplies?: string[];
 }
 
 const TABS = [
@@ -99,6 +102,7 @@ function blankAgent(accountId: string, questions: string[]): Agent {
     businessContext: "",
     guidelines: "",
     questions,
+    questionOptions: [],
     handoffMessage: null,
     maxReplies: 8,
     proactive: false,
@@ -203,6 +207,58 @@ function AiPen({
   );
 }
 
+/** Questions with their buttons, without the blank questions, kept in step. */
+function savedQuestions(agent: Agent): { questions: string[]; questionOptions: string[][] } {
+  const kept = agent.questions
+    .map((question, index) => ({ question: question.trim(), options: agent.questionOptions?.[index] ?? [] }))
+    .filter((item) => item.question);
+  return { questions: kept.map((item) => item.question), questionOptions: kept.map((item) => item.options) };
+}
+
+/**
+ * The buttons that answer one question with a tap, comma-separated. Instagram
+ * shows at most 13 and cuts each at 20 characters.
+ */
+function OptionsInput({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: string[];
+  disabled: boolean;
+  onChange: (options: string[]) => void;
+}) {
+  const { t } = useI18n();
+  const [text, setText] = useState(value.join(", "));
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow a change made elsewhere (AI pen, reload)
+    setText((current) => (splitOptions(current).join("|") === value.join("|") ? current : value.join(", ")));
+  }, [value]);
+  const tooLong = splitOptions(text).filter((option) => option.length > 20);
+  return (
+    <div className="pl-8">
+      <input
+        value={text}
+        disabled={disabled}
+        onChange={(event) => {
+          setText(event.target.value);
+          onChange(splitOptions(event.target.value).map((option) => option.slice(0, 20)).slice(0, 13));
+        }}
+        placeholder={t("Buttons, comma-separated (optional)")}
+        aria-label={t("Buttons, comma-separated (optional)")}
+        className="w-full border border-dashed border-border bg-transparent px-3 py-1.5 text-xs"
+      />
+      {tooLong.length > 0 && (
+        <p className="mt-1 text-xs text-warning">{t("Instagram cuts buttons at 20 characters: {list}", { list: tooLong.join(", ") })}</p>
+      )}
+    </div>
+  );
+}
+
+function splitOptions(text: string): string[] {
+  return text.split(",").map((option) => option.trim()).filter(Boolean);
+}
+
 function Bubble({ role, children, faded }: { role: "LEAD" | "SDR"; children: React.ReactNode; faded?: boolean }) {
   return (
     <div className={`flex ${role === "SDR" ? "justify-end" : "justify-start"}`}>
@@ -282,7 +338,7 @@ export default function SdrPage() {
           skill: agent.skill.trim() === data?.defaultSkill.trim() ? "" : agent.skill,
           businessContext: agent.businessContext,
           guidelines: agent.guidelines,
-          questions: agent.questions.map((question) => question.trim()).filter(Boolean),
+          ...savedQuestions(agent),
           handoffMessage: agent.handoffMessage?.trim() || null,
           maxReplies: agent.maxReplies,
           proactive: agent.proactive,
@@ -303,8 +359,8 @@ export default function SdrPage() {
     setSaving(false);
   }
 
-  async function sendTest() {
-    const text = chatInput.trim();
+  async function sendTest(tapped?: string) {
+    const text = (tapped ?? chatInput).trim();
     if (!text || !agent || chatBusy) return;
     const history = [...chat, { role: "LEAD" as const, text }];
     setChat(history);
@@ -320,7 +376,7 @@ export default function SdrPage() {
             skill: agent.skill,
             businessContext: agent.businessContext,
             guidelines: agent.guidelines,
-            questions: agent.questions.filter((question) => question.trim()),
+            ...savedQuestions(agent),
             handoffMessage: agent.handoffMessage,
           },
           maxReplies: agent.maxReplies,
@@ -529,6 +585,8 @@ export default function SdrPage() {
                           .map((line) => line.replace(/^\s*(?:\d+[.)]|[-•])\s*/, "").trim())
                           .filter(Boolean)
                           .slice(0, 8),
+                        // New questions: the old buttons no longer match them.
+                        questionOptions: [],
                       })
                     }
                   />
@@ -536,7 +594,8 @@ export default function SdrPage() {
               </span>
               <div className="mt-2 space-y-2">
                 {agent.questions.map((question, index) => (
-                  <div key={index} className="flex items-center gap-2">
+                  <div key={index} className="space-y-1.5">
+                  <div className="flex items-center gap-2">
                     <span className="figure grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-hover">
                       {index + 1}
                     </span>
@@ -552,13 +611,28 @@ export default function SdrPage() {
                     {canManage && (
                       <button
                         type="button"
-                        onClick={() => edit({ questions: agent.questions.filter((_, i) => i !== index) })}
+                        onClick={() =>
+                          edit({
+                            questions: agent.questions.filter((_, i) => i !== index),
+                            questionOptions: (agent.questionOptions ?? []).filter((_, i) => i !== index),
+                          })
+                        }
                         aria-label={t("Remove question")}
                         className="shrink-0 px-2 py-1 text-muted hover:text-error"
                       >
                         ×
                       </button>
                     )}
+                  </div>
+                  <OptionsInput
+                    value={agent.questionOptions?.[index] ?? []}
+                    disabled={!canManage}
+                    onChange={(options) => {
+                      const next = agent.questions.map((_, i) => agent.questionOptions?.[i] ?? []);
+                      next[index] = options;
+                      edit({ questionOptions: next });
+                    }}
+                  />
                   </div>
                 ))}
                 {canManage && agent.questions.length < 8 && (
@@ -668,6 +742,21 @@ export default function SdrPage() {
                   {message.text}
                 </Bubble>
               ))}
+              {/* The buttons under the SDR's last message: a tap answers with it. */}
+              {!chatBusy && chatTurn?.quickReplies && chatTurn.quickReplies.length > 0 && chat.at(-1)?.role === "SDR" && (
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  {chatTurn.quickReplies.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => void sendTest(option)}
+                      className="rounded-full border border-foreground/25 bg-surface px-3 py-1 text-xs font-semibold text-foreground hover:border-foreground"
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
               {chatBusy && (
                 <Bubble role="SDR" faded>
                   …

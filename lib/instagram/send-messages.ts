@@ -200,19 +200,19 @@ export async function sendDirectMessage({
   instagramAccountId,
   userId,
   message,
+  quickReplies,
 }: {
   context: InstagramContext;
   instagramAccountId: string;
   userId: string;
   message: string;
+  /** Tap-to-answer options. Sent on Meta; through Zernio only the text goes. */
+  quickReplies?: string[];
 }) {
   if (context.provider === "META")
-    return meta.sendDirectMessage(
-      context,
-      instagramAccountId,
-      userId,
-      message
-    );
+    return quickReplies?.length
+      ? meta.sendDirectMessage(context, instagramAccountId, userId, message, quickReplies)
+      : meta.sendDirectMessage(context, instagramAccountId, userId, message);
   return sendZernioMessage({ context, recipientId: userId, text: message });
 }
 

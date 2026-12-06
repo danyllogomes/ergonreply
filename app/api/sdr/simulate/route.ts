@@ -13,6 +13,7 @@ const schema = z.object({
     businessContext: z.string().max(2500),
     guidelines: z.string().max(2500),
     questions: z.array(z.string().max(200)).max(8),
+    questionOptions: z.array(z.array(z.string().max(40)).max(13)).max(8).optional(),
     handoffMessage: z.string().max(500).nullable(),
   }),
   maxReplies: z.number().int().min(1).max(20),

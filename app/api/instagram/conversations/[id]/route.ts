@@ -19,6 +19,8 @@ export interface ThreadMessage {
   createdTime: string | null;
   /** Reels, posts, images, audio, stickers and reactions the message carried. */
   media?: MessageMediaData;
+  /** The buttons the SDR sent under it, which Meta does not hand back. */
+  quickReplies?: string[];
 }
 
 export interface ThreadResponse {
@@ -111,6 +113,26 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
         media: media.get(m.id) ?? (m.is_unsupported || !m.message ? { items: [], reactions: [], unsupported: true } : undefined),
       }))
       .reverse();
+
+    // Meta does not return the quick replies a message carried: they are
+    // taken from what the SDR recorded when it sent them.
+    const mine = messages.filter((m) => m.fromMe && m.text).map((m) => m.text);
+    if (mine.length) {
+      const withButtons = await prisma.sdrMessage.findMany({
+        where: {
+          role: "SDR",
+          status: "SENT",
+          text: { in: mine },
+          NOT: { quickReplies: { isEmpty: true } },
+          conversation: { agent: { instagramAccountId: account.id } },
+        },
+        select: { text: true, quickReplies: true },
+      });
+      const buttons = new Map(withButtons.map((m) => [m.text, m.quickReplies]));
+      for (const m of messages) {
+        if (m.fromMe && buttons.has(m.text)) m.quickReplies = buttons.get(m.text);
+      }
+    }
 
     const data: ThreadResponse = { messages };
     return NextResponse.json({ success: true, data });

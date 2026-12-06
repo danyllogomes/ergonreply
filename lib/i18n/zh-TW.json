@@ -943,5 +943,8 @@
   "From your app at developers.facebook.com.": "來自您在 developers.facebook.com 的應用程式。",
   "following": "追蹤中",
   "Today": "今天",
-  "Message with buttons": "帶按鈕的訊息"
+  "Message with buttons": "帶按鈕的訊息",
+  "Buttons, comma-separated (optional)": "按鈕，以逗號分隔（選填）",
+  "Instagram cuts buttons at 20 characters: {list}": "Instagram 會將按鈕截斷為 20 個字元：{list}",
+  "Buttons sent": "已送出的按鈕"
 }

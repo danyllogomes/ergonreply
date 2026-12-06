@@ -687,6 +687,15 @@ export default function InboxPage() {
                             <MessageMedia media={m.media} mine={m.fromMe} />
                           </div>
                         )}
+                        {m.quickReplies && m.quickReplies.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t("Buttons sent")}>
+                            {m.quickReplies.map((option) => (
+                              <span key={option} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                                {option}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <p
                           className={`mt-1 text-[10px] ${
                             m.fromMe ? "text-white/70" : "text-muted"

@@ -555,6 +555,8 @@ model SdrAgent {
   businessContext    String   @default("")
   guidelines         String   @default("")
   questions          String[] @default([])
+  /// Tap-to-answer options for each question, in the same order: string[][].
+  questionOptions    Json     @default("[]")
   handoffMessage     String?
   maxReplies         Int      @default(8)
   // Proactive: it starts on every lead by itself, follows up once before
@@ -646,6 +648,8 @@ model SdrMessage {
   // "nudge" (a follow-up the SDR sent unasked), "offer" (a reminder of an
   // offer never opened) or "comment:<comment id>" (a comment, and the private
   // reply to it).
+  /// Options sent under the message as Instagram quick replies.
+  quickReplies   String[] @default([])
   origin         String?
   createdAt      DateTime @default(now())
 

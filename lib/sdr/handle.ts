@@ -187,6 +187,7 @@ export async function writeSdrReply(
       conversationId,
       role: "SDR",
       text: turn.reply,
+      quickReplies: turn.quickReplies,
       status: "DRAFT",
       origin: moment === "comment" && commentId ? `comment:${commentId}` : moment === "reply" ? null : moment,
     },
@@ -246,6 +247,7 @@ export async function deliverSdrMessage(messageId: string): Promise<string | nul
           instagramAccountId: account.instagramId,
           userId: conversation.igUserId,
           message: message.text,
+          quickReplies: message.quickReplies,
         });
       }
     }

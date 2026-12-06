@@ -943,5 +943,8 @@
   "From your app at developers.facebook.com.": "Do seu app em developers.facebook.com.",
   "following": "seguindo",
   "Today": "Hoje",
-  "Message with buttons": "Mensagem com botões"
+  "Message with buttons": "Mensagem com botões",
+  "Buttons, comma-separated (optional)": "Botões, separados por vírgula (opcional)",
+  "Instagram cuts buttons at 20 characters: {list}": "O Instagram corta botões em 20 caracteres: {list}",
+  "Buttons sent": "Botões enviados"
 }

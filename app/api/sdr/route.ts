@@ -93,6 +93,7 @@ const saveSchema = z.object({
   businessContext: z.string().trim().max(2500),
   guidelines: z.string().trim().max(2500),
   questions: z.array(z.string().trim().min(1).max(200)).max(8),
+  questionOptions: z.array(z.array(z.string().trim().min(1).max(20)).max(13)).max(8).default([]),
   handoffMessage: z.string().trim().max(500).nullable(),
   maxReplies: z.number().int().min(1).max(20),
   proactive: z.boolean().default(false),
