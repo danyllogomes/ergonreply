@@ -113,6 +113,7 @@
   text-transform: lowercase;
 }
 .wordmark-mark { height: 1.28em; width: 1.28em; flex-shrink: 0; }
+.wordmark-text { display: flex; flex-direction: column; line-height: 1; }
 .auth-head .wordmark { display: flex; justify-content: center; }
 .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .nav-links a:hover { color: var(--fg); }

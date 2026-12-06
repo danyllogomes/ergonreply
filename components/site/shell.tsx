@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoMark } from "./logo";
+import { ByErgon, LogoMark } from "./logo";
 import { SiteNav, type NavLink } from "./nav";
 import { InView } from "./password-field";
 import "@/app/site.css";
@@ -23,7 +23,7 @@ export function SiteFooter() {
           <div>
             <Link href="/" className="wordmark">
               <LogoMark className="wordmark-mark" />
-              <span>Tessera</span>
+              <span className="wordmark-text"><span>Tessera</span><ByErgon /></span>
             </Link>
             <p className="caption-5">
               Automação de comentário para DM no Instagram.

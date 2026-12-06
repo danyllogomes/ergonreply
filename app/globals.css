@@ -159,6 +159,19 @@ html {
 .profile-card-soft {
   color: #6b5621;
 }
+/* "by Ergon" under the tessera logotype, in the app and on the site. Small,
+   quiet, and kept as written: the logotype is lowercase, the signature is not. */
+.wordmark-by {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.4em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  opacity: 0.62;
+}
+
 /* The AI pen: stone at rest, gold when hovered or open, with its star. */
 .ai-pen {
   background: var(--color-ai-soft);

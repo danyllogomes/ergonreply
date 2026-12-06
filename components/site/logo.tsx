@@ -46,11 +46,19 @@ export function LogoMark({
 }
 
 /** The logotype without "by Ergon": inside the product and in small spaces. */
+/** The signature under the logotype: Tessera is a product by Ergon. */
+export function ByErgon() {
+  return <span className="wordmark-by">by Ergon</span>;
+}
+
 export function Logotype({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-[0.38em] ${className}`}>
       <LogoMark className="h-[1.28em] w-[1.28em] shrink-0" />
-      <span className="font-[640] lowercase leading-none tracking-[-0.03em]">tessera</span>
+      <span className="flex flex-col">
+        <span className="font-[640] lowercase leading-none tracking-[-0.03em]">tessera</span>
+        <ByErgon />
+      </span>
     </span>
   );
 }

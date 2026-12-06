@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LogoMark } from "./logo";
+import { ByErgon, LogoMark } from "./logo";
 
 export interface NavLink {
   label: string;
@@ -39,7 +39,7 @@ export function SiteNav({ links }: { links: NavLink[] }) {
               onClick={() => setOpen(false)}
             >
               <LogoMark className="wordmark-mark" />
-              <span>Tessera</span>
+              <span className="wordmark-text"><span>Tessera</span><ByErgon /></span>
             </Link>
           </div>
           <nav className="nav-links" aria-label="Navegação principal">

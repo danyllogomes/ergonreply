@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth, CREDENTIALS_PROVIDER_ID, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
-import { LogoMark } from "@/components/site/logo";
+import { ByErgon, LogoMark } from "@/components/site/logo";
 import { siteClass } from "@/components/site/shell";
 import Link from "next/link";
 import { CaretLeftIcon } from "@/components/site/icons";
@@ -76,7 +76,7 @@ export default async function LoginPage({
         <div className="signin-inner">
           <div className="wordmark" style={{ fontSize: 24, lineHeight: "32px" }}>
             <LogoMark className="wordmark-mark" />
-            <span>Tessera</span>
+            <span className="wordmark-text"><span>Tessera</span><ByErgon /></span>
           </div>
           <h1>{t("Welcome back")}</h1>
           <p className="signin-lede">
