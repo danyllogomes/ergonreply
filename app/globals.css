@@ -159,6 +159,29 @@ html {
 .profile-card-soft {
   color: #6b5621;
 }
+/* The AI pen: stone at rest, gold when hovered or open, with its star. */
+.ai-pen {
+  background: var(--color-ai-soft);
+  color: var(--color-ai);
+  border: 1px solid transparent;
+}
+.ai-pen .ai-pen-star {
+  color: #b98a2e;
+  transition: transform 200ms ease;
+  transform-origin: 19.5px 5px;
+}
+.ai-pen:hover,
+.ai-pen.is-open {
+  background: linear-gradient(135deg, #f7e7b4 0%, #ecd08a 55%, #e2bd6a 100%);
+  border-color: #c9a24a;
+  color: #2b2210;
+}
+.ai-pen:hover .ai-pen-star,
+.ai-pen.is-open .ai-pen-star {
+  color: #8a6416;
+  transform: scale(1.15) rotate(15deg);
+}
+
 .profile-card-photo {
   background: linear-gradient(135deg, #fff6d6, #b98a2e);
 }

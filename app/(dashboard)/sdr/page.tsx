@@ -160,11 +160,13 @@ function AiPen({
         aria-expanded={open}
         aria-label={t("Write with AI")}
         title={t("Write with AI")}
-        className={`grid h-9 w-9 place-items-center rounded-lg bg-ai-soft text-ai hover:bg-ai hover:text-white ${open ? "bg-ai text-white" : ""}`}
+        className={`ai-pen grid h-9 w-9 place-items-center rounded-lg ${open ? "is-open" : ""}`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-          <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" />
-          <path d="M14.5 6.5l3 3" />
+        {/* A pen with a star: the AI writes it. */}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
+          <path d="M3.5 20.5l.9-3.6L13.6 7.7a1.9 1.9 0 0 1 2.7 2.7L7.1 19.6l-3.6.9Z" />
+          <path d="M12.2 9.1l2.7 2.7" />
+          <path className="ai-pen-star" d="M18.5 1.8l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85Z" fill="currentColor" stroke="none" />
         </svg>
       </button>
       {open && (
