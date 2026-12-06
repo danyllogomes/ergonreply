@@ -1458,6 +1458,14 @@ async function processFollowUp(job: Job<ProcessFollowUpJob>): Promise<void> {
     return;
   }
 
+  // "Conseguiu abrir o link?" only makes sense to someone who went quiet. If
+  // the person wrote, or the SDR talked with them, since the link went out,
+  // the conversation already moved on and the reminder would cut across it.
+  if (await talkedSince(automation.instagramAccountId, userId, new Date(job.timestamp))) {
+    console.log("[DM Worker] Follow-up skipped: the conversation moved on after the link");
+    return;
+  }
+
   let accessToken: InstagramContext;
   try {
     accessToken = await createInstagramContext(
@@ -1484,6 +1492,21 @@ async function processFollowUp(job: Job<ProcessFollowUpJob>): Promise<void> {
       formatError(error)
     );
   }
+}
+
+/** Whether the person wrote, or the SDR wrote to them, since `since`. */
+async function talkedSince(accountId: string, igUserId: string, since: Date): Promise<boolean> {
+  const [wrote, sdr] = await Promise.all([
+    prisma.contactEvent.findFirst({
+      where: { kind: "message", createdAt: { gt: since }, contact: { instagramAccountId: accountId, igUserId } },
+      select: { id: true },
+    }),
+    prisma.sdrMessage.findFirst({
+      where: { createdAt: { gt: since }, conversation: { igUserId, agent: { instagramAccountId: accountId } } },
+      select: { id: true },
+    }),
+  ]);
+  return Boolean(wrote || sdr);
 }
 
 /**
