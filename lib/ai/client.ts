@@ -119,8 +119,6 @@ const LANGUAGES: Record<string, string> = {
   "pt-BR": "Brazilian Portuguese",
   en: "English",
   es: "Spanish",
-  ru: "Russian",
-  "zh-TW": "Traditional Chinese (Taiwan)",
 };
 
 export function languageName(locale: string): string {

@@ -12,7 +12,7 @@ import { BrandLogotype, BrandSymbol } from "@/components/brand-mark";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { StaticMessageKey } from "@/lib/i18n";
 import {
   ChartIcon,
@@ -150,6 +150,23 @@ export default function Sidebar({
   );
   const chosen = readGroups(groupsRaw);
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // The fade at the foot of the menu shows only while rows are hidden below.
+  const navRef = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const measureNav = useCallback(() => {
+    const nav = navRef.current;
+    if (nav) setMoreBelow(nav.scrollTop + nav.clientHeight < nav.scrollHeight - 4);
+  }, []);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    measureNav();
+    const observer = new ResizeObserver(measureNav);
+    observer.observe(nav);
+    for (const child of Array.from(nav.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [measureNav, collapsed, groupsRaw]);
+
   // Conversations with a message nobody opened yet.
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -193,7 +210,7 @@ export default function Sidebar({
         {/* Same reason as the top bar: the drawer is full height, so the
             wordmark would otherwise land under the status bar. */}
         <div
-          className={`flex h-16 shrink-0 items-center px-6 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
+          className={`flex h-16 shrink-0 items-center pl-6 pr-3 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
           style={{ boxSizing: "content-box", paddingTop: "env(safe-area-inset-top)" }}
         >
           {/* The logotype without "by Ergon", as the identity sets for inside
@@ -202,9 +219,25 @@ export default function Sidebar({
             <BrandLogotype className={`h-[26px] w-auto ${rail}`} />
             {collapsed && <BrandSymbol className="hidden h-8 w-8 lg:block" />}
           </Link>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={onToggleCollapsed}
+              title={t("Collapse menu")}
+              aria-label={t("Collapse menu")}
+              aria-expanded
+              className="ml-auto hidden h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface-hover hover:text-foreground lg:grid"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <path d="M9 4.5v15" />
+              <path d={collapsed ? "m13 10 2 2-2 2" : "m15 10-2 2 2 2"} className="stroke-accent" />
+            </svg>
+            </button>
+          )}
         </div>
 
-        <nav aria-label={t("Main menu")} className={`flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
+        <nav ref={navRef} onScroll={measureNav} aria-label={t("Main menu")} className={`flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
           {navGroups.map((group, index) => {
             const hasCurrent = group.items.some((item) => isCurrent(item.href));
             const open = chosen[group.label] ?? hasCurrent;
@@ -304,28 +337,30 @@ export default function Sidebar({
           })}
           {/* On a short screen the list scrolls: this fade sits on the last visible
               row, so it reads as "more below" instead of being cut by the footer. */}
-          <div aria-hidden className="pointer-events-none sticky bottom-0 !mt-0 -mx-3 h-6 bg-gradient-to-t from-background to-transparent" />
+          {moreBelow && (
+            <div aria-hidden className="pointer-events-none sticky bottom-0 !mt-0 -mx-3 h-6 bg-gradient-to-t from-background to-transparent" />
+          )}
         </nav>
 
-        {/* The rule marks where the scrolling menu ends, so on a short screen
-            the items that slide under the footer read as hidden, not cut off. */}
-        <div className="hidden border-t border-border px-3 pb-2 pt-2 lg:block">
-          <button
-            type="button"
-            onClick={onToggleCollapsed}
-            title={collapsed ? t("Expand menu") : undefined}
-            aria-label={collapsed ? t("Expand menu") : t("Collapse menu")}
-            aria-expanded={!collapsed}
-            className={`flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-surface-hover hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">
+        {/* Expanding the rail: the header holds only the symbol there. */}
+        {collapsed && (
+          <div className="hidden border-t border-border px-3 py-2 lg:block">
+            <button
+              type="button"
+              onClick={onToggleCollapsed}
+              title={t("Expand menu")}
+              aria-label={t("Expand menu")}
+              aria-expanded={false}
+              className="flex h-9 w-full items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-foreground"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">
               <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
               <path d="M9 4.5v15" />
               <path d={collapsed ? "m13 10 2 2-2 2" : "m15 10-2 2 2 2"} className="stroke-accent" />
             </svg>
-            {!collapsed && t("Collapse menu")}
-          </button>
-        </div>
+            </button>
+          </div>
+        )}
 
         <AccountMenu account={account} compact={collapsed} />
       </aside>

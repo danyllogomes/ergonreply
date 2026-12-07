@@ -1,28 +1,22 @@
 import esCatalog from "./es.json";
-import ptBRCatalog from "./pt-BR.json";
-import ruCatalog from "./ru.json";
-import zhTW from "./zh-TW.json";
+import ptBR from "./pt-BR.json";
 
 export const LOCALE_COOKIE = "tessera-locale";
 /** The name the cookie had before; still read so nobody loses their choice. */
 export const LEGACY_LOCALE_COOKIE = "ergonreply-locale";
-export type Locale = "en" | "zh-TW" | "pt-BR" | "ru" | "es";
-export type MessageKey = keyof typeof zhTW;
+export type Locale = "en" | "pt-BR" | "es";
+export type MessageKey = keyof typeof ptBR;
 
 // Every catalog must translate exactly the same English keys. `satisfies` makes
 // a missing key a compile error instead of an `undefined` at render time.
-const ptBR = ptBRCatalog satisfies Record<MessageKey, string>;
-const ru = ruCatalog satisfies Record<MessageKey, string>;
 const es = esCatalog satisfies Record<MessageKey, string>;
 const catalogs: Record<Exclude<Locale, "en">, Record<MessageKey, string>> = {
-  "zh-TW": zhTW,
   "pt-BR": ptBR,
-  ru,
   es,
 };
 
 export function isLocale(value: unknown): value is Locale {
-  return value === "en" || value === "zh-TW" || value === "pt-BR" || value === "ru" || value === "es";
+  return value === "en" || value === "pt-BR" || value === "es";
 }
 
 // What a visitor sees before choosing a language in the switcher.
