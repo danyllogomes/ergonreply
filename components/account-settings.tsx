@@ -300,14 +300,14 @@ function UserAdministration() {
             required
           />
         </label>
-        <label className="grid gap-1 text-xs font-medium text-muted">
+        <label className="grid min-w-0 gap-1 text-xs font-medium text-muted">
           {t("Workspace")}
           <select
             value={placement}
             onChange={(event) =>
               setPlacement(event.target.value as typeof placement)
             }
-            className={inputClass}
+            className={`${inputClass} w-full min-w-0`}
           >
             <option value="mine:MEMBER">
               {t("Add to my workspace")} · {t("Member")}
