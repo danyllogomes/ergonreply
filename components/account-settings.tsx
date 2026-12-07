@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 
 const MIN_PASSWORD_LENGTH = 8;
 
-interface Account {
+export interface Account {
   email: string | null;
   name: string | null;
   isAdmin: boolean;
@@ -433,25 +433,9 @@ function ClaudeKey() {
 }
 
 /** The signed-in user's password and sign-out, plus user administration. */
-export function AccountSettings() {
-  const [account, setAccount] = useState<Account | null>(null);
-
-  useEffect(() => {
-    fetch("/api/account")
-      .then((res) => res.json())
-      .then((payload) => {
-        if (payload.success) setAccount(payload.data);
-      })
-      .catch(() => undefined);
-  }, []);
-
-  if (!account) return null;
-
-  return (
-    <>
-      <OwnPassword account={account} />
-      {account.isAdmin && <UserAdministration />}
-      {account.isAdmin && <ClaudeKey />}
-    </>
-  );
+/** One part of the account settings, for its own tab on the settings page. */
+export function AccountSettings({ part, account }: { part: "account" | "users" | "ai"; account: Account }) {
+  if (part === "account") return <OwnPassword account={account} />;
+  if (!account.isAdmin) return null;
+  return part === "users" ? <UserAdministration /> : <ClaudeKey />;
 }
