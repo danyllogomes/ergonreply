@@ -970,5 +970,7 @@
   "A paragraph about the results, ready to send to your client.": "一段關於成果的文字，可直接寄給客戶。",
   "Connected accounts": "已連結的帳號",
   "Connect a new account": "連結新帳號",
-  "Manage accounts": "管理帳號"
+  "Manage accounts": "管理帳號",
+  "Collapse menu": "收合選單",
+  "Expand menu": "展開選單"
 }

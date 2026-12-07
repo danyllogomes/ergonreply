@@ -19,6 +19,8 @@ interface DashboardShellProps {
   children: React.ReactNode;
   /** The theme the person chose, read from their cookie on the server. */
   initialTheme: Theme;
+  /** The side menu reduced to its icons, read from a cookie on the server. */
+  initialSidebarCollapsed?: boolean;
   account: AccountSummary;
   instagramUsername: string | null;
   instagramAccountCount: number;
@@ -27,11 +29,19 @@ interface DashboardShellProps {
 export default function DashboardShell({
   children,
   initialTheme,
+  initialSidebarCollapsed = false,
   account,
   instagramUsername,
   instagramAccountCount,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(initialSidebarCollapsed);
+  function toggleSidebar() {
+    setSidebarCollapsed((collapsed) => {
+      document.cookie = `sidebar=${collapsed ? "open" : "collapsed"}; path=/; max-age=31536000; samesite=lax`;
+      return !collapsed;
+    });
+  }
   // The inbox is a workspace, like a mail app: it takes the whole area, edge
   // to edge, instead of sitting as a card on the page.
   const fullBleed = usePathname() === "/inbox";
@@ -50,6 +60,8 @@ export default function DashboardShell({
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={toggleSidebar}
         account={account}
       />
 

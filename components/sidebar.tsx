@@ -7,7 +7,7 @@
  */
 
 import AccountMenu, { type AccountSummary } from "@/components/account-menu";
-import { Logotype } from "@/components/site/logo";
+import { LogoMark, Logotype } from "@/components/site/logo";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -57,14 +57,21 @@ const navGroups = [
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  /** On large screens: only the icons, in a narrow rail. */
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
   account: AccountSummary;
 }
 
 export default function Sidebar({
   isOpen,
   onClose,
+  collapsed,
+  onToggleCollapsed,
   account,
 }: SidebarProps) {
+  // The rail only exists on large screens; the phone drawer always shows labels.
+  const rail = collapsed ? "lg:hidden" : "";
   const { t } = useI18n();
   const pathname = usePathname();
   // Conversations with a message nobody opened yet.
@@ -102,7 +109,7 @@ export default function Sidebar({
       <aside
         className={`
           fixed top-0 left-0 z-50 h-dvh w-64 max-w-[85vw] shrink-0 bg-background border-r border-border flex flex-col
-          transition-transform duration-200 ease-out
+          transition-[transform,width] duration-200 ease-out ${collapsed ? "lg:w-[72px]" : ""}
           lg:h-full lg:translate-x-0 lg:static lg:z-auto
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
@@ -110,20 +117,22 @@ export default function Sidebar({
         {/* Same reason as the top bar: the drawer is full height, so the
             wordmark would otherwise land under the status bar. */}
         <div
-          className="px-5 py-5"
+          className={`px-5 py-5 ${collapsed ? "lg:px-0 lg:text-center" : ""}`}
           style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
         >
           <Link href="/dashboard" aria-label="Tessera" className="inline-flex text-foreground">
-            <Logotype className="text-[25px]" />
+            <Logotype className={`text-[25px] ${rail}`} />
+            {collapsed && <LogoMark className="hidden h-8 w-8 lg:block" />}
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
+        <nav className={`flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-2 ${collapsed ? "lg:space-y-3" : ""}`}>
           {navGroups.map((group, index) => (
             <div key={index} className="space-y-0.5">
-              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted/80">
+              <p className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted/80 ${rail}`}>
                 {t(group.label)}
               </p>
+              {collapsed && index > 0 && <div className="mx-3 mb-3 hidden border-t border-border lg:block" />}
               {group.items.map((item) => {
                 const isActive =
                   pathname === item.href || pathname.startsWith(item.href + "/");
@@ -134,18 +143,19 @@ export default function Sidebar({
                     href={item.href}
                     onClick={onClose}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
+                    title={collapsed ? t(item.label) : undefined}
+                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${collapsed ? "lg:justify-center lg:px-0" : ""} ${
                       isActive
                         ? "border border-border bg-surface font-medium text-foreground"
                         : "border border-transparent text-muted hover:bg-surface-hover hover:text-foreground"
                     }`}
                   >
                     <ItemIcon className={`h-[18px] w-[18px] ${isActive ? "text-accent" : ""}`} />
-                    {t(item.label)}
+                    <span className={rail}>{t(item.label)}</span>
                     {item.href === "/inbox" && unread > 0 && (
                       <span
                         aria-label={t("Unread")}
-                        className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent"
+                        className={`${collapsed ? "lg:absolute lg:right-1 lg:top-0.5 lg:h-4 lg:min-w-4 lg:px-1 lg:text-[10px]" : ""} ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent`}
                       >
                         {unread > 99 ? "99+" : unread}
                       </span>
@@ -157,7 +167,25 @@ export default function Sidebar({
           ))}
         </nav>
 
-        <AccountMenu account={account} onNavigate={onClose} />
+        <div className="hidden px-3 pb-2 lg:block">
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            title={collapsed ? t("Expand menu") : undefined}
+            aria-label={collapsed ? t("Expand menu") : t("Collapse menu")}
+            aria-expanded={!collapsed}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-hover hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <path d="M9 4.5v15" />
+              <path d={collapsed ? "m13 10 2 2-2 2" : "m15 10-2 2 2 2"} className="stroke-accent" />
+            </svg>
+            {!collapsed && t("Collapse menu")}
+          </button>
+        </div>
+
+        <AccountMenu account={account} onNavigate={onClose} compact={collapsed} />
       </aside>
     </>
   );

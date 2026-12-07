@@ -970,5 +970,7 @@
   "A paragraph about the results, ready to send to your client.": "Абзац о результатах, готовый для отправки клиенту.",
   "Connected accounts": "Подключённые аккаунты",
   "Connect a new account": "Подключить новый аккаунт",
-  "Manage accounts": "Управление аккаунтами"
+  "Manage accounts": "Управление аккаунтами",
+  "Collapse menu": "Свернуть меню",
+  "Expand menu": "Развернуть меню"
 }

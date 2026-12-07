@@ -40,11 +40,13 @@ export default async function DashboardLayout({
 
   const chosen = (await cookies()).get("theme")?.value;
   const theme = chosen === "dark" || chosen === "system" ? chosen : "light";
+  const sidebarCollapsed = (await cookies()).get("sidebar")?.value === "collapsed";
 
   return (
     <I18nProvider locale={locale}>
       <DashboardShell
         initialTheme={theme}
+        initialSidebarCollapsed={sidebarCollapsed}
         account={{
           email: user?.email ?? session.user.email ?? "",
           name: user?.name ?? null,

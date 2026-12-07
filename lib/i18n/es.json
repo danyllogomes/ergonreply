@@ -970,5 +970,7 @@
   "A paragraph about the results, ready to send to your client.": "Un párrafo sobre los resultados, listo para enviar a tu cliente.",
   "Connected accounts": "Cuentas conectadas",
   "Connect a new account": "Conectar una cuenta nueva",
-  "Manage accounts": "Administrar cuentas"
+  "Manage accounts": "Administrar cuentas",
+  "Collapse menu": "Contraer menú",
+  "Expand menu": "Expandir menú"
 }
