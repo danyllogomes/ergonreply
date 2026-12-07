@@ -1232,5 +1232,7 @@
   "Could not remove this member.": "Не удалось убрать участника.",
   "Switch workspace": "Сменить рабочее пространство",
   "Super admin": "Суперадмин",
-  "Unavailable": "Недоступно"
+  "Unavailable": "Недоступно",
+  "AI agents, coming soon": "ИИ-агенты, скоро",
+  "Intelligent agents that analyse your campaigns, find what converts and recalibrate them on their own, so every campaign keeps improving without you.": "Умные агенты анализируют ваши кампании, находят то, что конвертирует, и сами их перенастраивают, чтобы каждая кампания становилась лучше без вашего участия."
 }
