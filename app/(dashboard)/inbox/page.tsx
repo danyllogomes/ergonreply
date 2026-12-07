@@ -85,6 +85,15 @@ function SdrMark() {
   );
 }
 
+const LEAD_STAGE_LABEL: Record<string, string> = {
+  NEW: "New",
+  QUALIFIED: "Qualified",
+  IN_CRM: "In the CRM",
+  NEGOTIATING: "Negotiating",
+  WON: "Client",
+  LOST: "Lost",
+};
+
 export default function InboxPage() {
   const { t, locale } = useI18n();
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
@@ -748,6 +757,15 @@ export default function InboxPage() {
                   {sdr?.topic && (
                     <p className="text-xs">
                       <span className="font-semibold text-ai">{t("Product or topic")}</span> · {sdr.topic}
+                    </p>
+                  )}
+                  {sdr?.lead && (sdr.lead.stage !== "NEW" || sdr.lead.phone || sdr.lead.ad) && (
+                    <p className="min-w-0 whitespace-normal break-words text-xs text-foreground">
+                      <span className="font-semibold text-ai">{t("Lead")}</span>
+                      {` · ${t((LEAD_STAGE_LABEL[sdr.lead.stage] ?? "New") as StaticMessageKey)}`}
+                      {sdr.lead.crmSentAt ? ` · ${t("sent to the CRM")}` : ""}
+                      {sdr.lead.phone ? ` · WhatsApp ${sdr.lead.phone}` : ""}
+                      {sdr.lead.ad ? ` · ${t("Ad")}: ${sdr.lead.ad}` : ""}
                     </p>
                   )}
                   {sdr && (sdr.summary || sdr.answers.length > 0) && (

@@ -31,6 +31,7 @@ interface Agent {
   maxReplies: number;
   proactive: boolean;
   commentRepliesPerDay: number;
+  askPhone: boolean;
 }
 
 interface Message {
@@ -107,6 +108,7 @@ function blankAgent(accountId: string, questions: string[]): Agent {
     maxReplies: 8,
     proactive: false,
     commentRepliesPerDay: 20,
+    askPhone: true,
   };
 }
 
@@ -343,6 +345,7 @@ export default function SdrPage() {
           maxReplies: agent.maxReplies,
           proactive: agent.proactive,
           commentRepliesPerDay: agent.commentRepliesPerDay,
+          askPhone: agent.askPhone,
         }),
       });
       const payload = await res.json();
@@ -378,6 +381,7 @@ export default function SdrPage() {
             guidelines: agent.guidelines,
             ...savedQuestions(agent),
             handoffMessage: agent.handoffMessage,
+            askPhone: agent.askPhone,
           },
           maxReplies: agent.maxReplies,
           history,
@@ -501,6 +505,24 @@ export default function SdrPage() {
                   checked={agent.proactive}
                   disabled={!canManage}
                   onChange={(event) => edit({ proactive: event.target.checked })}
+                />
+                <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
+              <div>
+                <p className="text-sm font-semibold">{t("Ask for WhatsApp")}</p>
+                <p className="mt-0.5 text-xs text-muted">{t("Before handing over, asks for the lead's number to send to the seller and the CRM.")}</p>
+              </div>
+              <label className="inline-flex shrink-0 cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  aria-label={t("Ask for WhatsApp")}
+                  checked={agent.askPhone}
+                  disabled={!canManage}
+                  onChange={(event) => edit({ askPhone: event.target.checked })}
                 />
                 <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
               </label>

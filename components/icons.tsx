@@ -51,6 +51,15 @@ export const GearIcon = (p: IconProps) => (
 export const PlugIcon = (p: IconProps) => (
   <Icon {...p}><path d="M9 3v5M15 3v5" /><path d="M6 8h12v3a6 6 0 0 1-12 0V8Z" /><path d="M12 17v4" /></Icon>
 );
+export const TargetIcon = (p: IconProps) => (
+  <Icon {...p}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><A d="M12 12h.01" /></Icon>
+);
+export const FunnelIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M3.5 4.5h17l-6.5 8v6l-4 1.5v-7.5l-6.5-8Z" /><A d="M7 8.5h10" /></Icon>
+);
+export const BulbIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M9 17.5h6" /><path d="M10 20.5h4" /><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3.5Z" /><A d="M12 8v3" /></Icon>
+);
 export const PulseIcon = (p: IconProps) => (
   <Icon {...p}><path d="M2 12h4l3-8" /><A d="m9 4 4 16" /><path d="m13 20 3-8h6" /></Icon>
 );

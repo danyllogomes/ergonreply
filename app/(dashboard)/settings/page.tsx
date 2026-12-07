@@ -8,6 +8,9 @@ import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import { AccountSettings, type Account } from "@/components/account-settings";
 import { MetaAppSettings } from "@/components/meta-app-settings";
 import { ConnectInstagramButton } from "@/components/connect-instagram";
+import { CrmSettings } from "@/components/crm-settings";
+import { AdsSettings } from "@/components/ads-settings";
+import { BusinessSettings } from "@/components/business-settings";
 
 interface SettingsData {
   workspace: {
@@ -54,6 +57,8 @@ interface WorkspaceMembersData {
 const TABS = [
   ["general", "General"],
   ["instagram", "Instagram"],
+  ["integrations", "Integrations"],
+  ["business", "Business"],
   ["team", "Team"],
   ["ai", "Artificial intelligence"],
   ["usage", "Usage"],
@@ -76,6 +81,8 @@ export default function SettingsPage() {
     const params = new URLSearchParams(window.location.search);
     const asked = TABS.find(([id]) => id === params.get("tab"))?.[0];
     const fromConnect = params.has("instagram") || params.has("zernio");
+    // Back from the Facebook login of the ad accounts.
+    const fromAds = params.has("adsLogin") || params.has("ads");
     Promise.all([
       fetch("/api/dashboard/stats").then((res) => res.json()),
       fetch("/api/workspace/members").then((res) => res.json()),
@@ -87,7 +94,7 @@ export default function SettingsPage() {
         if (accountPayload.success) setAccount(accountPayload.data);
         const noInstagram =
           statsPayload.success && !statsPayload.data?.instagramAccounts?.length;
-        setTab(asked ?? (fromConnect || noInstagram ? "instagram" : "general"));
+        setTab(asked ?? (fromAds ? "integrations" : fromConnect || noInstagram ? "instagram" : "general"));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -369,6 +376,22 @@ export default function SettingsPage() {
           </section>
 
           {account && <AccountSettings part="users" account={account} />}
+        </div>
+      )}
+
+      {tab === "integrations" && (
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <CrmSettings />
+          <AdsSettings instagramAccounts={accounts} />
+        </div>
+      )}
+
+      {tab === "business" && (
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <BusinessSettings
+            instagramAccounts={accounts}
+            canManage={membersData?.currentUserRole === "OWNER" || membersData?.currentUserRole === "ADMIN"}
+          />
         </div>
       )}
 

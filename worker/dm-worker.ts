@@ -4,9 +4,13 @@ import { reconcileComments } from "@/lib/polling/comment-reconciler";
 import { attachPendingNextReels } from "@/lib/automation/attach-next-reel";
 import { runProactiveSweep } from "@/lib/sdr/proactive";
 import { classifyPendingContacts } from "@/lib/engagement/intent";
+import { createIntegrationsWorker } from "@/lib/queue/integrations";
+import { syncDueAdAccounts } from "@/lib/ads/sync";
 import os from "node:os";
 
 const worker = createDMWorker();
+// The CRM, Meta's ads and Conversions APIs.
+const integrations = createIntegrationsWorker();
 const startedAt = new Date().toISOString();
 const HEARTBEAT_INTERVAL_MS = 30_000;
 // Polling safety net for comments that webhooks miss. Runs in the worker because
@@ -63,6 +67,14 @@ async function poll() {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[DM Worker] Reading conversations failed:", message);
   }
+  // Connected ad accounts are read again every few hours.
+  try {
+    const queued = await syncDueAdAccounts();
+    if (queued > 0) console.log("[DM Worker] Ad accounts to read:", queued);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[DM Worker] Ad account sync failed:", message);
+  }
 }
 
 // Kick off one sweep shortly after boot, then on a fixed interval.
@@ -74,6 +86,7 @@ async function shutdown(signal: string) {
   clearInterval(heartbeatTimer);
   clearInterval(pollTimer);
   await worker.close();
+  await integrations.close();
   process.exit(0);
 }
 

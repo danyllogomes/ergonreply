@@ -18,6 +18,8 @@ export interface SdrSettings {
   /** Tap-to-answer options for each question, in the same order. */
   questionOptions?: unknown;
   handoffMessage: string | null;
+  /** Ask for the lead's WhatsApp before handing them over. */
+  askPhone?: boolean;
 }
 
 /** Instagram's limits for quick replies. */
@@ -79,6 +81,7 @@ const turnSchema = z.object({
   answers: z.array(z.object({ question: z.string().max(200), answer: z.string().max(300) })).max(12),
   topic: z.number().int().min(0).max(MAX_TOPICS),
   asking: z.number().int().min(0).max(12),
+  phone: z.string().max(40),
 });
 
 export type SdrTurn = z.infer<typeof turnSchema> & {
@@ -145,7 +148,8 @@ The business may list the products or topics it handles, each with a line on whe
 - When the lead has not said what they want, ask, rather than guess a topic.
 
 summary: one or two sentences for the seller, in the lead's language: who this is and where they stand.
-answers: each qualifying question the lead has answered so far, with their answer in a few words.`;
+answers: each qualifying question the lead has answered so far, with their answer in a few words.
+phone: the lead's phone or WhatsApp number exactly as they wrote it, when they gave one at any point in the conversation; otherwise an empty string.`;
 
 async function askTurn({
   workspaceId,
@@ -234,7 +238,11 @@ ${quote(settings.guidelines || "(none given)", 2500)}
 ${topicBlock}Qualifying questions:
 ${questions}
 
-Handoff message to use when the lead is qualified:
+${
+      settings.askPhone
+        ? "Before handing a qualified lead over, ask for their WhatsApp number so the seller can reach them, unless they already gave it. Ask once, as its own question, after the qualifying questions. If they would rather not give it, respect that and hand over anyway.\n\n"
+        : ""
+    }Handoff message to use when the lead is qualified:
 ${quote(inUse?.handoffMessage || settings.handoffMessage || "(none given: write a short one)", 500)}
 
 You can send ${repliesLeft} more message${repliesLeft === 1 ? "" : "s"} in this conversation. ${

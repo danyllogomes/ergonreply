@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/db/client';
 import { getDMQueue, MESSAGE_JOB_NAME, POSTBACK_JOB_NAME } from '@/lib/queue/client';
-import { parseCommentEvents, parseMessageEvents, parsePostbackEvents, parseReadEvents, parseShareEvents } from '@/lib/meta/webhook';
+import { parseAdReferrals, parseCommentEvents, parseMessageEvents, parsePostbackEvents, parseReadEvents, parseShareEvents } from '@/lib/meta/webhook';
 import { recordInteraction } from '@/lib/engagement/record';
+import { recordAdOrigin } from '@/lib/leads/origin';
 import { bumpInboxVersion } from '@/lib/meta/cache';
 import { Prisma, type InstagramProvider } from '@/app/generated/prisma/client';
 
@@ -58,6 +59,8 @@ export async function processInstagramWebhook({ payload: incoming, provider, wor
           commenterName: event.commenterName,
           mediaId: event.mediaId,
           originalMediaId: event.originalMediaId,
+          adId: event.adId,
+          adTitle: event.adTitle,
           source: "WEBHOOK",
         },
         {
@@ -71,6 +74,17 @@ export async function processInstagramWebhook({ payload: incoming, provider, wor
           data: { workspaceId: account.workspaceId },
         });
       }
+    }
+
+    // A conversation opened from an ad or an ig.me link: remember which, before
+    // the message itself is handled, so the lead is credited to it.
+    for (const referral of parseAdReferrals(payload as Parameters<typeof parseAdReferrals>[0])) {
+      if (!accountMap.has(referral.instagramAccountId)) continue;
+      await recordAdOrigin({
+        instagramId: referral.instagramAccountId,
+        igUserId: referral.senderId,
+        origin: { adId: referral.adId, ref: referral.ref, title: referral.title, mediaUrl: referral.mediaUrl },
+      });
     }
 
     // Button taps from opening DMs → deliver the reveal message.

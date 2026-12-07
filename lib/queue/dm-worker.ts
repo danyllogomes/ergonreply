@@ -410,6 +410,7 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     externalId: commentId,
     text: commentText,
     mediaId: originalMediaId ?? mediaId,
+    ad: job.data.adId ? { adId: job.data.adId, title: job.data.adTitle } : undefined,
   });
 
   const automations = await prisma.automation.findMany({

@@ -7,6 +7,8 @@ import {
 } from "@/lib/instagram/provider";
 import { isSampleAccount } from "@/lib/instagram/sample-data";
 import { rememberButtons } from "@/lib/inbox/sent-buttons";
+import { notifyCrm } from "@/lib/crm/outbound";
+import { setLeadStage } from "@/lib/leads/stage";
 import { nextSdrTurn, type SdrMoment, type SdrTurnMessage } from "./agent";
 import { conversationBrief } from "./brief";
 import { decideResume } from "./resume";
@@ -180,6 +182,7 @@ export async function writeSdrReply(
         status: turn.status === "ACTIVE" && previousStatus ? previousStatus : turn.status,
       },
     });
+    await afterTurn(agent.instagramAccountId, conversation.igUserId, previousStatus ?? conversation.status, turn);
     return;
   }
 
@@ -202,11 +205,45 @@ export async function writeSdrReply(
       topicId: topics[turn.topic - 1]?.id ?? null,
     },
   });
+  await afterTurn(agent.instagramAccountId, conversation.igUserId, previousStatus ?? conversation.status, turn);
 
   const problem = await deliverSdrMessage(reply.id);
   // A message nobody was waiting for that did not go out needs no person.
   if (problem && moment === "reply") {
     await prisma.sdrConversation.update({ where: { id: conversationId }, data: { status: "NEEDS_HUMAN" } });
+  }
+}
+
+/**
+ * What a turn means for the lead outside the conversation: the phone they
+ * gave, a qualified lead, a lead that needs a person. The CRM hears of the
+ * last two. Never throws.
+ */
+async function afterTurn(
+  instagramAccountId: string,
+  igUserId: string,
+  before: string,
+  turn: { status: string; phone: string },
+): Promise<void> {
+  try {
+    const contact = await prisma.contact.findUnique({
+      where: { instagramAccountId_igUserId: { instagramAccountId, igUserId } },
+      select: { id: true, phone: true },
+    });
+    if (!contact) return;
+    const phone = turn.phone.trim();
+    if (phone && phone.replace(/\D/g, "").length >= 8 && phone !== contact.phone) {
+      await prisma.contact.update({ where: { id: contact.id }, data: { phone } });
+    }
+    if (turn.status === before) return;
+    if (turn.status === "QUALIFIED") {
+      await setLeadStage(contact.id, "QUALIFIED");
+      await notifyCrm(contact.id, "QUALIFIED");
+    } else if (turn.status === "NEEDS_HUMAN") {
+      await notifyCrm(contact.id, "NEEDS_HUMAN");
+    }
+  } catch (error) {
+    console.error("[sdr] could not record what the turn means for the lead", error);
   }
 }
 

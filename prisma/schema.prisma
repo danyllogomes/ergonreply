@@ -95,6 +95,10 @@ model Workspace {
   contacts          Contact[]
   sdrAgents         SdrAgent[]
   sdrConversations  SdrConversation[]
+  crmIntegration    CrmIntegration?
+  crmDeliveries     CrmDelivery[]
+  adAccounts        AdAccountLink[]
+  adLoginSessions   AdLoginSession[]
 
   @@index([ownerId])
 }
@@ -183,6 +187,8 @@ model InstagramAccount {
   followerSnapshots FollowerSnapshot[]
   contacts    Contact[]
   sdrAgent    SdrAgent?
+  businessNumbers BusinessNumbers?
+  adAccounts  AdAccountLink[]
 
   @@index([workspaceId])
 }
@@ -508,13 +514,35 @@ model Contact {
   intentAt           DateTime?
   firstSeenAt        DateTime @default(now())
   lastSeenAt         DateTime @default(now())
+  /// WhatsApp number the lead gave the SDR.
+  phone              String?
+  /// Where the lead stands: NEW | QUALIFIED | IN_CRM | NEGOTIATING | WON | LOST.
+  /// The SDR moves it up to QUALIFIED, a delivery to the CRM to IN_CRM, and
+  /// the CRM (or a person) decides the rest.
+  stage              String   @default("NEW")
+  stageAt            DateTime?
+  /// What the sale was worth, in the account's currency, when it was won.
+  dealValue          Float?
+  lostReason         String?
+  /// The first ad that brought them: a click to Direct, or a comment on an ad.
+  adId               String?
+  adTitle            String?
+  adMediaUrl         String?
+  /// The ref of the ad or ig.me link, when the advertiser set one.
+  adRef              String?
+  adAt               DateTime?
+  crmSentAt          DateTime?
 
   workspace        Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   instagramAccount InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
   events           ContactEvent[]
+  crmDeliveries    CrmDelivery[]
+  conversions      ConversionEvent[]
 
   @@unique([instagramAccountId, igUserId])
   @@index([workspaceId, lastSeenAt])
+  @@index([instagramAccountId, adId])
+  @@index([workspaceId, stage])
 }
 
 /// One interaction, kept so a retried job never counts twice.
@@ -531,6 +559,8 @@ model ContactEvent {
   // "image" | "video" | "audio" | "file" | "sticker" | "link" | "unsupported".
   // A share alone is not a sign of interest, so it is told apart from text.
   attachment String?
+  /// The ad the comment was left on, or the ad the message came from.
+  adId       String?
   createdAt  DateTime @default(now())
 
   contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
@@ -566,6 +596,8 @@ model SdrAgent {
   // Ceiling of private replies to comments per day, so the SDR never uses up
   // what the account's campaigns need.
   commentRepliesPerDay Int     @default(20)
+  // Ask for the lead's WhatsApp before handing them over.
+  askPhone             Boolean @default(true)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -665,4 +697,234 @@ model MessageMedia {
   messageId String   @id
   data      Json
   createdAt DateTime @default(now())
+}
+
+/// The workspace's CRM: where qualified leads are sent, and the key the CRM
+/// uses to tell Tessera what became of them.
+model CrmIntegration {
+  id          String   @id @default(cuid())
+  workspaceId String   @unique
+  enabled     Boolean  @default(false)
+  /// Where leads are posted. Empty: nothing is sent, only received.
+  outboundUrl String   @default("")
+  /// When to send: QUALIFIED | NEEDS_HUMAN | NEW.
+  sendOn      String[] @default(["QUALIFIED", "NEEDS_HUMAN"])
+  /// Signs what is sent and authenticates what comes back. Encrypted.
+  secret      String
+  /// Looks the integration up from the return address without decrypting.
+  keyHash     String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+/// One lead sent to the CRM, or one update received from it.
+model CrmDelivery {
+  id          String   @id @default(cuid())
+  workspaceId String
+  contactId   String?
+  /// OUT | IN
+  direction   String
+  event       String
+  ok          Boolean
+  httpStatus  Int?
+  payload     Json
+  response    String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contact   Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}
+
+/// What a sale is worth to the business behind one Instagram account. Filled
+/// in by the team or by the client through a link, with no login.
+model BusinessNumbers {
+  id                 String   @id @default(cuid())
+  instagramAccountId String   @unique
+  averageTicket      Float?
+  /// Profit margin, in percent of the ticket.
+  marginPct          Float?
+  /// What they accept paying in ads to win one client.
+  maxCostPerClient   Float?
+  currency           String   @default("BRL")
+  /// The client's link to fill these in, and the link to the results.
+  numbersSlug        String   @unique
+  resultsSlug        String   @unique
+  /// Meta's dataset for the Conversions API, and its token when it is not the
+  /// account's own. Encrypted.
+  datasetId          String?
+  datasetToken       String?
+  conversionsEnabled Boolean  @default(false)
+  updatedBy          String?
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+
+  instagramAccount InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+}
+
+/// An event sent to Meta's Conversions API, kept so it is sent once.
+model ConversionEvent {
+  id        String   @id @default(cuid())
+  contactId String
+  eventName String
+  ok        Boolean
+  error     String?
+  createdAt DateTime @default(now())
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, eventName])
+}
+
+/// A Facebook login that granted access to ad accounts, waiting for the
+/// person to pick which ones to connect. Expires after 30 minutes.
+model AdLoginSession {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  accessToken String
+  expiresAt   DateTime
+  accounts    Json
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+/// A Meta ad account connected to the workspace.
+model AdAccountLink {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  /// The Instagram account the ads are for, when known.
+  instagramAccountId String?
+  /// "act_<id>"
+  adAccountId        String
+  name               String
+  currency           String    @default("BRL")
+  timezone           String?
+  accessToken        String
+  tokenExpiresAt     DateTime?
+  connectedById      String?
+  /// RECOMMEND: only recommends. APPROVE: each action waits for a click.
+  /// AUTO: acts by itself within the limits below.
+  mode               String    @default("RECOMMEND")
+  /// The most the account may spend a day, summing its active daily budgets.
+  dailySpendCap      Float?
+  /// The most a budget may grow in a day, in percent.
+  maxIncreasePct     Int       @default(20)
+  /// Campaigns the automatic mode may change. Empty: none.
+  autoCampaignIds    String[]  @default([])
+  syncedAt           DateTime?
+  syncError          String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instagramAccount InstagramAccount? @relation(fields: [instagramAccountId], references: [id], onDelete: SetNull)
+  objects          AdObject[]
+  insights         AdInsightDay[]
+  recommendations  AdRecommendation[]
+  actions          AdAction[]
+
+  @@unique([workspaceId, adAccountId])
+}
+
+/// A campaign, ad set or ad, as Meta last described it.
+model AdObject {
+  id              String   @id
+  linkId          String
+  /// campaign | adset | ad
+  level           String
+  name            String
+  campaignId      String?
+  adsetId         String?
+  status          String
+  effectiveStatus String?
+  objective       String?
+  destinationType String?
+  /// In the account's currency (Meta counts in cents; converted on sync).
+  dailyBudget     Float?
+  lifetimeBudget  Float?
+  thumbnailUrl    String?
+  instagramMediaId String?
+  updatedAt       DateTime @updatedAt
+
+  link AdAccountLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, level])
+}
+
+/// One ad's numbers for one day.
+model AdInsightDay {
+  id            String   @id @default(cuid())
+  linkId        String
+  adId          String
+  /// YYYY-MM-DD in the ad account's time zone.
+  date          String
+  spend         Float    @default(0)
+  impressions   Int      @default(0)
+  reach         Int      @default(0)
+  frequency     Float    @default(0)
+  clicks        Int      @default(0)
+  linkClicks    Int      @default(0)
+  conversations Int      @default(0)
+  leads         Int      @default(0)
+
+  link AdAccountLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([adId, date])
+  @@index([linkId, date])
+}
+
+/// Something Tessera suggests doing with a campaign, ad set or ad.
+model AdRecommendation {
+  id          String    @id @default(cuid())
+  linkId      String
+  /// One open recommendation per object and kind.
+  key         String    @unique
+  objectId    String
+  level       String
+  /// PAUSE | NO_RESULTS | SCALE | REDUCE | FATIGUE | DUPLICATE
+  kind        String
+  /// What applying it does: PAUSE | BUDGET_UP | BUDGET_DOWN | DUPLICATE, or
+  /// null when it is advice only.
+  action      String?
+  params      Json?
+  evidence    Json
+  /// OPEN | APPLIED | DISMISSED | EXPIRED
+  status      String    @default("OPEN")
+  createdAt   DateTime  @default(now())
+  decidedAt   DateTime?
+
+  link    AdAccountLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  actions AdAction[]
+
+  @@index([linkId, status])
+}
+
+/// A change Tessera made to an ad account, and how to undo it.
+model AdAction {
+  id               String    @id @default(cuid())
+  linkId           String
+  recommendationId String?
+  objectId         String
+  objectName       String?
+  action           String
+  before           Json
+  after            Json
+  /// "user:<id>" or "auto"
+  actor            String
+  /// DONE | FAILED | UNDONE
+  status           String
+  error            String?
+  undoUntil        DateTime?
+  undoneAt         DateTime?
+  createdAt        DateTime  @default(now())
+
+  link           AdAccountLink     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  recommendation AdRecommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+
+  @@index([linkId, createdAt])
 }

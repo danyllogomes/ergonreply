@@ -23,6 +23,8 @@ export interface SdrThread {
   topic: string | null;
   /** Why the SDR's latest reply did not reach the lead, when it did not. */
   sendError: string | null;
+  /** Where the lead stands, their WhatsApp and the ad that brought them. */
+  lead: { stage: string; phone: string | null; ad: string | null; crmSentAt: string | null } | null;
 }
 
 async function thread(workspaceId: string, accountId: string, igUserId: string): Promise<SdrThread | null> {
@@ -40,6 +42,13 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
   });
   if (!conversation) return null;
   const last = conversation.messages[0];
+  const contact = await prisma.contact.findUnique({
+    where: { instagramAccountId_igUserId: { instagramAccountId: accountId, igUserId } },
+    select: { stage: true, phone: true, adId: true, adTitle: true, crmSentAt: true },
+  });
+  const adName = contact?.adId
+    ? (await prisma.adObject.findUnique({ where: { id: contact.adId }, select: { name: true } }))?.name ?? contact.adTitle ?? contact.adId
+    : null;
   return {
     id: conversation.id,
     status: conversation.status,
@@ -51,6 +60,9 @@ async function thread(workspaceId: string, accountId: string, igUserId: string):
     maxReplies: conversation.agent.maxReplies,
     topic: conversation.topic?.name ?? null,
     sendError: last?.status === "FAILED" ? (last.error ?? "send failed") : null,
+    lead: contact
+      ? { stage: contact.stage, phone: contact.phone, ad: adName, crmSentAt: contact.crmSentAt?.toISOString() ?? null }
+      : null,
   };
 }
 

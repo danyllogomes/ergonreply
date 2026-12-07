@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db/client";
+import { notifyCrm } from "@/lib/crm/outbound";
+import { recordAdOrigin, type AdOrigin } from "@/lib/leads/origin";
 
 /**
  * Note that someone commented or sent a message. Safe to call from a job that
@@ -15,6 +17,7 @@ export async function recordInteraction({
   text,
   mediaId,
   attachment,
+  ad,
 }: {
   /** The account's Instagram id, as it arrives in webhooks. */
   instagramId: string;
@@ -29,6 +32,8 @@ export async function recordInteraction({
   mediaId?: string | null;
   /** What a message carried instead of text: "reel", "post", "image"... */
   attachment?: string | null;
+  /** The ad a comment was left on. */
+  ad?: AdOrigin;
 }): Promise<void> {
   try {
     const account = await prisma.instagramAccount.findFirst({
@@ -51,17 +56,21 @@ export async function recordInteraction({
       select: { id: true },
     });
     const added = await prisma.contactEvent.createMany({
-      data: [{ contactId: contact.id, kind, externalId, text: text?.trim().slice(0, 500) || null, mediaId: mediaId ?? null, attachment: attachment ?? null }],
+      data: [{ contactId: contact.id, kind, externalId, text: text?.trim().slice(0, 500) || null, mediaId: mediaId ?? null, attachment: attachment ?? null, adId: ad?.adId ?? null }],
       skipDuplicates: true,
     });
     if (added.count === 0) return;
-    await prisma.contact.update({
+    const updated = await prisma.contact.update({
       where: { id: contact.id },
       data: {
         lastSeenAt: now,
         ...(kind === "comment" ? { comments: { increment: 1 } } : { messages: { increment: 1 } }),
       },
+      select: { messages: true },
     });
+    if (ad?.adId) await recordAdOrigin({ instagramId, igUserId, origin: ad });
+    // Their first direct message: a new conversation, which the CRM may want.
+    if (kind === "message" && updated.messages === 1) await notifyCrm(contact.id, "NEW");
   } catch (error) {
     console.error("[engagement] could not record interaction", error);
   }

@@ -98,6 +98,7 @@ const saveSchema = z.object({
   maxReplies: z.number().int().min(1).max(20),
   proactive: z.boolean().default(false),
   commentRepliesPerDay: z.number().int().min(0).max(200).default(20),
+  askPhone: z.boolean().default(true),
 });
 
 /** Save the agent of one account. Workspace admins only. */

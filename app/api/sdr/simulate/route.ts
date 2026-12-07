@@ -15,6 +15,7 @@ const schema = z.object({
     questions: z.array(z.string().max(200)).max(8),
     questionOptions: z.array(z.array(z.string().max(40)).max(13)).max(8).optional(),
     handoffMessage: z.string().max(500).nullable(),
+    askPhone: z.boolean().optional(),
   }),
   maxReplies: z.number().int().min(1).max(20),
   history: z

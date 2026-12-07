@@ -22,6 +22,9 @@ import {
   ListIcon,
   MegaphoneIcon,
   PulseIcon,
+  TargetIcon,
+  FunnelIcon,
+  BulbIcon,
 } from "@/components/icons";
 
 const navGroups = [
@@ -30,6 +33,14 @@ const navGroups = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
       { label: "Overview", href: "/overview", icon: ChartIcon },
+    ],
+  },
+  {
+    label: "Results",
+    items: [
+      { label: "Ads", href: "/ads", icon: TargetIcon },
+      { label: "Leads", href: "/leads", icon: FunnelIcon },
+      { label: "What works", href: "/learnings", icon: BulbIcon },
     ],
   },
   {

@@ -45,6 +45,56 @@ export interface WebhookCommentEvent {
    * matching has to consider it as well as mediaId.
    */
   originalMediaId?: string;
+  /** The ad the comment was left on, when it was one. */
+  adId?: string;
+  adTitle?: string;
+}
+
+interface WebhookReferral {
+  ref?: string;
+  ad_id?: string;
+  source?: string;
+  type?: string;
+  ads_context_data?: { ad_title?: string; photo_url?: string; video_url?: string; post_id?: string };
+}
+
+export interface WebhookAdReferral {
+  instagramAccountId: string;
+  senderId: string;
+  adId?: string;
+  ref?: string;
+  title?: string;
+  mediaUrl?: string;
+}
+
+/**
+ * Where a conversation came from: an ad that opens Direct (with the ad's id
+ * and title) or an ig.me link carrying a ref.
+ */
+export function parseAdReferrals(payload: WebhookPayload): WebhookAdReferral[] {
+  const found: WebhookAdReferral[] = [];
+  if (payload.object !== "instagram") return found;
+  for (const entry of payload.entry ?? []) {
+    for (const messaging of entry.messaging ?? []) {
+      if (messaging.message?.is_echo) continue;
+      const referral = messaging.message?.referral ?? messaging.referral;
+      const senderId = messaging.sender?.id;
+      const accountId = entry.id ?? messaging.recipient?.id;
+      if (!referral || !senderId || !accountId || senderId === accountId) continue;
+      const adId = referral.ad_id ? String(referral.ad_id) : undefined;
+      if (!adId && !referral.ref) continue;
+      const context = referral.ads_context_data;
+      found.push({
+        instagramAccountId: accountId,
+        senderId,
+        adId,
+        ref: referral.ref || undefined,
+        title: context?.ad_title || undefined,
+        mediaUrl: context?.photo_url || context?.video_url || undefined,
+      });
+    }
+  }
+  return found;
 }
 
 interface WebhookEntry {
@@ -66,6 +116,7 @@ interface WebhookEntry {
         // media id, and this points back to the post it was boosted from.
         original_media_id?: string;
         ad_id?: string;
+        ad_title?: string;
         media_product_type?: string;
       };
       media_id?: string;
@@ -75,6 +126,8 @@ interface WebhookEntry {
     sender?: { id?: string };
     recipient?: { id?: string };
     postback?: { mid?: string; title?: string; payload?: string };
+    // An ig.me link with a ref opened in an existing conversation.
+    referral?: WebhookReferral;
     read?: { watermark?: number; seq?: number };
     message?: {
       mid?: string;
@@ -83,6 +136,9 @@ interface WebhookEntry {
       is_deleted?: boolean;
       is_unsupported?: boolean;
       attachments?: Array<{ type?: string; payload?: { url?: string; title?: string } }>;
+      // The first message after a click on an ad that opens Direct, or on an
+      // ig.me link with a ref.
+      referral?: WebhookReferral;
     };
   }>;
 }
@@ -215,6 +271,8 @@ export function parseCommentEvents(payload: WebhookPayload): WebhookCommentEvent
         commenterName: value.from?.username,
         mediaId,
         originalMediaId,
+        adId: value?.media?.ad_id ? String(value.media.ad_id) : undefined,
+        adTitle: value?.media?.ad_title || undefined,
       });
     }
   }
