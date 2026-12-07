@@ -26,8 +26,38 @@ export default function AccountMenu({
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([]);
+  const [currentWorkspaceId, setCurrentWorkspaceId] = useState<string | null>(null);
+  const [switching, setSwitching] = useState(false);
   const displayName = account.name?.trim() || account.email.split("@")[0];
   const initial = displayName.charAt(0) || "E";
+
+  // The workspaces to switch between load when the card first opens.
+  useEffect(() => {
+    if (!open || workspaces.length) return;
+    fetch("/api/workspaces")
+      .then((res) => res.json())
+      .then((payload) => {
+        if (!payload.success) return;
+        setWorkspaces(payload.data.workspaces);
+        setCurrentWorkspaceId(payload.data.currentWorkspaceId);
+      })
+      .catch(() => undefined);
+  }, [open, workspaces.length]);
+
+  async function switchWorkspace(workspaceId: string) {
+    setSwitching(true);
+    const res = await fetch("/api/workspaces", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspaceId }),
+    });
+    if (res.ok) {
+      window.location.assign("/dashboard");
+    } else {
+      setSwitching(false);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -66,12 +96,30 @@ export default function AccountMenu({
           <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">{t("Workspace")}</dt>
-              <dd className="truncate font-medium text-foreground">{account.workspaceName}</dd>
+              <dd className="min-w-0 truncate font-medium text-foreground">
+                {workspaces.length > 1 ? (
+                  <select
+                    aria-label={t("Switch workspace")}
+                    value={currentWorkspaceId ?? ""}
+                    disabled={switching}
+                    onChange={(event) => switchWorkspace(event.target.value)}
+                    className="max-w-[11rem] truncate rounded-md border border-border bg-surface px-1.5 py-1 text-right text-xs font-medium text-foreground hover:border-border-hover disabled:opacity-60"
+                  >
+                    {workspaces.map((workspace) => (
+                      <option key={workspace.id} value={workspace.id}>
+                        {workspace.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  account.workspaceName
+                )}
+              </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">{t("Access")}</dt>
               <dd className="font-medium text-foreground">
-                {account.isAdmin ? t("Administrator") : t("Member")}
+                {account.isAdmin ? t("Super admin") : t("Member")}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">

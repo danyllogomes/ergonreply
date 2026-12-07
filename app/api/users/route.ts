@@ -26,6 +26,8 @@ const createSchema = z.object({
   role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER"),
 });
 
+const deleteSchema = z.object({ userId: z.string().min(1) });
+
 const resetSchema = z.object({
   userId: z.string().min(1),
   password: passwordSchema,
@@ -52,13 +54,20 @@ async function listUsers() {
         take: 1,
         select: { role: true, workspace: { select: { name: true } } },
       },
+      ownedWorkspaces: {
+        select: { name: true, _count: { select: { members: true } } },
+      },
     },
   });
 
-  return users.map(({ workspaceMembers, ...user }) => ({
+  return users.map(({ workspaceMembers, ownedWorkspaces, ...user }) => ({
     ...user,
     workspaceName: workspaceMembers[0]?.workspace.name ?? null,
     role: workspaceMembers[0]?.role ?? null,
+    // Workspaces nobody else is in: deleting the user deletes them too.
+    soleWorkspaces: ownedWorkspaces
+      .filter((workspace) => workspace._count.members <= 1)
+      .map((workspace) => workspace.name),
   }));
 }
 
@@ -145,4 +154,71 @@ export async function PATCH(request: NextRequest) {
   }
 
   return NextResponse.json({ success: true });
+}
+
+/**
+ * Deletes a user. A workspace they own passes to its longest-standing other
+ * member (an admin first); a workspace with nobody else in it is deleted with
+ * everything in it.
+ */
+export async function DELETE(request: NextRequest) {
+  const adminId = await getCurrentAdminUserId();
+  if (!adminId) return unauthorized();
+
+  const parsed = deleteSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { success: false, error: "invalid" },
+      { status: 400 }
+    );
+  }
+  const { userId } = parsed.data;
+  if (userId === adminId) {
+    return NextResponse.json(
+      { success: false, error: "self" },
+      { status: 400 }
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      ownedWorkspaces: {
+        select: {
+          id: true,
+          members: {
+            where: { userId: { not: userId } },
+            orderBy: { createdAt: "asc" },
+            select: { id: true, userId: true, role: true },
+          },
+        },
+      },
+    },
+  });
+  if (!user) {
+    return NextResponse.json(
+      { success: false, error: "not_found" },
+      { status: 404 }
+    );
+  }
+
+  await prisma.$transaction(async (tx) => {
+    for (const workspace of user.ownedWorkspaces) {
+      const heir =
+        workspace.members.find((member) => member.role === "ADMIN") ??
+        workspace.members[0];
+      if (!heir) continue;
+      await tx.workspace.update({
+        where: { id: workspace.id },
+        data: { ownerId: heir.userId },
+      });
+      await tx.workspaceMember.update({
+        where: { id: heir.id },
+        data: { role: "OWNER" },
+      });
+    }
+    await tx.user.delete({ where: { id: userId } });
+  });
+
+  return NextResponse.json({ success: true, data: { users: await listUsers() } });
 }

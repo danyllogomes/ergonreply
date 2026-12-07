@@ -18,6 +18,7 @@ import {
   verifyOAuthState,
 } from "@/lib/meta/oauth";
 import { canManageWorkspace } from "@/lib/workspace-access";
+import { getWorkspaceAccess } from "@/lib/workspace";
 
 /**
  * Every way a connection can end without an account is written to the
@@ -71,12 +72,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${baseUrl}/login`);
   }
 
-  const membership = await prisma.workspaceMember.findFirst({
-    where: {
-      workspaceId: state.workspaceId,
-      userId: session.user.id,
-    },
-  });
+  const membership = await getWorkspaceAccess(session.user.id, state.workspaceId);
 
   if (!membership || !canManageWorkspace(membership.role)) {
     await record(state.workspaceId, "forbidden");

@@ -1221,5 +1221,16 @@
   "Where the person goes": "Куда добавить человека",
   "Reconnect your account to grant it. Likes and comments show in the meantime.": "Переподключите аккаунт, чтобы выдать разрешение. Пока что показываем лайки и комментарии.",
   "All DMs": "Все",
-  "All campaigns": "Все"
+  "All campaigns": "Все",
+  "Delete {user}? Their workspace {workspaces} and everything in it (Instagram, campaigns, contacts) will be deleted too. This cannot be undone.": "Удалить {user}? Рабочее пространство {workspaces} и всё в нём (Instagram, кампании, контакты) тоже будут удалены. Это нельзя отменить.",
+  "Delete {user}? They lose access right away. This cannot be undone.": "Удалить {user}? Доступ пропадёт сразу. Это нельзя отменить.",
+  "User deleted.": "Пользователь удалён.",
+  "Could not delete user.": "Не удалось удалить пользователя.",
+  "Only instance administrators can create and delete users, reset passwords and open any workspace.": "Только суперадминистраторы могут создавать и удалять пользователей, сбрасывать пароли и открывать любое рабочее пространство.",
+  "Deleting...": "Удаление...",
+  "Remove {member} from this workspace?": "Убрать {member} из этого рабочего пространства?",
+  "Could not remove this member.": "Не удалось убрать участника.",
+  "Switch workspace": "Сменить рабочее пространство",
+  "Super admin": "Суперадмин",
+  "Unavailable": "Недоступно"
 }

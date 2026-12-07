@@ -1221,5 +1221,16 @@
   "Where the person goes": "此人加入的位置",
   "Reconnect your account to grant it. Likes and comments show in the meantime.": "重新連結帳號以授予權限。在此之前，會先顯示按讚和留言。",
   "All DMs": "全部",
-  "All campaigns": "全部"
+  "All campaigns": "全部",
+  "Delete {user}? Their workspace {workspaces} and everything in it (Instagram, campaigns, contacts) will be deleted too. This cannot be undone.": "要刪除 {user} 嗎？其工作區 {workspaces} 及其中所有內容（Instagram、自動回覆活動、聯絡人）也會一併刪除，且無法復原。",
+  "Delete {user}? They lose access right away. This cannot be undone.": "要刪除 {user} 嗎？對方會立即失去存取權，且無法復原。",
+  "User deleted.": "已刪除使用者。",
+  "Could not delete user.": "無法刪除使用者。",
+  "Only instance administrators can create and delete users, reset passwords and open any workspace.": "只有超級管理員可以建立和刪除使用者、重設密碼，以及進入任何工作區。",
+  "Deleting...": "刪除中...",
+  "Remove {member} from this workspace?": "要將 {member} 從此工作區移除嗎？",
+  "Could not remove this member.": "無法移除此成員。",
+  "Switch workspace": "切換工作區",
+  "Super admin": "超級管理員",
+  "Unavailable": "暫不可用"
 }

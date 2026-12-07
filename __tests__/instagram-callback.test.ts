@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 const { mockPrisma, mockExchange } = vi.hoisted(() => ({
   mockPrisma: {
-    workspaceMember: { findFirst: vi.fn() },
+    workspaceMember: { findUnique: vi.fn() },
     instagramAccount: {
       findUnique: vi.fn(),
       updateMany: vi.fn(),
@@ -55,7 +55,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("NEXTAUTH_URL", "https://app.test");
-  mockPrisma.workspaceMember.findFirst.mockResolvedValue({ role: "OWNER" });
+  mockPrisma.workspaceMember.findUnique.mockResolvedValue({ role: "OWNER", workspace: {} });
   mockPrisma.instagramAccount.findUnique.mockResolvedValue(null);
   mockPrisma.operationalEvent.create.mockResolvedValue({});
 });

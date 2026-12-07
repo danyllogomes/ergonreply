@@ -20,6 +20,7 @@ interface ManagedUser {
   isAdmin: boolean;
   workspaceName: string | null;
   role: "OWNER" | "ADMIN" | "MEMBER" | null;
+  soleWorkspaces: string[];
 }
 
 // The app's field and button look (globals.css, .app-theme). results-ui keeps
@@ -117,7 +118,7 @@ function OwnPassword({ account }: { account: Account }) {
   );
 }
 
-function UserAdministration() {
+function UserAdministration({ selfEmail }: { selfEmail: string | null }) {
   const { t, label } = useI18n();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [email, setEmail] = useState("");
@@ -171,6 +172,27 @@ function UserAdministration() {
     setBusy(null);
   }
 
+  async function deleteUser(user: ManagedUser) {
+    const who = user.name ?? user.email ?? "";
+    const message = user.soleWorkspaces.length
+      ? t("Delete {user}? Their workspace {workspaces} and everything in it (Instagram, campaigns, contacts) will be deleted too. This cannot be undone.", {
+          user: who,
+          workspaces: user.soleWorkspaces.join(", "),
+        })
+      : t("Delete {user}? They lose access right away. This cannot be undone.", { user: who });
+    if (!confirm(message)) return;
+    setNotice(null);
+    setBusy(`delete:${user.id}`);
+    const payload = await send("/api/users", "DELETE", { userId: user.id });
+    if (payload.success) {
+      setUsers(payload.data.users);
+      setNotice(t("User deleted."));
+    } else {
+      alert(t("Could not delete user."));
+    }
+    setBusy(null);
+  }
+
   async function submitReset(event: React.FormEvent, userId: string) {
     event.preventDefault();
     setResetError(false);
@@ -194,7 +216,7 @@ function UserAdministration() {
     <section className="panel p-5 sm:p-6">
       <h2 className="panel-title">{t("Users")}</h2>
       <p className="mt-1 mb-6 text-sm text-muted">
-        {t("Only instance administrators can create users and reset passwords.")}
+        {t("Only instance administrators can create and delete users, reset passwords and open any workspace.")}
       </p>
 
       <div className="space-y-3">
@@ -215,17 +237,29 @@ function UserAdministration() {
                   {user.role ? ` · ${label(user.role)}` : ""}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setResetting(resetting === user.id ? null : user.id);
-                  setResetPassword("");
-                  setResetError(false);
-                }}
-                className={quietButtonClass}
-              >
-                {t("Reset password")}
-              </button>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetting(resetting === user.id ? null : user.id);
+                    setResetPassword("");
+                    setResetError(false);
+                  }}
+                  className={quietButtonClass}
+                >
+                  {t("Reset password")}
+                </button>
+                {user.email !== selfEmail && (
+                  <button
+                    type="button"
+                    onClick={() => deleteUser(user)}
+                    disabled={busy === `delete:${user.id}`}
+                    className={`${quietButtonClass} text-error hover:bg-error/5`}
+                  >
+                    {busy === `delete:${user.id}` ? t("Deleting...") : t("Delete")}
+                  </button>
+                )}
+              </div>
             </div>
 
             {resetting === user.id && (
@@ -433,5 +467,5 @@ function ClaudeKey() {
 export function AccountSettings({ part, account }: { part: "account" | "users" | "ai"; account: Account }) {
   if (part === "account") return <OwnPassword account={account} />;
   if (!account.isAdmin) return null;
-  return part === "users" ? <UserAdministration /> : <ClaudeKey />;
+  return part === "users" ? <UserAdministration selfEmail={account.email} /> : <ClaudeKey />;
 }

@@ -132,6 +132,19 @@ export default function SettingsPage() {
     window.location.reload();
   }
 
+  async function removeMember(memberId: string, who: string) {
+    if (!confirm(t("Remove {member} from this workspace?", { member: who }))) return;
+    setBusy(`member:${memberId}`);
+    const res = await fetch("/api/workspace/members", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId }),
+    });
+    if (!res.ok) alert(t("Could not remove this member."));
+    await refreshMembers();
+    setBusy(null);
+  }
+
   async function removeInvitation(invitationId: string) {
     setBusy(`invite:${invitationId}`);
     await fetch("/api/workspace/members", {
@@ -155,6 +168,9 @@ export default function SettingsPage() {
   const accounts = data?.instagramAccounts ?? [];
   // The AI key is set by platform admins only.
   const tabs = TABS.filter(([id]) => id !== "ai" || account?.isAdmin);
+  const canManageTeam =
+    membersData?.currentUserRole === "OWNER" ||
+    membersData?.currentUserRole === "ADMIN";
   return (
     <div className="space-y-6">
       {/* Surfaces the ?instagram= code the OAuth routes redirect back with.
@@ -326,9 +342,28 @@ export default function SettingsPage() {
                     </p>
                     <p className="text-xs text-muted">{member.user.email}</p>
                   </div>
-                  <span className="tag shrink-0 text-muted">
-                    {label(member.role)}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="tag text-muted">
+                      {label(member.role)}
+                    </span>
+                    {canManageTeam &&
+                      member.role !== "OWNER" &&
+                      member.user.email !== account?.email && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeMember(
+                              member.id,
+                              member.user.name ?? member.user.email ?? "",
+                            )
+                          }
+                          disabled={busy === `member:${member.id}`}
+                          className="btn btn-secondary h-8 px-3 text-xs text-error hover:bg-error/5"
+                        >
+                          {t("Remove")}
+                        </button>
+                      )}
+                  </div>
                 </div>
               ))}
             </div>

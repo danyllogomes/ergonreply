@@ -1221,5 +1221,16 @@
   "Where the person goes": "Para onde a pessoa vai",
   "Reconnect your account to grant it. Likes and comments show in the meantime.": "Reconecte a conta para dar a permissão. Enquanto isso, mostramos curtidas e comentários.",
   "All DMs": "Todas",
-  "All campaigns": "Todas"
+  "All campaigns": "Todas",
+  "Delete {user}? Their workspace {workspaces} and everything in it (Instagram, campaigns, contacts) will be deleted too. This cannot be undone.": "Excluir {user}? O workspace {workspaces} e tudo que há nele (Instagram, campanhas, contatos) também serão apagados. Não dá para desfazer.",
+  "Delete {user}? They lose access right away. This cannot be undone.": "Excluir {user}? A pessoa perde o acesso na hora. Não dá para desfazer.",
+  "User deleted.": "Usuário excluído.",
+  "Could not delete user.": "Não foi possível excluir o usuário.",
+  "Only instance administrators can create and delete users, reset passwords and open any workspace.": "Só superadmins podem criar e excluir usuários, redefinir senhas e entrar em qualquer workspace.",
+  "Deleting...": "Excluindo...",
+  "Remove {member} from this workspace?": "Remover {member} deste workspace?",
+  "Could not remove this member.": "Não foi possível remover este membro.",
+  "Switch workspace": "Trocar de workspace",
+  "Super admin": "Superadmin",
+  "Unavailable": "Indisponível"
 }

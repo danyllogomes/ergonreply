@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { StaticMessageKey } from "@/lib/i18n";
 import {
   ChartIcon,
   FlameIcon,
@@ -30,7 +31,14 @@ import {
   PlugIcon,
 } from "@/components/icons";
 
-const navGroups = [
+type NavGroup = {
+  label: StaticMessageKey;
+  /** Still being built: the group shows, marked unavailable, and does not open. */
+  unavailable?: boolean;
+  items: { label: StaticMessageKey; href: string; icon: typeof HomeIcon }[];
+};
+
+const navGroups: NavGroup[] = [
   {
     label: "Summary",
     items: [
@@ -40,6 +48,7 @@ const navGroups = [
   },
   {
     label: "Results",
+    unavailable: true,
     items: [
       { label: "Ads", href: "/ads", icon: TargetIcon },
       { label: "Leads", href: "/leads", icon: FunnelIcon },
@@ -191,6 +200,14 @@ export default function Sidebar({
             const groupId = `nav-group-${index}`;
             // A closed group with unread conversations still says so.
             const closedUnread = !open && group.items.some((item) => item.href === "/inbox") && unread > 0;
+            if (group.unavailable) {
+              return (
+                <div key={index} aria-disabled="true" className={`flex h-8 cursor-not-allowed items-center gap-2 px-3 text-xs font-medium text-muted/60 ${rail}`}>
+                  <span className="flex-1 text-left">{t(group.label)}</span>
+                  <span className="rounded-md bg-stone px-1.5 py-0.5 text-[10px] font-medium text-muted">{t("Unavailable")}</span>
+                </div>
+              );
+            }
             return (
             <div key={index} className={`space-y-0.5 ${open ? "pb-3" : ""}`}>
               <button
