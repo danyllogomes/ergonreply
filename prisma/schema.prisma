@@ -931,3 +931,19 @@ model AdAction {
 
   @@index([linkId, createdAt])
 }
+
+// What the instance administrators are told about. `kind` says what happened,
+// e.g. "results_interest" when someone asks to buy the Results agents. Who and
+// where are copied in, so the note survives the user or workspace being deleted.
+model AdminNotification {
+  id            String    @id @default(cuid())
+  kind          String
+  userId        String?
+  userEmail     String?
+  workspaceId   String?
+  workspaceName String?
+  readAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([createdAt])
+}

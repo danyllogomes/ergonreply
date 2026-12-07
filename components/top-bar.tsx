@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { BackIcon, MenuIcon } from "@/components/icons";
 import Link from "next/link";
 import { AccountSyncBadge } from "@/components/account-sync-badge";
+import { AdminNotifications } from "@/components/admin-notifications";
 
 const pageTitles: Record<string, StaticMessageKey> = {
   "/dashboard": "Dashboard",
@@ -51,6 +52,8 @@ interface TopBarProps {
   instagramUsername: string | null;
   instagramAccountCount: number;
   isAgency: boolean;
+  /** Instance administrator: sees the notifications bell. */
+  isAdmin: boolean;
 }
 
 export default function TopBar({
@@ -58,6 +61,7 @@ export default function TopBar({
   instagramUsername,
   instagramAccountCount,
   isAgency,
+  isAdmin,
 }: TopBarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -112,15 +116,18 @@ export default function TopBar({
         </div>
       </div>
 
-      {instagramAccountCount > 0 ? (
-        <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} canAddAccount={isAgency} />
-      ) : (
-        <ConnectInstagramButton className="btn btn-primary h-9 shrink-0">
-          {/* Full label needs more room than a 360px header has to spare. */}
-          <span className="sm:hidden">{t("Connect")}</span>
-          <span className="hidden sm:inline">{t("Connect Instagram")}</span>
-        </ConnectInstagramButton>
-      )}
+      <div className="flex shrink-0 items-center gap-2">
+        {isAdmin && <AdminNotifications />}
+        {instagramAccountCount > 0 ? (
+          <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} canAddAccount={isAgency} />
+        ) : (
+          <ConnectInstagramButton className="btn btn-primary h-9 shrink-0">
+            {/* Full label needs more room than a 360px header has to spare. */}
+            <span className="sm:hidden">{t("Connect")}</span>
+            <span className="hidden sm:inline">{t("Connect Instagram")}</span>
+          </ConnectInstagramButton>
+        )}
+      </div>
     </header>
   );
 }

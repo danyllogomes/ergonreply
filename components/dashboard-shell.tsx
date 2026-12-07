@@ -74,6 +74,7 @@ export default function DashboardShell({
           instagramUsername={instagramUsername}
           instagramAccountCount={instagramAccountCount}
           isAgency={isAgency}
+          isAdmin={account.isAdmin}
         />
 
         {/* overflow-x-hidden: enabling vertical scrolling makes the browser

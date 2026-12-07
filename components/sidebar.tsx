@@ -130,6 +130,17 @@ export default function Sidebar({
 }: SidebarProps) {
   // The rail only exists on large screens; the phone drawer always shows labels.
   const rail = collapsed ? "lg:hidden" : "";
+  // "I want to buy" under the unavailable Results group tells the administrators.
+  const [interest, setInterest] = useState<"idle" | "sending" | "sent">("idle");
+  async function askToBuy() {
+    setInterest("sending");
+    const res = await fetch("/api/interest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feature: "results" }),
+    }).catch(() => null);
+    setInterest(res?.ok ? "sent" : "idle");
+  }
   const { t } = useI18n();
   const pathname = usePathname();
   const groupsRaw = useSyncExternalStore(
@@ -207,18 +218,32 @@ export default function Sidebar({
                 <div key={index} tabIndex={0} aria-disabled="true" aria-describedby={`${groupId}-soon`} className={`group/soon rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${rail}`}>
                   <div className="flex h-8 cursor-not-allowed items-center gap-2 px-3 text-xs font-medium text-muted/60">
                     <span className="flex-1 text-left">{t(group.label)}</span>
-                    <span className="rounded-md bg-stone px-1.5 py-0.5 text-[10px] font-medium text-muted group-hover/soon:bg-accent group-hover/soon:text-on-accent group-focus/soon:bg-accent group-focus/soon:text-on-accent">{t("Unavailable")}</span>
+                    <span className="rounded-md bg-stone px-1.5 py-0.5 text-[10px] font-medium text-muted group-hover/soon:bg-accent group-hover/soon:text-on-accent group-focus-within/soon:bg-accent group-focus-within/soon:text-on-accent">{t("Unavailable")}</span>
                   </div>
-                  <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out group-hover/soon:grid-rows-[1fr] group-focus/soon:grid-rows-[1fr]">
+                  <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out group-hover/soon:grid-rows-[1fr] group-focus-within/soon:grid-rows-[1fr]">
                     <div className="overflow-hidden">
                       <div id={`${groupId}-soon`} role="note" className="mx-1 mb-2 mt-1 rounded-[10px] border border-accent/30 bg-accent/5 p-3">
                         <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                           <SparkIcon className="h-4 w-4 shrink-0 text-accent" />
                           {t("AI agents, coming soon")}
                         </p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                          {t("Intelligent agents that analyse your campaigns, find what converts and recalibrate them on their own, so every campaign keeps improving without you.")}
+                        <p className="mt-1 text-xs leading-relaxed text-muted">
+                          {t("AI agents that analyse and recalibrate your campaigns on their own.")}
                         </p>
+                        {interest === "sent" ? (
+                          <p className="mt-2.5 text-xs font-medium text-success" role="status">
+                            {t("Request sent. We will get in touch.")}
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={askToBuy}
+                            disabled={interest === "sending"}
+                            className="btn btn-primary mt-2.5 h-8 w-full text-xs"
+                          >
+                            {interest === "sending" ? t("Sending...") : t("I want to buy")}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

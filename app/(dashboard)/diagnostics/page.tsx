@@ -3,6 +3,7 @@
 import { Paged } from "@/components/pagination";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
+import { translateOperationalMessage } from "@/lib/i18n/operational-messages";
 import { useEffect, useState } from "react";
 import StatusBadge from "@/components/status-badge";
 import StatCard from "@/components/stat-card";
@@ -281,7 +282,7 @@ export default function DiagnosticsPage() {
               {rows.map((event) => (
                 <div key={event.id} className="border-b border-border pb-3 last:border-0">
                   <p className="text-sm font-semibold text-foreground">
-                    {event.message}
+                    {translateOperationalMessage(event.message, t)}
                   </p>
                   <p className="mt-1 text-xs text-muted">
                     {formatDate(event.createdAt, locale)}
@@ -308,7 +309,7 @@ export default function DiagnosticsPage() {
                 <p className="text-xs font-semibold text-muted">
                   {SOURCE_LABEL[event.source.toUpperCase()] ? t(SOURCE_LABEL[event.source.toUpperCase()]) : event.source.toLowerCase()}
                 </p>
-                <p className="text-sm text-foreground">{event.message}</p>
+                <p className="text-sm text-foreground">{translateOperationalMessage(event.message, t)}</p>
                 <p className="text-xs text-muted">{formatDate(event.createdAt, locale)}</p>
               </div>
             ))}
