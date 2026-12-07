@@ -2,7 +2,13 @@ import { createHmac, timingSafeEqual } from "crypto";
 
 export function verifyWebhookSignature(
   payload: string,
-  signature: string | null
+  signature: string | null,
+  // The secrets of the app the webhook belongs to: the platform's by default,
+  // an agency's own app at that agency's webhook address.
+  appSecrets: Array<string | undefined> = [
+    process.env.FACEBOOK_APP_SECRET,
+    process.env.INSTAGRAM_APP_SECRET,
+  ]
 ): boolean {
   if (!signature) return false;
 
@@ -10,10 +16,7 @@ export function verifyWebhookSignature(
   // Facebook-Login apps use the Facebook app secret. Both belong to the same
   // app, so accept a signature that matches either — this avoids a config
   // guess about which key Meta uses for a given app type.
-  const secrets = [
-    process.env.FACEBOOK_APP_SECRET,
-    process.env.INSTAGRAM_APP_SECRET,
-  ].filter((s): s is string => Boolean(s));
+  const secrets = appSecrets.filter((s): s is string => Boolean(s));
 
   if (secrets.length === 0) {
     throw new Error(

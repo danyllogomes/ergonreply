@@ -7,6 +7,7 @@ import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import { AccountSettings, type Account } from "@/components/account-settings";
 import { MetaAppSettings } from "@/components/meta-app-settings";
+import { AgencyMetaApp } from "@/components/agency-meta-app";
 import { ConnectInstagramButton } from "@/components/connect-instagram";
 import { CrmSettings } from "@/components/crm-settings";
 import { AdsSettings } from "@/components/ads-settings";
@@ -26,7 +27,7 @@ interface SettingsData {
   } | null;
   instagramAccounts: Array<
     AccountOption & {
-      provider?: "META" | "ZERNIO";
+      provider?: "META";
       tokenExpiresAt: string | null;
       webhookSubscribed: boolean;
     }
@@ -80,7 +81,7 @@ export default function SettingsPage() {
     // Coming back from connecting Instagram, or asked for a tab by link.
     const params = new URLSearchParams(window.location.search);
     const asked = TABS.find(([id]) => id === params.get("tab"))?.[0];
-    const fromConnect = params.has("instagram") || params.has("zernio");
+    const fromConnect = params.has("instagram");
     // Back from the Facebook login of the ad accounts.
     const fromAds = params.has("adsLogin") || params.has("ads");
     Promise.all([
@@ -281,18 +282,10 @@ export default function SettingsPage() {
                         @{account.username}
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        {account.provider === "ZERNIO" ? (
-                          t("Connected via Zernio")
-                        ) : (
-                          <>
-                            {t("Token expires")}{" "}
-                            {account.tokenExpiresAt
-                              ? new Date(
-                                  account.tokenExpiresAt,
-                                ).toLocaleDateString(locale)
-                              : t("not available")}
-                          </>
-                        )}{" "}
+                        {t("Token expires")}{" "}
+                        {account.tokenExpiresAt
+                          ? new Date(account.tokenExpiresAt).toLocaleDateString(locale)
+                          : t("not available")}{" "}
                         ·{" "}
                         {account.webhookSubscribed
                           ? t("Webhook ready")
@@ -320,7 +313,8 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <MetaAppSettings />
+          <AgencyMetaApp />
+          <MetaAppSettings title={t("Tessera's Meta app")} />
         </div>
       )}
 

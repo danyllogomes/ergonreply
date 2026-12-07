@@ -98,7 +98,7 @@ export interface OverviewResponse {
     interactions: number;
   };
   posts: OverviewPost[];
-  provider?: "META" | "ZERNIO";
+  provider?: string;
   limitations?: string[];
 }
 
@@ -151,8 +151,7 @@ export async function GET(request: NextRequest) {
     // The oldest post read is still inside the period: older ones were not reached.
     const oldest = allMedia.at(-1);
     const truncated =
-      (allMedia.length >= MAX_POSTS && Boolean(oldest) && dayKey(new Date(oldest!.timestamp)) > period.from) ||
-      (account.provider === "ZERNIO" && allMedia.length >= 25);
+      allMedia.length >= MAX_POSTS && Boolean(oldest) && dayKey(new Date(oldest!.timestamp)) > period.from;
 
     // Likes and comments come free with basic media fields. Views / reach /
     // saved / shares require the insights permission, so fetch them per media
@@ -278,13 +277,7 @@ export async function GET(request: NextRequest) {
       daily,
       dailyReach,
       provider: account.provider,
-      limitations:
-        account.provider === "ZERNIO"
-          ? [
-              "Post reporting covers the 25 most recent Instagram posts.",
-              "Insights and follower history require the Zernio Analytics add-on and reflect its last sync. Missing metrics remain unavailable.",
-            ]
-          : [],
+      limitations: [],
       truncated,
       // With no post in the period nothing was asked, so nothing is missing.
       insightsAvailable: !permissionDenied && (insightsAvailable || media.length === 0),

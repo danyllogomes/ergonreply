@@ -1103,11 +1103,14 @@ export async function getFollowerCountSeries(
 // Instagram Login only: exchanges the short-lived token from the OAuth code for
 // a 60-day one. A Unified login code already yields the final token.
 export async function getLongLivedToken(
-  shortLivedToken: string
+  shortLivedToken: string,
+  // The secret of the app that issued the token: the platform's unless an
+  // agency connected through its own.
+  appSecret: string = requireEnv("INSTAGRAM_APP_SECRET")
 ): Promise<{ accessToken: string; expiresIn: number }> {
   const url = new URL(`${instagramGraphBase(shortLivedToken)}/access_token`);
   url.searchParams.set("grant_type", "ig_exchange_token");
-  url.searchParams.set("client_secret", requireEnv("INSTAGRAM_APP_SECRET"));
+  url.searchParams.set("client_secret", appSecret);
   url.searchParams.set("access_token", shortLivedToken);
 
   const response = await fetch(url.toString());

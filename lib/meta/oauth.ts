@@ -8,9 +8,22 @@ import {
 import {
   getEncryptionKeyHex,
   getMetaGraphApiVersion,
-  isUnifiedLogin,
   requireEnv,
 } from "@/lib/env";
+import type { MetaApp } from "@/lib/meta/workspace-app";
+
+// The app's values without importing workspace-app (it imports this file).
+function appValue(app: MetaApp, name: keyof MetaApp["values"]): string {
+  const value = app.values[name];
+  if (!value) {
+    throw new Error(
+      app.own
+        ? `The agency's Meta app is missing ${name}. Fill it in under Settings > Instagram.`
+        : `Missing required environment variable: ${name}`
+    );
+  }
+  return value;
+}
 
 // Instagram API with Instagram Login authorizes on www.instagram.com. The old
 // api.instagram.com/oauth/authorize host belonged to the retired Basic Display
@@ -92,15 +105,15 @@ export function verifyOAuthState(state: string | null): OAuthStatePayload | null
   }
 }
 
-export function getAuthorizationUrl(redirectUri: string, state: string): string {
-  if (isUnifiedLogin()) {
+export function getAuthorizationUrl(redirectUri: string, state: string, app: MetaApp): string {
+  if (app.unified) {
     // The login configuration carries the permissions and the asset picker,
     // so there is no scope parameter here. prompt=login offers both the
     // Instagram and the Facebook login, even to someone already signed in to
     // Facebook in this browser.
     const params = new URLSearchParams({
-      client_id: requireEnv("META_APP_ID"),
-      config_id: requireEnv("META_LOGIN_CONFIG_ID"),
+      client_id: appValue(app, "META_APP_ID"),
+      config_id: appValue(app, "META_LOGIN_CONFIG_ID"),
       redirect_uri: redirectUri,
       response_type: "code",
       prompt: "login",
@@ -110,7 +123,7 @@ export function getAuthorizationUrl(redirectUri: string, state: string): string 
   }
 
   const params = new URLSearchParams({
-    client_id: requireEnv("INSTAGRAM_APP_ID"),
+    client_id: appValue(app, "INSTAGRAM_APP_ID"),
     redirect_uri: redirectUri,
     scope:
       "instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments,instagram_business_manage_insights",
@@ -123,17 +136,18 @@ export function getAuthorizationUrl(redirectUri: string, state: string): string 
 
 export async function exchangeCodeForToken(
   code: string,
-  redirectUri: string
+  redirectUri: string,
+  app: MetaApp
 ): Promise<{ accessToken: string; userId: string }> {
-  if (isUnifiedLogin()) {
+  if (app.unified) {
     // Returns the final token: a business system user token for the client's
     // portfolio. It names no Instagram account; the callback lists the
     // accounts the client assigned to it.
     const url = new URL(
       `https://graph.facebook.com/${getMetaGraphApiVersion()}/oauth/access_token`
     );
-    url.searchParams.set("client_id", requireEnv("META_APP_ID"));
-    url.searchParams.set("client_secret", requireEnv("FACEBOOK_APP_SECRET"));
+    url.searchParams.set("client_id", appValue(app, "META_APP_ID"));
+    url.searchParams.set("client_secret", appValue(app, "FACEBOOK_APP_SECRET"));
     url.searchParams.set("redirect_uri", redirectUri);
     url.searchParams.set("code", code);
     const response = await fetch(url.toString());
@@ -147,8 +161,8 @@ export async function exchangeCodeForToken(
   }
 
   const body = new URLSearchParams({
-    client_id: requireEnv("INSTAGRAM_APP_ID"),
-    client_secret: requireEnv("INSTAGRAM_APP_SECRET"),
+    client_id: appValue(app, "INSTAGRAM_APP_ID"),
+    client_secret: appValue(app, "INSTAGRAM_APP_SECRET"),
     grant_type: "authorization_code",
     redirect_uri: redirectUri,
     code,

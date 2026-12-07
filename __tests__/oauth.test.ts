@@ -89,18 +89,19 @@ describe("OAuth state and token encryption", () => {
 
 describe("authorization URL", () => {
   it("uses Instagram Login when no login configuration is set", () => {
-    vi.stubEnv("INSTAGRAM_APP_ID", "123");
-    vi.stubEnv("META_LOGIN_CONFIG_ID", "");
-    const url = new URL(getAuthorizationUrl("https://app.test/cb", "s"));
+    const app = { own: false, unified: false, values: { INSTAGRAM_APP_ID: "123" } };
+    const url = new URL(getAuthorizationUrl("https://app.test/cb", "s", app));
     expect(url.origin).toBe("https://www.instagram.com");
     expect(url.searchParams.get("scope")).toContain("instagram_business_basic");
   });
 
   it("uses the Facebook dialog with config_id under Unified login", () => {
-    vi.stubEnv("INSTAGRAM_APP_ID", "123");
-    vi.stubEnv("META_APP_ID", "789");
-    vi.stubEnv("META_LOGIN_CONFIG_ID", "456");
-    const url = new URL(getAuthorizationUrl("https://app.test/cb", "s"));
+    const app = {
+      own: false,
+      unified: true,
+      values: { INSTAGRAM_APP_ID: "123", META_APP_ID: "789", META_LOGIN_CONFIG_ID: "456" },
+    };
+    const url = new URL(getAuthorizationUrl("https://app.test/cb", "s", app));
     expect(url.origin).toBe("https://www.facebook.com");
     expect(url.pathname).toBe("/dialog/oauth");
     expect(url.searchParams.get("config_id")).toBe("456");
@@ -110,5 +111,16 @@ describe("authorization URL", () => {
     expect(url.searchParams.get("response_type")).toBe("code");
     expect(url.searchParams.get("state")).toBe("s");
     expect(url.searchParams.has("scope")).toBe(false);
+  });
+
+  it("uses an agency's own app when it brings one", () => {
+    const app = { own: true, unified: false, values: { INSTAGRAM_APP_ID: "555" } };
+    const url = new URL(getAuthorizationUrl("https://app.test/cb", "s", app));
+    expect(url.searchParams.get("client_id")).toBe("555");
+  });
+
+  it("names the agency's settings when its own app misses a value", () => {
+    const app = { own: true, unified: true, values: { META_APP_ID: "1" } };
+    expect(() => getAuthorizationUrl("https://app.test/cb", "s", app)).toThrow(/agency's Meta app/);
   });
 });

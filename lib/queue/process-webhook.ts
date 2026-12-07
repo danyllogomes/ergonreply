@@ -9,12 +9,18 @@ import { Prisma, type InstagramProvider } from '@/app/generated/prisma/client';
 const OPENING_DM_READ_FALLBACK_DELAY_MS = 5 * 60 * 1000;
 type InstagramPayload = Parameters<typeof parseCommentEvents>[0];
 
-export async function processInstagramWebhook({ payload: incoming, provider, workspaceId }: {
-  payload: InstagramPayload; provider: InstagramProvider; workspaceId?: string;
+/**
+ * `ownMetaApp` says which app's webhook the payload came to: the platform's
+ * (false) or an agency's own (true, with its `workspaceId`). Only accounts
+ * connected through that same app are handled, so an app can never speak for
+ * an account another app connected.
+ */
+export async function processInstagramWebhook({ payload: incoming, provider, workspaceId, ownMetaApp = false }: {
+  payload: InstagramPayload; provider: InstagramProvider; workspaceId?: string; ownMetaApp?: boolean;
 }) {
   if (incoming.object !== 'instagram' || !Array.isArray(incoming.entry)) return;
   const accounts = await prisma.instagramAccount.findMany({
-    where: { instagramId: { in: incoming.entry.map(e => e.id) }, provider, ...(workspaceId ? { workspaceId } : {}) },
+    where: { instagramId: { in: incoming.entry.map(e => e.id) }, provider, ownMetaApp, ...(workspaceId ? { workspaceId } : {}) },
     select: { id: true, instagramId: true, workspaceId: true },
   });
   const accountMap = new Map(accounts.map(a => [a.instagramId, a]));

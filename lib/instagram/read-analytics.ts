@@ -1,7 +1,6 @@
 import { metaCached } from "@/lib/meta/cache";
 import * as meta from "@/lib/meta/client";
-import { zernioRequest } from "@/lib/zernio/client";
-import type { InstagramContext, ZernioContext } from "./context";
+import type { InstagramContext } from "./context";
 
 export async function getUserFollowStatus({
   context,
@@ -10,23 +9,10 @@ export async function getUserFollowStatus({
   context: InstagramContext;
   recipientId: string;
 }): Promise<boolean | null> {
-  if (context.provider === "META")
-    return meta.getUserFollowStatus(context, recipientId);
-  try {
-    const result = await zernioRequest<{ isFollower: boolean | null }>({
-      apiKey: context.apiKey,
-      path: `/accounts/${encodeURIComponent(context.accountId)}/follow-status/${encodeURIComponent(recipientId)}?refresh=true`,
-    });
-    return typeof result.isFollower === "boolean" ? result.isFollower : null;
-  } catch {
-    return null;
-  }
+  return meta.getUserFollowStatus(context, recipientId);
 }
 
-/**
- * The handle behind an IGSID. Zernio exposes no equivalent lookup, so a Zernio
- * account gets null and the message renders its fallback, as it does today.
- */
+/** The handle behind an IGSID. */
 export async function getRecipientUsername({
   context,
   recipientId,
@@ -34,9 +20,7 @@ export async function getRecipientUsername({
   context: InstagramContext;
   recipientId: string;
 }): Promise<string | null> {
-  if (context.provider === "META")
-    return meta.getUserUsername(context, recipientId);
-  return null;
+  return meta.getUserUsername(context, recipientId);
 }
 
 export async function getMediaInsights({
@@ -48,40 +32,7 @@ export async function getMediaInsights({
   mediaId: string;
   metrics: string[];
 }): Promise<meta.InstagramMediaInsights> {
-  if (context.provider === "META")
-    return meta.getMediaInsights(context, mediaId, metrics);
-  const result = await zernioRequest<{
-    platformAnalytics?: {
-      platformPostId: string;
-      accountId: string;
-      analytics?: Record<string, unknown>;
-    }[];
-  }>({
-    apiKey: context.apiKey,
-    path: `/analytics?postId=${encodeURIComponent(mediaId)}&accountId=${encodeURIComponent(context.accountId)}&platform=instagram`,
-  });
-  const analytics = result.platformAnalytics?.find(
-    (p) => p.accountId === context.accountId && p.platformPostId === mediaId
-  )?.analytics;
-  if (!analytics?.lastUpdated)
-    throw new meta.PermissionError(
-      "Zernio analytics have not synced for this post"
-    );
-  const values: meta.InstagramMediaInsights = {};
-  const mapping = {
-    views: "views",
-    reach: "reach",
-    likes: "likes",
-    comments: "comments",
-    saved: "saves",
-    shares: "shares",
-  } as const;
-  for (const [metric, source] of Object.entries(mapping)) {
-    const value = analytics[source];
-    if (metrics.includes(metric) && typeof value === "number")
-      values[metric as keyof meta.InstagramMediaInsights] = value;
-  }
-  return values;
+  return meta.getMediaInsights(context, mediaId, metrics);
 }
 
 export async function getFollowerCountSeries({
@@ -91,9 +42,7 @@ export async function getFollowerCountSeries({
   context: InstagramContext;
   igUserId: string;
 }): Promise<meta.FollowerCountPoint[] | null> {
-  if (context.provider === "META")
-    return meta.getFollowerCountSeries(context, igUserId);
-  return null;
+  return meta.getFollowerCountSeries(context, igUserId);
 }
 
 export async function getDailyReachSeries({
@@ -105,38 +54,8 @@ export async function getDailyReachSeries({
   igUserId: string;
   range?: { from: string; to: string };
 }): Promise<meta.DailyReachPoint[] | null> {
-  if (context.provider !== "META") return null;
   // A day's reach barely moves once it is over: an hour of reuse is plenty.
   return metaCached(`reach:${igUserId}:${range?.from ?? "30"}:${range?.to ?? "now"}`, 3600, () =>
     meta.getDailyReachSeries(context, igUserId, range),
   );
-}
-
-export async function getZernioFollowerSnapshots(context: ZernioContext) {
-  const until = new Date().toISOString().slice(0, 10);
-  const since = new Date(Date.now() - 90 * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-  const query = new URLSearchParams({
-    accountId: context.accountId,
-    metrics: "follower_count",
-    metricType: "time_series",
-    since,
-    until,
-  });
-  const result = await zernioRequest<{
-    accountId: string;
-    metrics: {
-      follower_count?: { values?: { date: string; value: number }[] };
-    };
-  }>({
-    apiKey: context.apiKey,
-    path: `/analytics/instagram/follower-history?${query}`,
-  });
-  if (result.accountId !== context.accountId)
-    throw new Error("Unexpected Zernio follower account");
-  return (result.metrics.follower_count?.values ?? []).map((p) => ({
-    date: p.date,
-    followers: p.value,
-  }));
 }

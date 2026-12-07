@@ -34,10 +34,17 @@ const SECRETS: FieldName[] = ["INSTAGRAM_APP_SECRET", "FACEBOOK_APP_SECRET"];
 export function MetaAppSettings({
   embedded = false,
   onReady,
+  endpoint = "/api/instagram/app",
+  title,
+  onRemoved,
 }: {
   /** Inside the Connect Instagram dialog: no panel around it, no heading. */
   embedded?: boolean;
   onReady?: () => void;
+  /** Where the details are read and saved: the platform's app by default, or an agency's own. */
+  endpoint?: string;
+  title?: string;
+  onRemoved?: () => void;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -63,13 +70,13 @@ export function MetaAppSettings({
   }
 
   useEffect(() => {
-    fetch("/api/instagram/app")
+    fetch(endpoint)
       .then((res) => res.json())
       .then((payload) => {
         if (payload.success && payload.data.admin) adopt(payload.data);
       })
       .catch(() => undefined);
-  }, []);
+  }, [endpoint]);
 
   if (!status) return null;
 
@@ -91,7 +98,7 @@ export function MetaAppSettings({
     setNote(null);
     const body: Record<string, string> = { login };
     for (const field of fields) body[field.name] = (values[field.name] ?? "").trim();
-    const res = await fetch("/api/instagram/app", {
+    const res = await fetch(endpoint, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -120,10 +127,13 @@ export function MetaAppSettings({
     if (!confirm(t("Remove the saved Meta app details? New Instagram connections stop working until they are saved again."))) return;
     setBusy(true);
     setNote(null);
-    const res = await fetch("/api/instagram/app", { method: "DELETE" });
+    const res = await fetch(endpoint, { method: "DELETE" });
     const payload = await res.json().catch(() => ({ success: false }));
     setBusy(false);
-    if (payload.success) adopt(payload.data);
+    if (payload.success) {
+      adopt(payload.data);
+      onRemoved?.();
+    }
   }
 
   function copy(text: string) {
@@ -144,7 +154,7 @@ export function MetaAppSettings({
 
   return (
     <section id={embedded ? undefined : "meta-app"} className={embedded ? "" : "panel p-5 sm:p-6"}>
-      {!embedded && <h2 className="panel-title">{t("Meta app")}</h2>}
+      {!embedded && <h2 className="panel-title">{title ?? t("Meta app")}</h2>}
       <p className="mt-1 text-sm text-muted">
         {t("From your app at developers.facebook.com.")}
       </p>

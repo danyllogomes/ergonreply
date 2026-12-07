@@ -5,6 +5,7 @@ import { getBaseUrl } from "@/lib/env";
 import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { metaAppStatus, removeMetaApp, saveMetaApp } from "@/lib/meta/app-settings";
 import { getInstagramAccountLimit } from "@/lib/instagram-accounts";
+import { metaAppReady, workspaceMetaApp } from "@/lib/meta/workspace-app";
 
 const forbidden = () =>
   NextResponse.json({ success: false, error: "forbidden" }, { status: 403 });
@@ -31,6 +32,15 @@ export async function GET() {
   const accountLimitReached = context
     ? (await getInstagramAccountLimit(context.workspaceId)).full
     : false;
+  // An agency on its own app: whether that app is ready, and nothing about
+  // the platform's.
+  const app = context ? await workspaceMetaApp(context.workspaceId) : null;
+  if (app?.own) {
+    return NextResponse.json({
+      success: true,
+      data: { ready: metaAppReady(app), admin: false, ownApp: true, accountLimitReached },
+    });
+  }
   if (await getCurrentAdminUserId()) {
     return NextResponse.json({
       success: true,

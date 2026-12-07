@@ -74,12 +74,7 @@ export async function reconcileComments(): Promise<void> {
       isActive: true,
       // An account with no credentials cannot be read, so sweeping it would
       // only log the same warning every interval.
-      instagramAccount: {
-        OR: [
-          { provider: "META", accessToken: { not: "" } },
-          { provider: "ZERNIO", zernioAccountId: { not: null } },
-        ],
-      },
+      instagramAccount: { accessToken: { not: "" } },
     },
     select: {
       id: true,
@@ -100,10 +95,8 @@ export async function reconcileComments(): Promise<void> {
           instagramId: true,
           username: true,
           accessToken: true,
-          provider: true,
           metaLogin: true,
           workspaceId: true,
-          zernioAccountId: true,
         },
       },
     },
@@ -154,10 +147,8 @@ async function sweepCampaign({
       instagramId: string;
       username: string;
       accessToken: string;
-      provider: "META" | "ZERNIO";
       metaLogin: "INSTAGRAM" | "UNIFIED";
       workspaceId: string;
-      zernioAccountId: string | null;
     };
   };
   sinceMs: number;

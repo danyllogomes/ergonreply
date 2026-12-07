@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { backfillAccount } from "@/lib/engagement/backfill";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
-import { getBaseUrl, isUnifiedLogin, requireEnv } from "@/lib/env";
+import { getBaseUrl } from "@/lib/env";
 import { loadMetaApp } from "@/lib/meta/app-settings";
 import { canConnectInstagramAccount } from "@/lib/instagram-accounts";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/lib/meta/oauth";
 import { canManageWorkspace } from "@/lib/workspace-access";
 import { getWorkspaceAccess } from "@/lib/workspace";
+import { metaAppValue, workspaceMetaApp } from "@/lib/meta/workspace-app";
 
 /**
  * Every way a connection can end without an account is written to the
@@ -81,10 +82,13 @@ export async function GET(request: NextRequest) {
 
   try {
     const redirectUri = `${baseUrl}/api/instagram/callback`;
-    const unifiedLogin = isUnifiedLogin();
+    // The platform's app, or the agency's own when it chose to use one.
+    const app = await workspaceMetaApp(state.workspaceId);
+    const unifiedLogin = app.unified;
     const { accessToken: codeToken } = await exchangeCodeForToken(
       code,
-      redirectUri
+      redirectUri,
+      app
     );
 
     let accessToken: string;
@@ -97,8 +101,8 @@ export async function GET(request: NextRequest) {
       accessToken = codeToken;
       tokenExpiresAt = await getUnifiedTokenExpiry(
         accessToken,
-        requireEnv("META_APP_ID"),
-        requireEnv("FACEBOOK_APP_SECRET")
+        metaAppValue(app, "META_APP_ID"),
+        metaAppValue(app, "FACEBOOK_APP_SECRET")
       ).catch((expiryError) => {
         console.warn("[Instagram Callback] Token expiry unknown:", expiryError);
         return null;
@@ -109,7 +113,10 @@ export async function GET(request: NextRequest) {
       );
     } else {
       // Instagram Login, unchanged: swap for a 60-day token, one account (me).
-      const longLived = await getLongLivedToken(codeToken);
+      const longLived = await getLongLivedToken(
+        codeToken,
+        metaAppValue(app, "INSTAGRAM_APP_SECRET")
+      );
       accessToken = longLived.accessToken;
       tokenExpiresAt = new Date(Date.now() + longLived.expiresIn * 1000);
       accountIds = [undefined];
@@ -166,6 +173,8 @@ export async function GET(request: NextRequest) {
         // Reconnecting an Instagram Login account through Unified login (or
         // back) moves it to the new token's host.
         metaLogin,
+        // Which app issued the token, so its events are taken from that app.
+        ownMetaApp: app.own,
       } as const;
       const existing = await prisma.instagramAccount.findUnique({ where: { instagramId } });
       if (existing) {

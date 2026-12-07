@@ -76,6 +76,10 @@ model Workspace {
   // An agency connects any number of Instagram accounts; any other workspace
   // connects one. Only an instance administrator turns it on.
   isAgency  Boolean  @default(false)
+  // An agency may connect through its own Meta app (encrypted JSON with the
+  // same names as the platform's app settings) instead of the platform's.
+  ownMetaApp         Boolean @default(false)
+  metaAppCredentials String?
   ownerId   String
   owner     User     @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
@@ -167,6 +171,9 @@ model InstagramAccount {
   /// Which Meta setup issued the token, for META accounts. Existing rows are
   /// INSTAGRAM: their tokens only work on graph.instagram.com. UNIFIED tokens
   /// are business system user tokens that only work on graph.facebook.com.
+  // The token came from the workspace's own Meta app (an agency's), not the
+  // platform's: its events arrive at that workspace's webhook address.
+  ownMetaApp        Boolean   @default(false)
   metaLogin         MetaLogin @default(INSTAGRAM)
   zernioAccountId   String?
   accessToken       String

@@ -4,6 +4,9 @@ import { NextRequest } from "next/server";
 const { mockPrisma, mockExchange } = vi.hoisted(() => ({
   mockPrisma: {
     workspaceMember: { findUnique: vi.fn() },
+    // A workspace that is not an agency: the platform's app.
+    workspace: { findUnique: vi.fn(async () => ({ isAgency: false, ownMetaApp: false, metaAppCredentials: null })) },
+    instanceSetting: { findUnique: vi.fn(async () => null) },
     instagramAccount: {
       findUnique: vi.fn(),
       updateMany: vi.fn(),
