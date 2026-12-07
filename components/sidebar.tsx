@@ -110,7 +110,7 @@ export default function Sidebar({
         className={`
           fixed top-0 left-0 z-50 h-dvh w-64 max-w-[85vw] shrink-0 bg-background border-r border-border flex flex-col
           transition-[transform,width] duration-200 ease-out ${collapsed ? "lg:w-[72px]" : ""}
-          lg:h-full lg:translate-x-0 lg:static lg:z-auto
+          lg:h-full lg:translate-x-0 lg:relative lg:z-40
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
