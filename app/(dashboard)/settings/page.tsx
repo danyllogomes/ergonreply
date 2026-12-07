@@ -325,9 +325,12 @@ export default function SettingsPage() {
       )}
 
       {tab === "team" && (
-        <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-8">
           <section className="panel p-5 sm:p-6">
-            <h2 className="panel-title mb-6">{t("Team")}</h2>
+            <h2 className="panel-title">{t("Team")}</h2>
+            <p className="mt-1 mb-4 text-sm text-muted">
+              {t("People who work in the workspace you are in.")}
+            </p>
             <div className="space-y-3">
               {membersData?.members.map((member) => (
                 <div

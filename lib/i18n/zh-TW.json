@@ -1252,5 +1252,10 @@
   "You become its owner. Then add its people under Users, choosing the agency as their workspace.": "你會成為擁有者。之後在「使用者」中新增成員，並選擇此代理商作為工作區。",
   "This workspace connects one Instagram account. You can reconnect the one you have; to connect more, it has to be an agency: ask an administrator.": "此工作區只能連結一個 Instagram 帳號。你可以重新連結現有帳號；若要連結更多，需改為代理商，請聯絡管理員。",
   "Only one Instagram account": "僅限一個 Instagram 帳號",
-  "This workspace connects one Instagram account. To connect more, it has to be an agency: ask an administrator.": "此工作區只能連結一個 Instagram 帳號。若要連結更多，需改為代理商，請聯絡管理員。"
+  "This workspace connects one Instagram account. To connect more, it has to be an agency: ask an administrator.": "此工作區只能連結一個 Instagram 帳號。若要連結更多，需改為代理商，請聯絡管理員。",
+  "Everyone who can sign in, in any workspace.": "所有可登入平台的人，不分工作區。",
+  "New user": "新增使用者",
+  "Platform administration": "平台管理",
+  "Only super admins see this part: every agency, workspace and user of the platform.": "只有超級管理員能看到此區：平台上所有代理商、工作區與使用者。",
+  "People who work in the workspace you are in.": "目前所在工作區的成員。"
 }

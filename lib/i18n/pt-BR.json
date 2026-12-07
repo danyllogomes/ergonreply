@@ -1252,5 +1252,10 @@
   "You become its owner. Then add its people under Users, choosing the agency as their workspace.": "Você vira o proprietário. Depois adicione as pessoas em Usuários, escolhendo a agência como espaço de trabalho.",
   "This workspace connects one Instagram account. You can reconnect the one you have; to connect more, it has to be an agency: ask an administrator.": "Este workspace liga uma conta do Instagram. Você pode reconectar a que já tem; para ligar mais, ele precisa ser uma agência: fale com um administrador.",
   "Only one Instagram account": "Só uma conta do Instagram",
-  "This workspace connects one Instagram account. To connect more, it has to be an agency: ask an administrator.": "Este workspace liga uma conta do Instagram. Para ligar mais, ele precisa ser uma agência: fale com um administrador."
+  "This workspace connects one Instagram account. To connect more, it has to be an agency: ask an administrator.": "Este workspace liga uma conta do Instagram. Para ligar mais, ele precisa ser uma agência: fale com um administrador.",
+  "Everyone who can sign in, in any workspace.": "Todas as pessoas que entram na plataforma, em qualquer workspace.",
+  "New user": "Novo usuário",
+  "Platform administration": "Administração da plataforma",
+  "Only super admins see this part: every agency, workspace and user of the platform.": "Só superadmins veem esta parte: todas as agências, workspaces e usuários da plataforma.",
+  "People who work in the workspace you are in.": "Quem trabalha no workspace em que você está."
 }

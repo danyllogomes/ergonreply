@@ -146,6 +146,7 @@ function UserAdministration({
   const [role, setRole] = useState<"MEMBER" | "ADMIN">("MEMBER");
   const [agencyName, setAgencyName] = useState("");
   const joins = placement !== "own" && placement !== "agency";
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -183,6 +184,7 @@ function UserAdministration({
       setName("");
       setPassword("");
       setAgencyName("");
+      setCreating(false);
       setNotice(t("User created."));
       onWorkspacesChange();
     } else {
@@ -237,12 +239,148 @@ function UserAdministration({
 
   return (
     <section className="panel p-5 sm:p-6">
-      <h2 className="panel-title">{t("Users")}</h2>
-      <p className="mt-1 mb-6 text-sm text-muted">
-        {t("Only instance administrators can create and delete users, reset passwords and open any workspace.")}
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="panel-title">{t("Users")}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {t("Everyone who can sign in, in any workspace.")}
+          </p>
+        </div>
+        {!creating && (
+          <button
+            type="button"
+            onClick={() => {
+              setCreating(true);
+              setNotice(null);
+            }}
+            className="btn btn-primary h-9 shrink-0 px-3 text-sm"
+          >
+            {t("New user")}
+          </button>
+        )}
+      </div>
 
-      <div className="space-y-3">
+      {notice && (
+        <p className="mt-4 text-sm text-success" role="status">
+          {notice}
+        </p>
+      )}
+
+      {creating && (
+        <form
+          onSubmit={createUser}
+          className="mt-5 grid gap-3 rounded-[10px] border border-border bg-background/60 p-4 sm:grid-cols-2"
+        >
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            {t("Email")}
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="off"
+              className={inputClass}
+              required
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            {t("Name (optional)")}
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="off"
+              className={inputClass}
+            />
+          </label>
+          <label className="grid content-start gap-1 text-xs font-medium text-muted">
+            {t("Initial password")}
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              className={inputClass}
+              required
+            />
+            <span className="font-normal">{t("At least 8 characters.")}</span>
+          </label>
+          <label className="grid min-w-0 content-start gap-1 text-xs font-medium text-muted">
+            {t("Workspace")}
+            <Select
+              aria-label={t("Where the person goes")}
+              value={placement}
+              onChange={setPlacement}
+              options={[
+                { value: "mine", label: t("Add to my workspace") },
+                { value: "own", label: t("Separate workspace") },
+                { value: "agency", label: t("New agency") },
+                ...workspaces.map((workspace) => ({
+                  value: workspace.id,
+                  label: workspace.name,
+                  hint: workspace.isAgency ? t("Agency") : undefined,
+                })),
+              ]}
+              className="w-full min-w-0"
+            />
+          </label>
+          {joins && (
+            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted sm:col-start-2">
+              {t("Role")}
+              <Select
+                aria-label={t("Role")}
+                value={role}
+                onChange={(next) => setRole(next as "MEMBER" | "ADMIN")}
+                options={[
+                  { value: "MEMBER", label: t("Member") },
+                  { value: "ADMIN", label: t("Admin") },
+                ]}
+                className="w-full min-w-0"
+              />
+            </label>
+          )}
+          {placement === "agency" && (
+            <label className="grid gap-1 text-xs font-medium text-muted sm:col-start-2">
+              {t("Agency name")}
+              <input
+                type="text"
+                value={agencyName}
+                onChange={(event) => setAgencyName(event.target.value)}
+                autoComplete="off"
+                maxLength={80}
+                className={inputClass}
+              />
+            </label>
+          )}
+          {createError && (
+            <p className="text-sm text-error sm:col-span-2" role="alert">
+              {createError}
+            </p>
+          )}
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCreating(false);
+                setCreateError(null);
+              }}
+              className="btn btn-secondary"
+            >
+              {t("Cancel")}
+            </button>
+            <button
+              type="submit"
+              disabled={busy === "create"}
+              className={primaryButtonClass}
+            >
+              {busy === "create" ? t("Saving...") : t("Create user")}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="mt-4">
+      <div className="space-y-1">
         {users.map((user) => (
           <div key={user.id} className="border-b border-border py-3 last:border-0">
             <div className="flex items-center justify-between gap-4">
@@ -250,8 +388,8 @@ function UserAdministration({
                 <p className="truncate text-sm font-medium text-foreground">
                   {user.name ?? user.email}
                   {user.isAdmin && (
-                    <span className="tag ml-2 text-muted">
-                      {t("Administrator")}
+                    <span className="tag ml-2 text-accent">
+                      {t("Super admin")}
                     </span>
                   )}
                 </p>
@@ -320,113 +458,7 @@ function UserAdministration({
         ))}
       </div>
 
-      <form
-        onSubmit={createUser}
-        className="mt-6 grid gap-3 border-t border-border pt-4 sm:grid-cols-2"
-      >
-        <label className="grid gap-1 text-xs font-medium text-muted">
-          {t("Email")}
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="off"
-            className={inputClass}
-            required
-          />
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted">
-          {t("Name (optional)")}
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="off"
-            className={inputClass}
-          />
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted">
-          {t("Initial password")}
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            className={inputClass}
-            required
-          />
-        </label>
-        <label className="grid min-w-0 gap-1 text-xs font-medium text-muted">
-          {t("Workspace")}
-          <Select
-            aria-label={t("Where the person goes")}
-            value={placement}
-            onChange={setPlacement}
-            options={[
-              { value: "mine", label: t("Add to my workspace") },
-              { value: "own", label: t("Separate workspace") },
-              { value: "agency", label: t("New agency") },
-              ...workspaces.map((workspace) => ({
-                value: workspace.id,
-                label: workspace.name,
-                hint: workspace.isAgency ? t("Agency") : undefined,
-              })),
-            ]}
-            className="w-full min-w-0"
-          />
-        </label>
-        {joins && (
-          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted">
-            {t("Role")}
-            <Select
-              aria-label={t("Role")}
-              value={role}
-              onChange={(next) => setRole(next as "MEMBER" | "ADMIN")}
-              options={[
-                { value: "MEMBER", label: t("Member") },
-                { value: "ADMIN", label: t("Admin") },
-              ]}
-              className="w-full min-w-0"
-            />
-          </label>
-        )}
-        {placement === "agency" && (
-          <label className="grid gap-1 text-xs font-medium text-muted">
-            {t("Agency name")}
-            <input
-              type="text"
-              value={agencyName}
-              onChange={(event) => setAgencyName(event.target.value)}
-              autoComplete="off"
-              maxLength={80}
-              className={inputClass}
-            />
-          </label>
-        )}
-        <p className="text-xs text-muted sm:col-span-2">
-          {t("At least 8 characters.")}
-        </p>
-        {createError && (
-          <p className="text-sm text-error sm:col-span-2" role="alert">
-            {createError}
-          </p>
-        )}
-        {notice && (
-          <p className="text-sm text-success sm:col-span-2" role="status">
-            {notice}
-          </p>
-        )}
-        <div className="sm:col-span-2">
-          <button
-            type="submit"
-            disabled={busy === "create"}
-            className={primaryButtonClass}
-          >
-            {busy === "create" ? t("Saving...") : t("Create user")}
-          </button>
-        </div>
-      </form>
+      </div>
     </section>
   );
 }
@@ -528,6 +560,7 @@ export function AccountSettings({ part, account }: { part: "account" | "users" |
 
 /** The instance administrator's panels: users, and agencies and workspaces. */
 function InstanceAdministration({ selfEmail }: { selfEmail: string | null }) {
+  const { t } = useI18n();
   const [workspaces, setWorkspaces] = useState<ManagedWorkspace[]>([]);
 
   const loadWorkspaces = () => {
@@ -541,14 +574,22 @@ function InstanceAdministration({ selfEmail }: { selfEmail: string | null }) {
   useEffect(loadWorkspaces, []);
 
   return (
-    <>
-      <UserAdministration
-        selfEmail={selfEmail}
-        workspaces={workspaces}
-        onWorkspacesChange={loadWorkspaces}
-      />
-      <WorkspaceAdministration workspaces={workspaces} onChange={setWorkspaces} />
-    </>
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-sm font-semibold text-foreground">{t("Platform administration")}</h2>
+        <p className="mt-0.5 text-sm text-muted">
+          {t("Only super admins see this part: every agency, workspace and user of the platform.")}
+        </p>
+      </div>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <WorkspaceAdministration workspaces={workspaces} onChange={setWorkspaces} />
+        <UserAdministration
+          selfEmail={selfEmail}
+          workspaces={workspaces}
+          onWorkspacesChange={loadWorkspaces}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -563,6 +604,7 @@ function WorkspaceAdministration({
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
 
   async function createAgency(event: React.FormEvent) {
     event.preventDefault();
@@ -572,6 +614,7 @@ function WorkspaceAdministration({
     if (payload.success) {
       onChange(payload.data.workspaces);
       setName("");
+      setCreating(false);
     } else {
       setError(t("Could not create the agency."));
     }
@@ -609,12 +652,67 @@ function WorkspaceAdministration({
 
   return (
     <section className="panel p-5 sm:p-6">
-      <h2 className="panel-title">{t("Agencies and workspaces")}</h2>
-      <p className="mt-1 mb-6 text-sm text-muted">
-        {t("An agency connects as many Instagram accounts as it needs and has its own team. Any other workspace connects one account.")}
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="panel-title">{t("Agencies and workspaces")}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {t("An agency connects as many Instagram accounts as it needs and has its own team. Any other workspace connects one account.")}
+          </p>
+        </div>
+        {!creating && (
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="btn btn-primary h-9 shrink-0 px-3 text-sm"
+          >
+            {t("New agency")}
+          </button>
+        )}
+      </div>
 
-      <div className="space-y-3">
+      {creating && (
+        <form
+          onSubmit={createAgency}
+          className="mt-5 grid gap-3 rounded-[10px] border border-border bg-background/60 p-4"
+        >
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            {t("Agency name")}
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="off"
+              maxLength={80}
+              className={inputClass}
+              required
+              autoFocus
+            />
+            <span className="font-normal">
+              {t("You become its owner. Then add its people under Users, choosing the agency as their workspace.")}
+            </span>
+          </label>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              className="btn btn-secondary"
+            >
+              {t("Cancel")}
+            </button>
+            <button type="submit" disabled={busy === "create"} className={primaryButtonClass}>
+              {busy === "create" ? t("Saving...") : t("Create agency")}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {error && (
+        <p className="mt-4 text-sm text-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-4 space-y-1">
         {workspaces.map((workspace) => (
           <div
             key={workspace.id}
@@ -657,39 +755,6 @@ function WorkspaceAdministration({
         ))}
       </div>
 
-      <form
-        onSubmit={createAgency}
-        className="mt-6 grid gap-3 border-t border-border pt-4 sm:grid-cols-[1fr_auto]"
-      >
-        <label className="grid gap-1 text-xs font-medium text-muted">
-          {t("New agency")}
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t("Agency name")}
-            autoComplete="off"
-            maxLength={80}
-            className={inputClass}
-            required
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={busy === "create"}
-          className={`${primaryButtonClass} self-end`}
-        >
-          {busy === "create" ? t("Saving...") : t("Create agency")}
-        </button>
-        <p className="text-xs text-muted sm:col-span-2">
-          {t("You become its owner. Then add its people under Users, choosing the agency as their workspace.")}
-        </p>
-        {error && (
-          <p className="text-sm text-error sm:col-span-2" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
     </section>
   );
 }
