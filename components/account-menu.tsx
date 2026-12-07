@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GearIcon, PlugIcon } from "@/components/icons";
 import { signOutAction } from "@/lib/account-actions";
 import { useI18n } from "@/lib/i18n/provider";
 import { useTheme, type Theme } from "@/components/dashboard-shell";
@@ -18,11 +16,9 @@ export interface AccountSummary {
 /** The row at the foot of the sidebar; opens a small card about the account. */
 export default function AccountMenu({
   account,
-  onNavigate,
   compact = false,
 }: {
   account: AccountSummary;
-  onNavigate: () => void;
   /** In the collapsed side menu (large screens): only the initial shows. */
   compact?: boolean;
 }) {
@@ -48,11 +44,6 @@ export default function AccountMenu({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    onNavigate();
-  };
 
   return (
     <div ref={ref} className="relative border-t border-border px-3 py-3">
@@ -116,22 +107,6 @@ export default function AccountMenu({
           </div>
 
           <div className="mt-3 space-y-0.5 border-t border-border pt-2">
-            <Link
-              href="/settings"
-              onClick={close}
-              className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-surface-hover"
-            >
-              <GearIcon className="h-4 w-4 text-muted" />
-              {t("Settings")}
-            </Link>
-            <Link
-              href="/integrations"
-              onClick={close}
-              className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-surface-hover"
-            >
-              <PlugIcon className="h-4 w-4 text-muted" />
-              {t("API & MCP")}
-            </Link>
             <form action={signOutAction}>
               <button
                 type="submit"

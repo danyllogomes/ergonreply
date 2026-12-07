@@ -26,6 +26,8 @@ import {
   TargetIcon,
   FunnelIcon,
   BulbIcon,
+  GearIcon,
+  PlugIcon,
 } from "@/components/icons";
 
 const navGroups = [
@@ -62,7 +64,11 @@ const navGroups = [
   },
   {
     label: "System",
-    items: [{ label: "Diagnostics", href: "/diagnostics", icon: PulseIcon }],
+    items: [
+      { label: "Diagnostics", href: "/diagnostics", icon: PulseIcon },
+      { label: "Settings", href: "/settings", icon: GearIcon },
+      { label: "API & MCP", href: "/integrations", icon: PlugIcon },
+    ],
   },
 ] as const;
 
@@ -262,7 +268,7 @@ export default function Sidebar({
           </button>
         </div>
 
-        <AccountMenu account={account} onNavigate={onClose} compact={collapsed} />
+        <AccountMenu account={account} compact={collapsed} />
       </aside>
     </>
   );
