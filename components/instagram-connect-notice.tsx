@@ -31,6 +31,12 @@ const MESSAGES: Record<string, { tone: Tone; title: StaticMessageKey; detail: St
     detail:
       "Only workspace owners and admins can connect an Instagram account.",
   },
+  account_limit: {
+    tone: "warning",
+    title: "Only one Instagram account",
+    detail:
+      "This workspace connects one Instagram account. To connect more, it has to be an agency: ask an administrator.",
+  },
   already_connected: {
     tone: "warning",
     title: "Account already connected",

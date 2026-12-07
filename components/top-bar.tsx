@@ -50,12 +50,14 @@ interface TopBarProps {
   onMenuClick: () => void;
   instagramUsername: string | null;
   instagramAccountCount: number;
+  isAgency: boolean;
 }
 
 export default function TopBar({
   onMenuClick,
   instagramUsername,
   instagramAccountCount,
+  isAgency,
 }: TopBarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -111,7 +113,7 @@ export default function TopBar({
       </div>
 
       {instagramAccountCount > 0 ? (
-        <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} />
+        <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} canAddAccount={isAgency} />
       ) : (
         <ConnectInstagramButton className="btn btn-primary h-9 shrink-0">
           {/* Full label needs more room than a 360px header has to spare. */}

@@ -20,7 +20,7 @@ export function ConnectInstagramButton({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [app, setApp] = useState<{ ready: boolean; admin: boolean } | null>(null);
+  const [app, setApp] = useState<{ ready: boolean; admin: boolean; accountLimitReached?: boolean } | null>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -111,6 +111,12 @@ export function ConnectInstagramButton({
               {app && !app.ready && !app.admin && (
                 <p className="mt-3 text-sm text-foreground">
                   {t("The Meta app is not configured yet. Ask an administrator of this installation to fill it in under Settings.")}
+                </p>
+              )}
+
+              {app?.ready && app.accountLimitReached && (
+                <p className="mt-3 rounded-[10px] border border-warning/20 bg-warning/10 p-3 text-sm text-warning">
+                  {t("This workspace connects one Instagram account. You can reconnect the one you have; to connect more, it has to be an agency: ask an administrator.")}
                 </p>
               )}
 

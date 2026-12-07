@@ -22,6 +22,12 @@ export const POST = withZernioManagement(async ({ workspaceId }, request) => {
     const existing = await tx.instagramAccount.findUnique({ where: { instagramId: remote.instagramId } })
       ?? await tx.instagramAccount.findFirst({ where: { workspaceId, provider: 'ZERNIO', zernioAccountId: remote.id } });
     if (existing && (existing.workspaceId !== workspaceId || existing.provider !== 'ZERNIO')) throw new ConnectionError('This Instagram account is already connected. Existing connections are not migrated automatically.', 409);
+    if (!existing) {
+      const workspace = await tx.workspace.findUnique({ where: { id: workspaceId }, select: { isAgency: true } });
+      if (!workspace?.isAgency && (await tx.instagramAccount.count({ where: { workspaceId } })) >= 1) {
+        throw new ConnectionError('Only an agency can connect more than one Instagram account.', 409);
+      }
+    }
     const data = { instagramId: remote.instagramId, username: remote.username, name: remote.name, zernioAccountId: remote.id, webhookSubscribed: true };
     if (existing) {
       const updated = await tx.instagramAccount.updateMany({

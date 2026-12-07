@@ -122,6 +122,7 @@ export async function GET(request: NextRequest) {
     // webhook subscription, the last step of the check, went through.
     const done: string[] = [];
     const connectedIds: string[] = [];
+    let limited = false;
 
     for (const accountId of accountIds) {
       const userInfo = await getUserInfo(auth, accountId);
@@ -134,7 +135,10 @@ export async function GET(request: NextRequest) {
         workspaceId: state.workspaceId,
         instagramId,
       });
-      if (!connection.allowed) continue;
+      if (!connection.allowed) {
+        if (connection.reason === "account_limit") limited = true;
+        continue;
+      }
 
       let webhookSubscribed = false;
       try {
@@ -175,6 +179,11 @@ export async function GET(request: NextRequest) {
         connectedIds.push(created.id);
       }
       done.push(`${userInfo.username}:${webhookSubscribed ? 1 : 0}`);
+    }
+
+    if (!done.length && limited) {
+      await record(state.workspaceId, "account limit");
+      return NextResponse.redirect(`${baseUrl}/settings?instagram=account_limit`);
     }
 
     if (!done.length) {

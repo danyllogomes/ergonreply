@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
+    workspace: { findUnique: vi.fn() },
     instagramAccount: {
       count: vi.fn(),
       findUnique: vi.fn(),
@@ -57,8 +58,10 @@ describe("agency workspace helpers", () => {
     });
   });
 
-  it("allows connecting additional accounts with no plan limit", async () => {
+  it("lets an agency connect additional accounts", async () => {
     mockPrisma.instagramAccount.findUnique.mockResolvedValue(null);
+    mockPrisma.workspace.findUnique.mockResolvedValue({ isAgency: true });
+    mockPrisma.instagramAccount.count.mockResolvedValue(3);
 
     await expect(
       canConnectInstagramAccount({
@@ -66,6 +69,21 @@ describe("agency workspace helpers", () => {
         instagramId: "ig_123",
       })
     ).resolves.toMatchObject({ allowed: true, reason: null });
+  });
+
+  it("lets any other workspace connect its first account only", async () => {
+    mockPrisma.instagramAccount.findUnique.mockResolvedValue(null);
+    mockPrisma.workspace.findUnique.mockResolvedValue({ isAgency: false });
+
+    mockPrisma.instagramAccount.count.mockResolvedValue(0);
+    await expect(
+      canConnectInstagramAccount({ workspaceId: "workspace_123", instagramId: "ig_123" })
+    ).resolves.toMatchObject({ allowed: true, reason: null });
+
+    mockPrisma.instagramAccount.count.mockResolvedValue(1);
+    await expect(
+      canConnectInstagramAccount({ workspaceId: "workspace_123", instagramId: "ig_456" })
+    ).resolves.toMatchObject({ allowed: false, reason: "account_limit" });
   });
 
   it("selects a requested workspace account or falls back to the latest account", async () => {

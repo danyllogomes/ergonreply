@@ -56,6 +56,7 @@ export default async function DashboardLayout({
         }}
         instagramUsername={accounts[0]?.username ?? null}
         instagramAccountCount={accounts.length}
+        isAgency={workspace.isAgency}
       >
         {children}
       </DashboardShell>

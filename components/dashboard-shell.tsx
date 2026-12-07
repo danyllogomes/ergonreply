@@ -24,6 +24,8 @@ interface DashboardShellProps {
   account: AccountSummary;
   instagramUsername: string | null;
   instagramAccountCount: number;
+  /** An agency, which may connect more than one Instagram account. */
+  isAgency: boolean;
 }
 
 export default function DashboardShell({
@@ -33,6 +35,7 @@ export default function DashboardShell({
   account,
   instagramUsername,
   instagramAccountCount,
+  isAgency,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialSidebarCollapsed);
@@ -70,6 +73,7 @@ export default function DashboardShell({
           onMenuClick={() => setSidebarOpen(true)}
           instagramUsername={instagramUsername}
           instagramAccountCount={instagramAccountCount}
+          isAgency={isAgency}
         />
 
         {/* overflow-x-hidden: enabling vertical scrolling makes the browser

@@ -4,6 +4,7 @@ import { getCurrentAdminUserId } from "@/lib/auth";
 import { getBaseUrl } from "@/lib/env";
 import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { metaAppStatus, removeMetaApp, saveMetaApp } from "@/lib/meta/app-settings";
+import { getInstagramAccountLimit } from "@/lib/instagram-accounts";
 
 const forbidden = () =>
   NextResponse.json({ success: false, error: "forbidden" }, { status: 403 });
@@ -24,12 +25,21 @@ async function status() {
  * is what the Connect Instagram dialog needs to know.
  */
 export async function GET() {
+  const context = await getCurrentWorkspaceContext();
+  // A workspace that is not an agency and already has its one account can
+  // only reconnect that account.
+  const accountLimitReached = context
+    ? (await getInstagramAccountLimit(context.workspaceId)).full
+    : false;
   if (await getCurrentAdminUserId()) {
-    return NextResponse.json({ success: true, data: { ...(await status()), admin: true } });
+    return NextResponse.json({
+      success: true,
+      data: { ...(await status()), admin: true, accountLimitReached },
+    });
   }
-  if (!(await getCurrentWorkspaceContext())) return forbidden();
+  if (!context) return forbidden();
   const { ready } = await metaAppStatus();
-  return NextResponse.json({ success: true, data: { ready, admin: false } });
+  return NextResponse.json({ success: true, data: { ready, admin: false, accountLimitReached } });
 }
 
 const id = z.string().trim().regex(/^\d{5,25}$/);

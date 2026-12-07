@@ -20,9 +20,12 @@ const createSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   name: z.string().trim().max(120).optional(),
   password: passwordSchema,
-  // "mine" adds the user to the administrator's workspace with `role`;
-  // "own" gives them a separate workspace they own.
-  placement: z.enum(["mine", "own"]).default("mine"),
+  // "mine" adds the user to the administrator's current workspace and
+  // "workspace" to `workspaceId`, both with `role`; "own" gives them a
+  // separate workspace they own, and "agency" a new agency they own.
+  placement: z.enum(["mine", "workspace", "own", "agency"]).default("mine"),
+  workspaceId: z.string().min(1).optional(),
+  agencyName: z.string().trim().min(1).max(80).optional(),
   role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER"),
 });
 
@@ -87,7 +90,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  const { email, name, password, placement, role } = parsed.data;
+  const { email, name, password, placement, role, workspaceId, agencyName } = parsed.data;
 
   const existing = await prisma.user.findUnique({
     where: { email },
@@ -100,8 +103,23 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const adminWorkspace =
-    placement === "mine" ? await getPrimaryWorkspace(adminId) : null;
+  const joinWorkspaceId =
+    placement === "workspace"
+      ? workspaceId
+      : placement === "mine"
+        ? (await getPrimaryWorkspace(adminId))?.id
+        : undefined;
+  if (placement === "workspace") {
+    const target = joinWorkspaceId
+      ? await prisma.workspace.findUnique({ where: { id: joinWorkspaceId }, select: { id: true } })
+      : null;
+    if (!target) {
+      return NextResponse.json(
+        { success: false, error: "invalid" },
+        { status: 400 }
+      );
+    }
+  }
 
   const user = await prisma.user.create({
     data: {
@@ -109,10 +127,10 @@ export async function POST(request: NextRequest) {
       name: name || null,
       passwordHash: await hashPassword(password),
       passwordChangedAt: new Date(),
-      ...(adminWorkspace
+      ...(joinWorkspaceId
         ? {
             workspaceMembers: {
-              create: { workspaceId: adminWorkspace.id, role },
+              create: { workspaceId: joinWorkspaceId, role },
             },
           }
         : {}),
@@ -120,7 +138,16 @@ export async function POST(request: NextRequest) {
     select: { id: true },
   });
 
-  if (!adminWorkspace) {
+  if (placement === "agency") {
+    await prisma.workspace.create({
+      data: {
+        name: agencyName || `${email.split("@")[0]}'s agency`,
+        isAgency: true,
+        ownerId: user.id,
+        members: { create: { userId: user.id, role: "OWNER" } },
+      },
+    });
+  } else if (!joinWorkspaceId) {
     await ensureWorkspaceForUser(user.id, email);
   }
 

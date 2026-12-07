@@ -13,6 +13,15 @@ export interface Account {
   isAdmin: boolean;
 }
 
+interface ManagedWorkspace {
+  id: string;
+  name: string;
+  isAgency: boolean;
+  ownerEmail: string | null;
+  memberCount: number;
+  instagramAccountCount: number;
+}
+
 interface ManagedUser {
   id: string;
   email: string | null;
@@ -118,15 +127,25 @@ function OwnPassword({ account }: { account: Account }) {
   );
 }
 
-function UserAdministration({ selfEmail }: { selfEmail: string | null }) {
+function UserAdministration({
+  selfEmail,
+  workspaces,
+  onWorkspacesChange,
+}: {
+  selfEmail: string | null;
+  workspaces: ManagedWorkspace[];
+  onWorkspacesChange: () => void;
+}) {
   const { t, label } = useI18n();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [placement, setPlacement] = useState<"mine:MEMBER" | "mine:ADMIN" | "own">(
-    "mine:MEMBER"
-  );
+  // "mine", "own", "agency" or the id of a workspace to join.
+  const [placement, setPlacement] = useState("mine");
+  const [role, setRole] = useState<"MEMBER" | "ADMIN">("MEMBER");
+  const [agencyName, setAgencyName] = useState("");
+  const joins = placement !== "own" && placement !== "agency";
   const [busy, setBusy] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -148,20 +167,24 @@ function UserAdministration({ selfEmail }: { selfEmail: string | null }) {
     setCreateError(null);
     setNotice(null);
     setBusy("create");
-    const [target, role] = placement.split(":");
+    const known = placement === "mine" || placement === "own" || placement === "agency";
     const payload = await send("/api/users", "POST", {
       email,
       name: name || undefined,
       password,
-      placement: target,
-      role: role ?? "MEMBER",
+      placement: known ? placement : "workspace",
+      ...(known ? {} : { workspaceId: placement }),
+      ...(placement === "agency" && agencyName.trim() ? { agencyName: agencyName.trim() } : {}),
+      role,
     });
     if (payload.success) {
       setUsers(payload.data.users);
       setEmail("");
       setName("");
       setPassword("");
+      setAgencyName("");
       setNotice(t("User created."));
+      onWorkspacesChange();
     } else {
       setCreateError(
         payload.error === "email_taken"
@@ -339,15 +362,48 @@ function UserAdministration({ selfEmail }: { selfEmail: string | null }) {
           <Select
             aria-label={t("Where the person goes")}
             value={placement}
-            onChange={(next) => setPlacement(next as typeof placement)}
+            onChange={setPlacement}
             options={[
-              { value: "mine:MEMBER", label: t("Add to my workspace"), hint: t("Member") },
-              { value: "mine:ADMIN", label: t("Add to my workspace"), hint: t("Admin") },
+              { value: "mine", label: t("Add to my workspace") },
               { value: "own", label: t("Separate workspace") },
+              { value: "agency", label: t("New agency") },
+              ...workspaces.map((workspace) => ({
+                value: workspace.id,
+                label: workspace.name,
+                hint: workspace.isAgency ? t("Agency") : undefined,
+              })),
             ]}
             className="w-full min-w-0"
           />
         </label>
+        {joins && (
+          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted">
+            {t("Role")}
+            <Select
+              aria-label={t("Role")}
+              value={role}
+              onChange={(next) => setRole(next as "MEMBER" | "ADMIN")}
+              options={[
+                { value: "MEMBER", label: t("Member") },
+                { value: "ADMIN", label: t("Admin") },
+              ]}
+              className="w-full min-w-0"
+            />
+          </label>
+        )}
+        {placement === "agency" && (
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            {t("Agency name")}
+            <input
+              type="text"
+              value={agencyName}
+              onChange={(event) => setAgencyName(event.target.value)}
+              autoComplete="off"
+              maxLength={80}
+              className={inputClass}
+            />
+          </label>
+        )}
         <p className="text-xs text-muted sm:col-span-2">
           {t("At least 8 characters.")}
         </p>
@@ -467,5 +523,173 @@ function ClaudeKey() {
 export function AccountSettings({ part, account }: { part: "account" | "users" | "ai"; account: Account }) {
   if (part === "account") return <OwnPassword account={account} />;
   if (!account.isAdmin) return null;
-  return part === "users" ? <UserAdministration selfEmail={account.email} /> : <ClaudeKey />;
+  return part === "users" ? <InstanceAdministration selfEmail={account.email} /> : <ClaudeKey />;
+}
+
+/** The instance administrator's panels: users, and agencies and workspaces. */
+function InstanceAdministration({ selfEmail }: { selfEmail: string | null }) {
+  const [workspaces, setWorkspaces] = useState<ManagedWorkspace[]>([]);
+
+  const loadWorkspaces = () => {
+    fetch("/api/admin/workspaces")
+      .then((res) => res.json())
+      .then((payload) => {
+        if (payload.success) setWorkspaces(payload.data.workspaces);
+      })
+      .catch(() => undefined);
+  };
+  useEffect(loadWorkspaces, []);
+
+  return (
+    <>
+      <UserAdministration
+        selfEmail={selfEmail}
+        workspaces={workspaces}
+        onWorkspacesChange={loadWorkspaces}
+      />
+      <WorkspaceAdministration workspaces={workspaces} onChange={setWorkspaces} />
+    </>
+  );
+}
+
+function WorkspaceAdministration({
+  workspaces,
+  onChange,
+}: {
+  workspaces: ManagedWorkspace[];
+  onChange: (workspaces: ManagedWorkspace[]) => void;
+}) {
+  const { t } = useI18n();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function createAgency(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setBusy("create");
+    const payload = await send("/api/admin/workspaces", "POST", { name });
+    if (payload.success) {
+      onChange(payload.data.workspaces);
+      setName("");
+    } else {
+      setError(t("Could not create the agency."));
+    }
+    setBusy(null);
+  }
+
+  async function setAgency(workspace: ManagedWorkspace, isAgency: boolean) {
+    setError(null);
+    setBusy(workspace.id);
+    const payload = await send("/api/admin/workspaces", "PATCH", {
+      workspaceId: workspace.id,
+      isAgency,
+    });
+    if (payload.success) {
+      onChange(payload.data.workspaces);
+    } else {
+      setError(
+        payload.error === "too_many_accounts"
+          ? t("{workspace} has more than one Instagram account. Disconnect the extra ones first.", { workspace: workspace.name })
+          : t("Could not save.")
+      );
+    }
+    setBusy(null);
+  }
+
+  async function open(workspace: ManagedWorkspace) {
+    setBusy(`open:${workspace.id}`);
+    const payload = await send("/api/workspaces", "POST", { workspaceId: workspace.id });
+    if (payload.success) {
+      window.location.assign("/dashboard");
+    } else {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section className="panel p-5 sm:p-6">
+      <h2 className="panel-title">{t("Agencies and workspaces")}</h2>
+      <p className="mt-1 mb-6 text-sm text-muted">
+        {t("An agency connects as many Instagram accounts as it needs and has its own team. Any other workspace connects one account.")}
+      </p>
+
+      <div className="space-y-3">
+        {workspaces.map((workspace) => (
+          <div
+            key={workspace.id}
+            className="flex flex-col gap-3 border-b border-border py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-foreground">
+                {workspace.name}
+                <span className={`tag ml-2 ${workspace.isAgency ? "text-accent" : "text-muted"}`}>
+                  {workspace.isAgency ? t("Agency") : t("Single account")}
+                </span>
+              </p>
+              <p className="truncate text-xs text-muted">
+                {t("{accounts} Instagram · {members} members", {
+                  accounts: workspace.instagramAccountCount,
+                  members: workspace.memberCount,
+                })}
+                {workspace.ownerEmail ? ` · ${workspace.ownerEmail}` : ""}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => open(workspace)}
+                disabled={busy === `open:${workspace.id}`}
+                className={quietButtonClass}
+              >
+                {t("Open")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAgency(workspace, !workspace.isAgency)}
+                disabled={busy === workspace.id}
+                className={quietButtonClass}
+              >
+                {workspace.isAgency ? t("Make single account") : t("Make agency")}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <form
+        onSubmit={createAgency}
+        className="mt-6 grid gap-3 border-t border-border pt-4 sm:grid-cols-[1fr_auto]"
+      >
+        <label className="grid gap-1 text-xs font-medium text-muted">
+          {t("New agency")}
+          <input
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t("Agency name")}
+            autoComplete="off"
+            maxLength={80}
+            className={inputClass}
+            required
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy === "create"}
+          className={`${primaryButtonClass} self-end`}
+        >
+          {busy === "create" ? t("Saving...") : t("Create agency")}
+        </button>
+        <p className="text-xs text-muted sm:col-span-2">
+          {t("You become its owner. Then add its people under Users, choosing the agency as their workspace.")}
+        </p>
+        {error && (
+          <p className="text-sm text-error sm:col-span-2" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+    </section>
+  );
 }

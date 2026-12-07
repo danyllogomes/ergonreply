@@ -73,6 +73,9 @@ model VerificationToken {
 model Workspace {
   id        String   @id @default(cuid())
   name      String
+  // An agency connects any number of Instagram accounts; any other workspace
+  // connects one. Only an instance administrator turns it on.
+  isAgency  Boolean  @default(false)
   ownerId   String
   owner     User     @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())

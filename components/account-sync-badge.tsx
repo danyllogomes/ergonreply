@@ -37,7 +37,8 @@ function Avatar({ account, onBroken }: { account: SyncAccount; onBroken: () => v
   );
 }
 
-export function AccountSyncBadge() {
+/** `canAddAccount`: an agency, which may connect more than one account. */
+export function AccountSyncBadge({ canAddAccount }: { canAddAccount: boolean }) {
   const { t, locale } = useI18n();
   const [accounts, setAccounts] = useState<SyncAccount[] | null>(null);
   const [justDone, setJustDone] = useState(false);
@@ -199,10 +200,12 @@ export function AccountSyncBadge() {
             </button>
           ))}
           <div className="my-1.5 border-t border-border" />
-          <ConnectInstagramButton className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left font-medium text-accent hover:bg-surface-hover">
-            <span className="grid h-6 w-6 place-items-center rounded-full border border-dashed border-accent/50 text-base leading-none">+</span>
-            {t("Connect a new account")}
-          </ConnectInstagramButton>
+          {canAddAccount && (
+            <ConnectInstagramButton className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left font-medium text-accent hover:bg-surface-hover">
+              <span className="grid h-6 w-6 place-items-center rounded-full border border-dashed border-accent/50 text-base leading-none">+</span>
+              {t("Connect a new account")}
+            </ConnectInstagramButton>
+          )}
           <Link
             href="/settings?tab=instagram"
             onClick={() => setMenuOpen(false)}

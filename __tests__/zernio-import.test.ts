@@ -14,7 +14,8 @@ vi.mock('@/lib/zernio/manage-remote', () => ({ listInstagramAccounts: async () =
 vi.mock('@/lib/zernio/lock-connection', () => ({
   withConnectionLock: async (_workspaceId: string, action: (tx: unknown) => Promise<void>) => action({
     zernioConnection: { findUnique: mocks.current },
-    instagramAccount: { findUnique: mocks.existing, findFirst: mocks.byZernioAccount, create: mocks.create, updateMany: mocks.updateMany },
+    workspace: { findUnique: async () => ({ isAgency: true }) },
+    instagramAccount: { findUnique: mocks.existing, findFirst: mocks.byZernioAccount, create: mocks.create, updateMany: mocks.updateMany, count: async () => 1 },
   }),
 }));
 import { POST } from '@/app/api/zernio/accounts/route';

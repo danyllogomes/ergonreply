@@ -19,10 +19,31 @@ export async function canConnectInstagramAccount({
     };
   }
 
+  // Reconnecting an account the workspace already has is always allowed.
+  if (!existingAccount && (await getInstagramAccountLimit(workspaceId)).full) {
+    return {
+      allowed: false,
+      reason: "account_limit" as const,
+    };
+  }
+
   return {
     allowed: true,
     reason: null,
   };
+}
+
+/**
+ * Whether a workspace can take another Instagram account: an agency takes any
+ * number, any other workspace one.
+ */
+export async function getInstagramAccountLimit(workspaceId: string) {
+  const [workspace, count] = await Promise.all([
+    prisma.workspace.findUnique({ where: { id: workspaceId }, select: { isAgency: true } }),
+    prisma.instagramAccount.count({ where: { workspaceId } }),
+  ]);
+  const isAgency = workspace?.isAgency ?? false;
+  return { isAgency, count, full: !isAgency && count >= 1 };
 }
 
 export async function getWorkspaceInstagramAccount(
