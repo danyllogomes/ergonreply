@@ -955,5 +955,17 @@
   "Add buttons to this message": "為此訊息加上按鈕",
   "Qualifying questions and buttons": "資格審查問題與按鈕",
   "Instagram": "Instagram",
-  "Artificial intelligence": "人工智慧"
+  "Artificial intelligence": "人工智慧",
+  "Activity per day": "每日活動",
+  "No comments yet": "尚無留言",
+  "People who clicked": "點擊的人",
+  "From comment to click": "從留言到點擊",
+  "How many people moved on at each step": "每一步有多少人繼續",
+  "Public replies": "公開回覆",
+  "Skipped sends": "略過的傳送",
+  "Comments by time of day": "各時段留言",
+  "Most comments around {hour}": "留言最多約在 {hour}",
+  "Words that triggered it": "觸發的關鍵字",
+  "The keyword found in each comment": "每則留言中找到的關鍵字",
+  "A paragraph about the results, ready to send to your client.": "一段關於成果的文字，可直接寄給客戶。"
 }

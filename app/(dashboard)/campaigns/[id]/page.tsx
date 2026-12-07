@@ -14,6 +14,8 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import CampaignPreview, { type PreviewTab } from "@/components/campaign-preview";
 import { CampaignAiSummary } from "@/components/ai-panels";
+import type { CampaignInsights } from "@/app/api/automations/insights/route";
+import { CampaignDailyChart, CampaignFunnel, CampaignHoursChart, CampaignKeywords } from "@/components/campaign-charts";
 
 interface Campaign {
   id: string;
@@ -71,6 +73,14 @@ export default function CampaignDetailPage() {
   const [tab, setTab] = useState<Tab>("insights");
   const [previewTab, setPreviewTab] = useState<PreviewTab>("dm");
   const [busy, setBusy] = useState(false);
+  const [insights, setInsights] = useState<CampaignInsights | null>(null);
+
+  useEffect(() => {
+    fetch(`/api/automations/insights?id=${encodeURIComponent(id)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((payload) => payload.success && setInsights(payload.data))
+      .catch(() => undefined);
+  }, [id]);
 
   useEffect(() => {
     fetch("/api/automations", { cache: "no-store" })
@@ -164,6 +174,7 @@ export default function CampaignDetailPage() {
     : campaign.keywords.join(", ") || t("No keywords");
 
   const metrics = [
+    ...(insights ? [{ label: t("Comments"), value: insights.funnel.comments }] : []),
     { label: t("Sends"), value: campaign.analytics.sent },
     { label: t("Clicks"), value: campaign.analytics.clicks },
     { label: t("CTR"), value: `${campaign.analytics.ctr}%` },
@@ -171,17 +182,9 @@ export default function CampaignDetailPage() {
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr] xl:gap-8">
       {/* Left: config summary */}
       <div className="space-y-6">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/campaigns"
-            className="text-sm text-muted hover:text-foreground"
-          >
-            {t("← Campaigns")}
-          </Link>
-        </div>
         <div className="flex items-center gap-2">
           <h1 className="truncate text-lg font-semibold">{campaign.name}</h1>
           <span
@@ -194,8 +197,6 @@ export default function CampaignDetailPage() {
             {campaign.isActive ? t("LIVE") : t("Paused")}
           </span>
         </div>
-
-        <CampaignAiSummary automationId={campaign.id} />
 
         <Summary title={t("When someone comments on")}>
           <div className="flex items-center gap-3">
@@ -329,15 +330,32 @@ export default function CampaignDetailPage() {
         </div>
 
         {tab === "insights" && (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {metrics.map((m) => (
-              <div key={m.label} className="panel rounded p-4">
-                <p className="text-sm text-muted">{m.label}</p>
-                <p className="mt-1 text-2xl font-semibold text-foreground">
-                  {m.value}
-                </p>
+          <div className="space-y-4">
+            <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 ${metrics.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
+              {metrics.map((m) => (
+                <div key={m.label} className="panel rounded p-4">
+                  <p className="text-sm text-muted">{m.label}</p>
+                  <p className="mt-1 text-2xl font-semibold text-foreground">
+                    {m.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <CampaignAiSummary automationId={campaign.id} />
+            {insights ? (
+              <div className="grid gap-4 xl:grid-cols-3">
+                <div className="min-w-0 xl:col-span-2">
+                  <CampaignDailyChart data={insights} />
+                </div>
+                <CampaignFunnel data={insights} />
+                <div className="min-w-0 xl:col-span-2">
+                  <CampaignHoursChart data={insights} />
+                </div>
+                <CampaignKeywords data={insights} />
               </div>
-            ))}
+            ) : (
+              <div className="panel h-72 animate-pulse rounded" />
+            )}
           </div>
         )}
 

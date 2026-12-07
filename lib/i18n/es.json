@@ -955,5 +955,17 @@
   "Add buttons to this message": "Agregar botones a este mensaje",
   "Qualifying questions and buttons": "Preguntas de calificación y botones",
   "Instagram": "Instagram",
-  "Artificial intelligence": "Inteligencia artificial"
+  "Artificial intelligence": "Inteligencia artificial",
+  "Activity per day": "Actividad por día",
+  "No comments yet": "Aún no hay comentarios",
+  "People who clicked": "Personas que hicieron clic",
+  "From comment to click": "Del comentario al clic",
+  "How many people moved on at each step": "Cuántas personas avanzaron en cada paso",
+  "Public replies": "Respuestas públicas",
+  "Skipped sends": "Envíos omitidos",
+  "Comments by time of day": "Comentarios por hora del día",
+  "Most comments around {hour}": "Más comentarios alrededor de las {hour}",
+  "Words that triggered it": "Palabras que la activaron",
+  "The keyword found in each comment": "La palabra clave encontrada en cada comentario",
+  "A paragraph about the results, ready to send to your client.": "Un párrafo sobre los resultados, listo para enviar a tu cliente."
 }

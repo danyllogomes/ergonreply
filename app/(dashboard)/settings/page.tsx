@@ -144,7 +144,7 @@ export default function SettingsPage() {
   // The AI key is set by platform admins only.
   const tabs = TABS.filter(([id]) => id !== "ai" || account?.isAdmin);
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Surfaces the ?instagram= code the OAuth routes redirect back with.
           Needs a Suspense boundary: useSearchParams in a prerendered client
           page fails the production build without one. */}
@@ -175,7 +175,7 @@ export default function SettingsPage() {
       </div>
 
       {tab === "general" && (
-        <>
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <section className="panel rounded p-4 sm:p-6 space-y-3">
             <h2 className="text-base font-semibold">
               {t("Interface language")}
@@ -186,11 +186,11 @@ export default function SettingsPage() {
             </p>
           </section>
           {account && <AccountSettings part="account" account={account} />}
-        </>
+        </div>
       )}
 
       {tab === "instagram" && (
-        <>
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <section className="panel rounded p-4 sm:p-6">
             <h2 className="text-base font-semibold mb-6">
               {t("Instagram Connection")}
@@ -293,11 +293,11 @@ export default function SettingsPage() {
           </section>
 
           <MetaAppSettings />
-        </>
+        </div>
       )}
 
       {tab === "team" && (
-        <>
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <section className="panel rounded p-4 sm:p-6">
             <h2 className="text-base font-semibold mb-6">{t("Team")}</h2>
             <div className="space-y-3">
@@ -369,15 +369,17 @@ export default function SettingsPage() {
           </section>
 
           {account && <AccountSettings part="users" account={account} />}
-        </>
+        </div>
       )}
 
       {tab === "ai" && account && (
-        <AccountSettings part="ai" account={account} />
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <AccountSettings part="ai" account={account} />
+        </div>
       )}
 
       {tab === "usage" && (
-        <section className="panel rounded p-4 sm:p-6">
+        <section className="panel rounded p-4 sm:p-6 xl:max-w-[calc(50%-0.75rem)]">
           <h2 className="text-base font-semibold mb-6">{t("Usage")}</h2>
           <div className="flex items-center justify-between gap-3 py-3">
             <div>

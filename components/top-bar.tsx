@@ -10,7 +10,8 @@ import { ConnectInstagramButton } from "@/components/connect-instagram";
 import type { StaticMessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { usePathname } from "next/navigation";
-import { MenuIcon } from "@/components/icons";
+import { BackIcon, MenuIcon } from "@/components/icons";
+import Link from "next/link";
 import { AccountSyncBadge } from "@/components/account-sync-badge";
 
 const pageTitles: Record<string, StaticMessageKey> = {
@@ -30,6 +31,17 @@ const pageTitles: Record<string, StaticMessageKey> = {
   "/diagnostics": "Diagnostics",
 };
 
+/**
+ * Where a page inside a section goes back to: a campaign to the campaign list,
+ * a campaign's editor to the campaign. Top-level pages have none.
+ */
+function parentOf(pathname: string): { href: string; section: StaticMessageKey } | null {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+  const section: StaticMessageKey = parts[0] === "automations" || parts[0] === "campaigns" ? "Campaigns" : pageTitles[`/${parts[0]}`] ?? "Dashboard";
+  return { href: `/${parts.slice(0, -1).join("/")}`, section };
+}
+
 interface TopBarProps {
   onMenuClick: () => void;
   instagramUsername: string | null;
@@ -43,6 +55,7 @@ export default function TopBar({
 }: TopBarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const parent = parentOf(pathname);
   const title: StaticMessageKey = pageTitles[pathname] ?? (
     pathname.endsWith("/edit") ? "Edit campaign"
       : pathname.startsWith("/campaigns/") ? "Campaign details" : "Dashboard"
@@ -67,7 +80,30 @@ export default function TopBar({
         >
           <MenuIcon />
         </button>
-        <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">{t(title)}</h1>
+        {parent && (
+          <Link
+            href={parent.href}
+            aria-label={t("Back")}
+            title={t("Back")}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-hover hover:text-foreground"
+          >
+            <BackIcon />
+          </Link>
+        )}
+        <div className="flex min-w-0 items-center gap-2 text-base sm:text-lg">
+          {parent && (
+            <>
+              <Link
+                href={`/${pathname.split("/")[1]}`}
+                className="hidden shrink-0 font-medium tracking-tight text-muted hover:text-foreground sm:inline"
+              >
+                {t(parent.section)}
+              </Link>
+              <span aria-hidden className="hidden text-border-hover sm:inline">/</span>
+            </>
+          )}
+          <h1 className="truncate font-semibold tracking-tight">{t(title)}</h1>
+        </div>
       </div>
 
       {instagramAccountCount > 0 ? (

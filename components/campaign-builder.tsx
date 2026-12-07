@@ -663,7 +663,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   }
 
   return (
-    <div className="mx-auto max-w-[1080px] space-y-5">
+    <div className="space-y-5">
       {importQueue && (
         <div className="rounded border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
           <span className="font-medium text-foreground">
@@ -691,15 +691,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                 {isActive ? t("LIVE") : t("PAUSED")}
               </span>
             </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => router.push("/campaigns")}
-              className="text-sm text-muted hover:text-foreground"
-            >
-              ← {t("Back to campaigns")}
-            </button>
-          )}
+          ) : null}
         </div>
         <div className="ml-auto flex items-center gap-2">
           {importQueue && (

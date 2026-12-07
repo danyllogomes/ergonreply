@@ -35,16 +35,21 @@ export function CampaignAiSummary({ automationId }: { automationId: string }) {
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">{t("Results in words")}</h2>
+    <div className="panel space-y-3 rounded p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-foreground">{t("Results in words")}</h2>
+          {!summary && (
+            <p className="mt-1 text-sm text-muted">{t("A paragraph about the results, ready to send to your client.")}</p>
+          )}
+        </div>
         <AiButton onClick={write} busy={busy}>
           {summary ? t("Write again") : t("Summarize with AI")}
         </AiButton>
       </div>
       {summary ? (
         <>
-          <p className="whitespace-pre-line text-sm text-foreground">{summary}</p>
+          <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-foreground">{summary}</p>
           <button
             type="button"
             onClick={() => {

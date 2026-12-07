@@ -123,7 +123,7 @@ export default function DiagnosticsPage() {
       : Math.round(data.workerHealth.ageMs / 1000);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div className="flex justify-end">
         <button
           onClick={() => void refreshDiagnostics()}

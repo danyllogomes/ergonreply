@@ -955,5 +955,17 @@
   "Add buttons to this message": "Добавить кнопки к этому сообщению",
   "Qualifying questions and buttons": "Вопросы квалификации и кнопки",
   "Instagram": "Instagram",
-  "Artificial intelligence": "Искусственный интеллект"
+  "Artificial intelligence": "Искусственный интеллект",
+  "Activity per day": "Активность по дням",
+  "No comments yet": "Комментариев пока нет",
+  "People who clicked": "Перешли по ссылке",
+  "From comment to click": "От комментария до клика",
+  "How many people moved on at each step": "Сколько людей прошли каждый шаг",
+  "Public replies": "Публичные ответы",
+  "Skipped sends": "Пропущенные отправки",
+  "Comments by time of day": "Комментарии по времени суток",
+  "Most comments around {hour}": "Больше всего комментариев около {hour}",
+  "Words that triggered it": "Слова-триггеры",
+  "The keyword found in each comment": "Ключевое слово в каждом комментарии",
+  "A paragraph about the results, ready to send to your client.": "Абзац о результатах, готовый для отправки клиенту."
 }

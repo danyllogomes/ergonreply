@@ -51,7 +51,7 @@ export default function IntegrationsPage() {
     finally { setBusy(false); }
   }
 
-  return <div className="mx-auto max-w-4xl space-y-6 p-6">
+  return <div className="space-y-6">
     <h1 className="text-2xl font-semibold">{t("API & MCP")}</h1>
     <p className="text-muted">{t("Workspace-scoped, read-only keys. No key can modify campaigns or send messages. Only admins and owners can manage keys.")}</p>
     {notice && <p role="status">{notice}</p>}
