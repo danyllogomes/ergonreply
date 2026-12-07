@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { signOutAction } from "@/lib/account-actions";
 import { useI18n } from "@/lib/i18n/provider";
@@ -21,12 +22,11 @@ interface ManagedUser {
   role: "OWNER" | "ADMIN" | "MEMBER" | null;
 }
 
-const inputClass =
-  "rounded border border-border bg-surface px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent/40";
-const primaryButtonClass =
-  "rounded bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-50";
-const quietButtonClass =
-  "rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground disabled:opacity-50";
+// The app's field and button look (globals.css, .app-theme). results-ui keeps
+// its own strings for the public results pages.
+const inputClass = "ui-field h-10 px-3 text-sm disabled:opacity-60";
+const primaryButtonClass = "btn btn-primary";
+const quietButtonClass = "btn btn-secondary h-8 px-3 text-xs";
 
 async function send(url: string, method: string, body: unknown) {
   const res = await fetch(url, {
@@ -62,10 +62,10 @@ function OwnPassword({ account }: { account: Account }) {
   }
 
   return (
-    <section className="panel rounded p-4 sm:p-6">
+    <section className="panel p-5 sm:p-6">
       <div className="mb-6 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">{t("Your account")}</h2>
+          <h2 className="panel-title">{t("Your account")}</h2>
           <p className="mt-1 truncate text-sm text-muted">{account.email}</p>
         </div>
         <form action={signOutAction}>
@@ -191,8 +191,8 @@ function UserAdministration() {
   }
 
   return (
-    <section className="panel rounded p-4 sm:p-6">
-      <h2 className="text-base font-semibold">{t("Users")}</h2>
+    <section className="panel p-5 sm:p-6">
+      <h2 className="panel-title">{t("Users")}</h2>
       <p className="mt-1 mb-6 text-sm text-muted">
         {t("Only instance administrators can create users and reset passwords.")}
       </p>
@@ -205,7 +205,7 @@ function UserAdministration() {
                 <p className="truncate text-sm font-medium text-foreground">
                   {user.name ?? user.email}
                   {user.isAdmin && (
-                    <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-muted">
+                    <span className="tag ml-2 text-muted">
                       {t("Administrator")}
                     </span>
                   )}
@@ -302,21 +302,17 @@ function UserAdministration() {
         </label>
         <label className="grid min-w-0 gap-1 text-xs font-medium text-muted">
           {t("Workspace")}
-          <select
+          <Select
+            aria-label={t("Where the person goes")}
             value={placement}
-            onChange={(event) =>
-              setPlacement(event.target.value as typeof placement)
-            }
-            className={`${inputClass} w-full min-w-0`}
-          >
-            <option value="mine:MEMBER">
-              {t("Add to my workspace")} · {t("Member")}
-            </option>
-            <option value="mine:ADMIN">
-              {t("Add to my workspace")} · {t("Admin")}
-            </option>
-            <option value="own">{t("Separate workspace")}</option>
-          </select>
+            onChange={(next) => setPlacement(next as typeof placement)}
+            options={[
+              { value: "mine:MEMBER", label: t("Add to my workspace"), hint: t("Member") },
+              { value: "mine:ADMIN", label: t("Add to my workspace"), hint: t("Admin") },
+              { value: "own", label: t("Separate workspace") },
+            ]}
+            className="w-full min-w-0"
+          />
         </label>
         <p className="text-xs text-muted sm:col-span-2">
           {t("At least 8 characters.")}
@@ -396,8 +392,8 @@ function ClaudeKey() {
   if (!status) return null;
 
   return (
-    <section className="panel rounded p-4 sm:p-6">
-      <h2 className="text-base font-semibold">{t("Artificial intelligence (Claude)")}</h2>
+    <section className="panel p-5 sm:p-6">
+      <h2 className="panel-title">{t("Artificial intelligence (Claude)")}</h2>
       <p className="mt-1 text-sm text-muted">
         {t("Your Claude key, stored encrypted.")}
       </p>

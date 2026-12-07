@@ -1,10 +1,17 @@
 "use client";
+import Checkbox from "@/components/ui/checkbox";
 
+import Select from "@/components/ui/select";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import type { AccountOption } from "@/components/account-select";
-import { inputClass, primaryButtonClass, quietButtonClass } from "@/components/results-ui";
+
+// The app's field and button look (globals.css, .app-theme). results-ui keeps
+// its own strings for the public results pages.
+const inputClass = "ui-field h-10 px-3 text-sm disabled:opacity-60";
+const primaryButtonClass = "btn btn-primary";
+const quietButtonClass = "btn btn-secondary h-8 px-3 text-xs";
 
 interface Link {
   id: string;
@@ -121,16 +128,16 @@ export function AdsSettings({ instagramAccounts }: { instagramAccounts: AccountO
   if (!view) return <section className="panel h-64 rounded p-6" />;
 
   return (
-    <section className="panel rounded p-4 sm:p-6">
+    <section className="panel p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">{t("Meta ads")}</h2>
+          <h2 className="panel-title">{t("Meta ads")}</h2>
           <p className="mt-1 text-sm text-muted">
             {t("Connect the ad accounts to see spend and cost per lead and per client of each ad, and get recommendations.")}
           </p>
         </div>
         {view.canManage && view.ready && (
-          <a href="/api/ads/connect" className={`${primaryButtonClass} shrink-0`}>
+          <a href="/api/ads/connect" className={`${view.links.length ? "btn btn-secondary" : primaryButtonClass} shrink-0`}>
             {view.links.length ? t("Connect more") : t("Connect ad account")}
           </a>
         )}
@@ -146,51 +153,48 @@ export function AdsSettings({ instagramAccounts }: { instagramAccounts: AccountO
       )}
 
       {view.login && (
-        <div className="mt-5 rounded-xl border border-accent/40 p-4">
+        <div className="mt-5 rounded-[10px] border border-border-hover p-4">
           <p className="text-sm font-semibold">{t("Which ad accounts should Tessera read?")}</p>
           {view.login.accounts.length === 0 && <p className="mt-2 text-sm text-muted">{t("This login sees no ad account.")}</p>}
-          <ul className="mt-3 grid gap-2">
+          <ul className="-mx-2 mt-2 grid gap-1">
             {view.login.accounts.map((account) => {
               const picked = picks[account.id] !== undefined;
               return (
-                <li key={account.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="flex min-w-0 items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={picked}
-                      onChange={(event) =>
-                        setPicks((current) => {
-                          const next = { ...current };
-                          if (event.target.checked) next[account.id] = instagramAccounts[0]?.id ?? null;
-                          else delete next[account.id];
-                          return next;
-                        })
-                      }
-                    />
-                    <span className="truncate">
-                      {account.name}
-                      <span className="ml-2 text-xs text-muted">
-                        {account.id} · {account.currency}
-                        {account.business ? ` · ${account.business}` : ""}
-                        {account.status !== 1 ? ` · ${t("inactive")}` : ""}
-                        {account.connected ? ` · ${t("connected")}` : ""}
-                      </span>
-                    </span>
-                  </label>
+                <li key={account.id} className="flex flex-wrap items-center justify-between gap-2 pr-2">
+                  <Checkbox
+                    className="min-w-0 flex-1"
+                    checked={picked}
+                    onChange={(checked) =>
+                      setPicks((current) => {
+                        const next = { ...current };
+                        if (checked) next[account.id] = instagramAccounts[0]?.id ?? null;
+                        else delete next[account.id];
+                        return next;
+                      })
+                    }
+                    label={account.name}
+                    description={[
+                      account.id,
+                      account.currency,
+                      account.business,
+                      account.status !== 1 ? t("inactive") : null,
+                      account.connected ? t("connected") : null,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
                   {picked && (
-                    <select
-                      className={inputClass}
+                    <Select
+                      size="sm"
                       value={picks[account.id] ?? ""}
-                      onChange={(event) => setPicks((current) => ({ ...current, [account.id]: event.target.value || null }))}
+                      onChange={(next) => setPicks((current) => ({ ...current, [account.id]: next || null }))}
                       aria-label={t("Instagram account these ads are for")}
-                    >
-                      {instagramAccounts.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          @{item.username}
-                        </option>
-                      ))}
-                      <option value="">{t("No Instagram account")}</option>
-                    </select>
+                      options={[
+                        ...instagramAccounts.map((item) => ({ value: item.id, label: `@${item.username}` })),
+                        { value: "", label: t("No Instagram account") },
+                      ]}
+                      className="min-w-48"
+                    />
                   )}
                 </li>
               );
@@ -234,32 +238,30 @@ export function AdsSettings({ instagramAccounts }: { instagramAccounts: AccountO
 
             <label className="mt-4 grid gap-1 text-xs font-medium text-muted">
               {t("Instagram account these ads are for")}
-              <select
-                className={inputClass}
+              <Select
+                aria-label={t("Instagram account these ads are for")}
                 value={link.instagramAccountId ?? ""}
                 disabled={!view.canManage}
-                onChange={(event) => void update(link, { instagramAccountId: event.target.value || null })}
-              >
-                {instagramAccounts.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    @{item.username}
-                  </option>
-                ))}
-                <option value="">{t("No Instagram account")}</option>
-              </select>
+                onChange={(next) => void update(link, { instagramAccountId: next || null })}
+                options={[
+                  ...instagramAccounts.map((item) => ({ value: item.id, label: `@${item.username}` })),
+                  { value: "", label: t("No Instagram account") },
+                ]}
+                className="w-full"
+              />
             </label>
 
             <fieldset className="mt-4 grid gap-2">
-              <legend className="text-xs font-medium text-muted">{t("What Tessera may do")}</legend>
+              <legend className="field-label mb-1.5">{t("What Tessera may do")}</legend>
               {MODES.map(([id, label, hint]) => (
-                <label key={id} className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-2 ${link.mode === id ? "border-accent" : "border-border"}`}>
+                <label key={id} className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-2 transition-colors ${link.mode === id ? "border-foreground bg-stone/50" : "border-border hover:border-border-hover"}`}>
                   <input
                     type="radio"
                     name={`mode-${link.id}`}
                     checked={link.mode === id}
                     disabled={!view.canManage}
                     onChange={() => void update(link, { mode: id })}
-                    className="mt-1"
+                    className="mt-1 accent-[var(--color-foreground)]"
                   />
                   <span>
                     <span className="block text-sm font-medium">{t(label)}</span>
@@ -297,26 +299,29 @@ export function AdsSettings({ instagramAccounts }: { instagramAccounts: AccountO
                   </label>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-muted">{t("Campaigns the automatic mode may change")}</p>
+                  <p className="field-label">{t("Campaigns the automatic mode may change")}</p>
                   {link.campaigns.length === 0 && <p className="mt-1 text-xs text-muted">{t("Read the account first.")}</p>}
-                  <div className="mt-2 grid max-h-56 gap-1 overflow-y-auto">
+                  <div role="group" aria-label={t("Campaigns the automatic mode may change")} className="-mx-1.5 mt-1 grid max-h-56 gap-0.5 overflow-y-auto">
                     {link.campaigns.map((campaign) => (
-                      <label key={campaign.id} className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          disabled={!view.canManage}
-                          checked={link.autoCampaignIds.includes(campaign.id)}
-                          onChange={(event) =>
-                            void update(link, {
-                              autoCampaignIds: event.target.checked
-                                ? [...link.autoCampaignIds, campaign.id]
-                                : link.autoCampaignIds.filter((id) => id !== campaign.id),
-                            })
-                          }
-                        />
-                        <span className="truncate">{campaign.name}</span>
-                        {campaign.status !== "ACTIVE" && <span className="text-xs text-muted">{campaign.status.toLowerCase()}</span>}
-                      </label>
+                      <Checkbox
+                        key={campaign.id}
+                        dense
+                        disabled={!view.canManage}
+                        checked={link.autoCampaignIds.includes(campaign.id)}
+                        onChange={(checked) =>
+                          void update(link, {
+                            autoCampaignIds: checked
+                              ? [...link.autoCampaignIds, campaign.id]
+                              : link.autoCampaignIds.filter((id) => id !== campaign.id),
+                          })
+                        }
+                        label={
+                          <>
+                            {campaign.name}
+                            {campaign.status !== "ACTIVE" && <span className="ml-2 text-xs text-muted">{campaign.status.toLowerCase()}</span>}
+                          </>
+                        }
+                      />
                     ))}
                   </div>
                 </div>

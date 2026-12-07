@@ -33,7 +33,7 @@ function Item({ item, mine }: { item: MediaItem; mine: boolean }) {
           <div className="flex flex-col gap-1.5">
             {item.buttons.map((button, index) => {
               const look = `block rounded-lg px-3 py-1.5 text-center text-sm font-semibold ${
-                mine ? "bg-white/15 hover:bg-white/25" : "border border-border bg-surface hover:bg-surface-hover"
+                mine ? "bg-background/15 hover:bg-background/25" : "border border-border bg-surface hover:bg-surface-hover"
               }`;
               return button.url ? (
                 <a key={index} href={button.url} target="_blank" rel="noopener noreferrer" className={look}>
@@ -71,14 +71,14 @@ function Item({ item, mine }: { item: MediaItem; mine: boolean }) {
   // Reels, posts, stories and links: a card that opens on Instagram.
   const href = item.link ?? item.url;
   const body = (
-    <span className={`flex items-center gap-3 p-2 ${mine ? "bg-white/10" : "bg-surface-hover/60"}`}>
+    <span className={`flex items-center gap-3 p-2 ${mine ? "bg-background/10" : "bg-stone/60"}`}>
       {item.previewUrl && /^https?:\/\/.+\.(jpe?g|png|webp|gif)(\?|$)/i.test(item.previewUrl) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={item.previewUrl} alt="" className="h-14 w-14 shrink-0 rounded object-cover" loading="lazy" />
       ) : (
         <span
           aria-hidden
-          className={`grid h-14 w-14 shrink-0 place-items-center rounded text-lg ${mine ? "bg-white/20" : "bg-surface"}`}
+          className={`grid h-14 w-14 shrink-0 place-items-center rounded text-lg ${mine ? "bg-background/20" : "bg-surface"}`}
         >
           {item.type === "reel" || item.type === "video" ? "▶" : item.type === "link" ? "↗" : "▣"}
         </span>

@@ -72,16 +72,18 @@ export function ChartPanel({
   const { t } = useI18n();
   const [showTable, setShowTable] = useState(false);
   return (
-    <div className="panel rounded p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+    <div className="panel p-5 sm:p-6">
+      {/* No wrap: the switch stays top-right on every panel, the summary wraps instead. */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="panel-title">{title}</h2>
           <p className="mt-1 text-sm text-muted">{summary}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowTable((v) => !v)}
-          className="rounded border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground"
+          aria-pressed={showTable}
+          className="btn btn-secondary h-8 shrink-0 px-3 text-xs"
         >
           {showTable ? t("Show chart") : t("Show table")}
         </button>
@@ -105,7 +107,7 @@ export function ChartPanel({
 export function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
+      <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: color }} />
       {label}
     </span>
   );
@@ -113,7 +115,7 @@ export function LegendItem({ color, label }: { color: string; label: string }) {
 
 export function TooltipBox({ title, rows }: { title: string; rows: Array<{ color?: string; label: string; value: string }> }) {
   return (
-    <div className="rounded border border-border bg-surface px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-lg border border-border-hover bg-surface px-3 py-2 text-xs shadow-[var(--shadow-float)]">
       <p className="text-muted">{title}</p>
       {rows.map((row) => (
         <p key={row.label} className="mt-1 flex items-center gap-2 text-foreground">
@@ -130,7 +132,7 @@ export function Table({ head, rows }: { head: string[]; rows: Array<Array<ReactN
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+        <tr className="border-b border-border text-left text-xs text-muted">
           {head.map((cell, i) => (
             <th key={cell} className={`py-2 font-medium ${i ? "px-3 text-right" : "pr-4"}`}>{cell}</th>
           ))}
@@ -179,7 +181,7 @@ export function ActivityChart({ data }: { data: DailyActivityPoint[] }) {
         </>
       }
       chart={
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
+        <BarChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
           <XAxis dataKey="date" tickFormatter={(v) => formatDay(v, locale)} minTickGap={24} {...AXIS} />
           <YAxis allowDecimals={false} width={36} {...AXIS} />
@@ -222,7 +224,7 @@ export function NewContactsChart({ data }: { data: DailyActivityPoint[] }) {
       title={t("New people per day")}
       summary={t("{count} people interacted for the first time in the period", { count: total.toLocaleString(locale) })}
       chart={
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
+        <BarChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
           <XAxis dataKey="date" tickFormatter={(v) => formatDay(v, locale)} minTickGap={24} {...AXIS} />
           <YAxis allowDecimals={false} width={36} {...AXIS} />
@@ -280,7 +282,7 @@ export function PostsChart({ posts }: { posts: OverviewPost[] }) {
         </>
       }
       chart={
-        <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={rows.length > 12 ? 2 : "25%"}>
+        <BarChart data={rows} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap={rows.length > 12 ? 2 : "25%"}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
           <XAxis dataKey="key" tickFormatter={(_, i) => rows[i]?.label ?? ""} minTickGap={16} {...AXIS} />
           <YAxis allowDecimals={false} width={36} {...AXIS} />

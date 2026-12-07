@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import { count, percent } from "@/components/results-ui";
+import Select from "@/components/ui/select";
+import StatCard from "@/components/stat-card";
 import type { Learning } from "@/lib/leads/learnings";
 
 interface Data {
@@ -16,9 +18,9 @@ interface Data {
 }
 
 const CONFIDENCE: Record<Learning["confidence"], { label: string; tone: string; hint: string }> = {
-  proven: { label: "Proven", tone: "border-success text-success", hint: "30 or more people on each side, and the same in both halves of the period." },
-  signal: { label: "Signal", tone: "border-warning text-warning", hint: "10 or more people. Worth watching, not yet a rule." },
-  weak: { label: "Too little data", tone: "border-border text-muted", hint: "Fewer than 10 people, or a small difference." },
+  proven: { label: "Proven", tone: "bg-foreground text-background", hint: "30 or more people on each side, and the same in both halves of the period." },
+  signal: { label: "Signal", tone: "bg-stone text-foreground", hint: "10 or more people. Worth watching, not yet a rule." },
+  weak: { label: "Too little data", tone: "bg-stone text-muted", hint: "Fewer than 10 people, or a small difference." },
 };
 
 const DAYPARTS: Record<string, string> = {
@@ -97,42 +99,45 @@ export default function LearningsPage() {
         <p className="max-w-2xl text-sm text-muted">
           {t("What sets apart the leads who qualify and buy: where they came from, which ad, which topic, what they answered and when they wrote. Tessera only calls something proven with enough people, and when it holds in both halves of the period.")}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-3">
           {accounts.length > 1 && <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />}
-          <select className="border border-border bg-surface px-2.5 py-1.5 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label={t("Period")}>
-            {[30, 90, 180, 365].map((value) => (
-              <option key={value} value={value}>
-                {t("Last {count} days", { count: value })}
-              </option>
-            ))}
-          </select>
+          <Select
+            aria-label={t("Period")}
+            value={String(days)}
+            onChange={(next) => setDays(Number(next))}
+            options={[30, 90, 180, 365].map((value) => ({ value: String(value), label: t("Last {count} days", { count: value }) }))}
+            className="min-w-44"
+          />
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 sm:max-w-xl">
+      <div className="mosaic grid-cols-3 sm:max-w-xl">
         {[
           [t("People"), data?.people],
           [t("Qualified"), data?.qualified],
           [t("Clients"), data?.won],
         ].map(([label, value]) => (
-          <div key={String(label)} className="panel p-4">
-            <p className="text-xs font-medium text-muted">{label}</p>
-            <p className="figure mt-2 text-2xl font-semibold tracking-tight">{data ? count(Number(value ?? 0), locale) : "–"}</p>
-          </div>
+          <StatCard key={String(label)} label={String(label)} value={data ? count(Number(value ?? 0), locale) : "–"} />
         ))}
       </div>
 
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-tight">{t("What works")}</h2>
+          <h2 className="panel-title">{t("What works")}</h2>
           {hidden > 0 && (
-            <button type="button" className="text-xs font-medium text-muted hover:text-foreground" onClick={() => setShowWeak(true)}>
+            <button type="button" className="btn btn-secondary h-8 px-3 text-xs" onClick={() => setShowWeak(true)}>
               {t("Show {count} with too little data", { count: hidden })}
             </button>
           )}
         </div>
-        {data && visible.length === 0 ? (
-          <p className="px-5 py-8 text-sm text-muted">
+        {!data ? (
+          <div className="space-y-2 p-5" aria-busy="true">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="loading-block h-12 rounded-md bg-stone" />
+            ))}
+          </div>
+        ) : visible.length === 0 ? (
+          <p className="px-5 py-12 text-center text-sm text-muted">
             {t("Nothing stands out yet. As leads qualify and close, the differences show up here.")}
           </p>
         ) : (
@@ -149,7 +154,7 @@ export default function LearningsPage() {
                       {percent(item.lift, locale)}
                     </p>
                   </div>
-                  <span title={t((confidence.hint) as StaticMessageKey)} className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${confidence.tone}`}>
+                  <span title={t((confidence.hint) as StaticMessageKey)} className={`tag shrink-0 font-semibold ${confidence.tone}`}>
                     {t((confidence.label) as StaticMessageKey)}
                   </span>
                 </li>

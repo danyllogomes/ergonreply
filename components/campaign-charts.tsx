@@ -98,8 +98,8 @@ export function CampaignFunnel({ data }: { data: CampaignInsights }) {
   ];
   const top = Math.max(1, steps[0].value);
   return (
-    <div className="panel rounded p-4 sm:p-6">
-      <h2 className="text-sm font-semibold text-foreground">{t("From comment to click")}</h2>
+    <div className="panel p-5 sm:p-6">
+      <h2 className="panel-title">{t("From comment to click")}</h2>
       <p className="mt-1 text-sm text-muted">{t("How many people moved on at each step")}</p>
       <div className="mt-5 space-y-4">
         {steps.map((step, i) => {
@@ -112,7 +112,7 @@ export function CampaignFunnel({ data }: { data: CampaignInsights }) {
                   {step.value.toLocaleString(locale)}
                   {i > 0 && (
                     <span className="ml-2 text-xs font-normal text-muted">
-                      {previous ? `${Math.round((step.value / previous) * 100)}%` : "—"}
+                      {previous ? `${Math.round((step.value / previous) * 100)}%` : "–"}
                     </span>
                   )}
                 </span>
@@ -179,8 +179,8 @@ export function CampaignKeywords({ data }: { data: CampaignInsights }) {
   const { t, locale } = useI18n();
   const top = Math.max(1, ...data.keywords.map((k) => k.count));
   return (
-    <div className="panel rounded p-4 sm:p-6">
-      <h2 className="text-sm font-semibold text-foreground">{t("Words that triggered it")}</h2>
+    <div className="panel p-5 sm:p-6">
+      <h2 className="panel-title">{t("Words that triggered it")}</h2>
       <p className="mt-1 text-sm text-muted">{t("The keyword found in each comment")}</p>
       {data.keywords.length === 0 ? (
         <p className="mt-5 text-sm text-muted">{t("No keyword matches yet")}</p>
@@ -189,7 +189,7 @@ export function CampaignKeywords({ data }: { data: CampaignInsights }) {
           {data.keywords.map((k) => (
             <li key={k.keyword}>
               <div className="flex justify-between gap-3 text-sm">
-                <span className="truncate text-foreground">{k.keyword}</span>
+                <span className="keyword truncate text-xs">{k.keyword}</span>
                 <span className="font-semibold text-foreground">{k.count.toLocaleString(locale)}</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-hover">

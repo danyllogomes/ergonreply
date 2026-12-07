@@ -51,7 +51,7 @@ export function ProfileCard({
   const site = profile?.website && /^https?:\/\//i.test(profile.website) ? profile.website : null;
 
   return (
-    <section className="profile-card flex min-w-0 flex-1 items-center gap-3.5 rounded-xl px-4 py-3 lg:max-w-2xl">
+    <section className="profile-card flex min-w-0 flex-1 items-center gap-3.5 rounded-[10px] px-4 py-3 lg:max-w-2xl">
       <a
         href={`https://www.instagram.com/${handle}/`}
         target="_blank"
@@ -63,7 +63,7 @@ export function ProfileCard({
       </a>
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <span className="truncate text-[15px] font-semibold tracking-tight">{profile?.name || `@${handle}`}</span>
+          <span className="truncate text-[15px] font-semibold">{profile?.name || `@${handle}`}</span>
           <a
             href={`https://www.instagram.com/${handle}/`}
             target="_blank"
@@ -89,7 +89,7 @@ export function ProfileCard({
           .filter(([, value]) => value !== null && value !== undefined)
           .map(([label, value]) => (
             <div key={label} className="text-center">
-              <dd className="figure text-[15px] font-semibold leading-5">{(value as number).toLocaleString(locale)}</dd>
+              <dd className="figure-display text-[15px] font-semibold leading-5">{(value as number).toLocaleString(locale)}</dd>
               <dt className="profile-card-soft text-[11px] lowercase leading-4">{label}</dt>
             </div>
           ))}

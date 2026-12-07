@@ -3,6 +3,15 @@
 import { useState, useTransition } from "react";
 import { setLocale } from "@/lib/i18n/actions";
 import { useI18n } from "@/lib/i18n/provider";
+import Select from "@/components/ui/select";
+
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "zh-TW", label: "繁體中文" },
+  { value: "pt-BR", label: "Português (Brasil)" },
+  { value: "ru", label: "Русский" },
+  { value: "es", label: "Español" },
+];
 
 function LanguageOptions() {
   return (
@@ -82,29 +91,29 @@ export default function LanguageSwitcher({
   }
 
   return (
-    <div className="space-y-1">
-      <label className="inline-flex items-center gap-2 text-sm text-muted">
-        <span>{t("Language")}</span>
-        <select
-          value={locale}
-          disabled={pending}
-          aria-busy={pending}
-          onChange={(event) => {
-            const nextLocale = event.target.value;
-            setFailed(false);
-            startTransition(async () => {
-              try {
-                await setLocale(nextLocale);
-              } catch {
-                setFailed(true);
-              }
-            });
-          }}
-          className="min-h-9 rounded border border-border bg-surface px-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-        >
-          <LanguageOptions />
-        </select>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="settings-language" className="sr-only">
+        {t("Language")}
       </label>
+      {/* Inside the app: the Tessera list picker. The compact variant above
+          is the public pages' one and keeps the browser's select. */}
+      <Select
+        id="settings-language"
+        value={locale}
+        disabled={pending}
+        onChange={(nextLocale) => {
+          setFailed(false);
+          startTransition(async () => {
+            try {
+              await setLocale(nextLocale);
+            } catch {
+              setFailed(true);
+            }
+          });
+        }}
+        options={LANGUAGES}
+        className="w-64 max-w-full"
+      />
       {failed && (
         <p role="alert" className="text-xs text-error">
           {t("Could not change language. Please try again.")}

@@ -15,6 +15,8 @@
   --color-stone: #e4e3df; /* Pedra: surfaces, chips, the keyword's ground */
   --color-border: #dddcd7; /* a lighter Fio, for card outlines */
   --color-border-hover: #cdccc7; /* Fio: fine lines */
+  /* Outline of a field or checkbox: 3:1 on paper and marble. */
+  --color-control: #85878d;
   --color-muted: #5b5e66; /* Ardósia: secondary text */
   --color-accent: #a5321f; /* Pompeia: the piece that fits, icon detail, link */
   --color-accent-hover: #8a2818;
@@ -34,7 +36,7 @@
   /* States. The brand red is never the error colour: an error also carries
      an icon or text, never colour alone. */
   --color-success: #1d7a46;
-  --color-error: #c81e1e;
+  --color-error: #8f1239;
   --color-warning: #9a5b00;
   /* Soft grounds for chips and avatars. */
   --color-note-peach: #e4e3df;
@@ -81,7 +83,7 @@ html {
   --color-chart-2: #ec6a50;
   --color-chart-3: #2fb597;
   --color-success: #5fcf8a;
-  --color-error: #ff8a80;
+  --color-error: #ffb4ab;
   --color-warning: #f2c14e;
   --color-note-peach: #3a3e45;
   --color-note-yellow: #4f4420;
@@ -112,7 +114,7 @@ html {
     --color-chart-2: #ec6a50;
     --color-chart-3: #2fb597;
     --color-success: #5fcf8a;
-    --color-error: #ff8a80;
+    --color-error: #ffb4ab;
     --color-warning: #f2c14e;
     --color-note-peach: #3a3e45;
     --color-note-yellow: #4f4420;
@@ -149,15 +151,14 @@ html {
   letter-spacing: 0.01em;
 }
 
-/* The connected profile, on gold: the one card that is about the account
-   itself rather than its numbers. */
+/* The connected profile: paper on the marble ground, like every other panel. */
 .profile-card {
-  background: linear-gradient(135deg, #f7e7b4 0%, #ecd08a 55%, #e2bd6a 100%);
-  border: 1px solid #c9a24a;
-  color: #2b2210;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
 }
 .profile-card-soft {
-  color: #6b5621;
+  color: var(--color-muted);
 }
 /* "by Ergon" under the tessera logotype, in the app and on the site. Small,
    quiet, and kept as written: the logotype is lowercase, the signature is not. */
@@ -172,31 +173,21 @@ html {
   opacity: 0.62;
 }
 
-/* The AI pen: stone at rest, gold when hovered or open, with its star. */
+/* The writing pen: stone at rest, basalt when hovered or open, its star in
+   the accent. No gold: the palette has none. */
 .ai-pen {
   background: var(--color-ai-soft);
   color: var(--color-ai);
   border: 1px solid transparent;
 }
-.ai-pen .ai-pen-star {
-  color: #b98a2e;
-  transition: transform 200ms ease;
-  transform-origin: 19px 5px;
-}
 .ai-pen:hover,
 .ai-pen.is-open {
-  background: linear-gradient(135deg, #f7e7b4 0%, #ecd08a 55%, #e2bd6a 100%);
-  border-color: #c9a24a;
-  color: #2b2210;
-}
-.ai-pen:hover .ai-pen-star,
-.ai-pen.is-open .ai-pen-star {
-  color: #8a6416;
-  transform: scale(1.15) rotate(15deg);
+  background: var(--color-ai);
+  color: var(--color-on-ai);
 }
 
 .profile-card-photo {
-  background: linear-gradient(135deg, #fff6d6, #b98a2e);
+  background: var(--color-stone);
 }
 
 body {
@@ -280,18 +271,22 @@ button:not(:disabled):active {
 }
 
 /* Panel — a white card on the paper, held by a hairline. No shadow. */
-.panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
+/* In the components layer so a utility in the markup (border-l-[3px],
+   rounded-none) can adjust one panel. */
+@layer components {
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
 
-/* Kept as aliases so older markup gets the same card. Prefer .panel. */
-.glass,
-.glass-strong {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  /* Kept as aliases so older markup gets the same card. Prefer .panel. */
+  .glass,
+  .glass-strong {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
 }
 
 .gradient-mesh {
@@ -394,3 +389,468 @@ button:not(:disabled):active {
   font-display: swap;
 }
 .zernio-sponsor { font-family: 'Zernio Geist', sans-serif; }
+
+/* ------------------------------------------------------------------------
+   Signed-in app (.app-theme). Everything below applies to the dashboard only;
+   the public pages keep site.css.
+
+   Shape scale: 6 px for chips and options, 8 px for fields and buttons,
+   10 px for panels. Shadows only on things that float (lists, menus).
+   Capitals are reserved for the keyword, as the identity sets: labels,
+   group names and table heads are sentence case.
+   ------------------------------------------------------------------------ */
+
+.app-theme {
+  /* A field or checkbox outline needs 3:1 against the ground; Fio is for
+     hairlines only and does not reach it. */
+  --color-control: #85878d;
+  /* Charts: basalt for the main series, Pompeian red for the one that
+     stands out, slate for context. No blue, no green: not in the palette. */
+  --color-chart-1: #1f2226;
+  --color-chart-2: #a5321f;
+  --color-chart-3: #85878d;
+  /* Soft grounds collapse to the palette: stone, and slate ink. */
+  --color-note-sky: #e4e3df;
+  --color-note-sky-ink: #1f2226;
+  --color-note-yellow: #e4e3df;
+  --color-note-yellow-ink: #6b4a00;
+  --shadow-float: 0 10px 28px -6px rgb(31 34 38 / 0.18), 0 2px 6px rgb(31 34 38 / 0.06);
+}
+.app-theme[data-theme="dark"] {
+  --color-control: #74777e;
+  --color-chart-1: #f3f3f1;
+  --color-chart-2: #ec6a50;
+  --color-chart-3: #a9acb3;
+  --color-note-sky: #3a3e45;
+  --color-note-sky-ink: #f3f3f1;
+  --color-note-yellow: #3a3e45;
+  --color-note-yellow-ink: #f0d98a;
+  --shadow-float: 0 12px 32px -6px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  .app-theme[data-theme="system"] {
+    --color-control: #74777e;
+    --color-chart-1: #f3f3f1;
+    --color-chart-2: #ec6a50;
+    --color-chart-3: #a9acb3;
+    --color-note-sky: #3a3e45;
+    --color-note-sky-ink: #f3f3f1;
+    --color-note-yellow: #3a3e45;
+    --color-note-yellow-ink: #f0d98a;
+    --shadow-float: 0 12px 32px -6px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* Outside the layer: this overrides the unlayered press effect above. */
+.app-theme button.ui-select:not(:disabled):active {
+  transform: none;
+}
+
+/* In the app the tabular setting is off: Schibsted Grotesk's tabular point
+   and thousands separator are as wide as a digit, which reads "6 . 400".
+   Right-aligned columns line up well enough without it. */
+.app-theme .figure,
+.app-theme table .text-right,
+.app-theme table .text-center,
+.app-theme .tabular-nums {
+  font-variant-numeric: normal;
+}
+
+/* Components sit in the components layer so a utility class in the markup
+   (bg-success/10 on a .tag, h-9 on a .btn) still wins over them. */
+@layer components {
+
+.app-theme .panel,
+.app-theme .glass,
+.app-theme .glass-strong {
+  border-radius: 10px;
+}
+
+/* Page heading inside the content area: the top bar already names the page,
+   so this one says something about it. */
+.app-theme .page-title {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+}
+@media (min-width: 640px) {
+  .app-theme .page-title {
+    font-size: 2rem;
+  }
+}
+
+/* A section heading inside a panel. */
+.app-theme .panel-title {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Small label above a field or a figure: sentence case, slate. */
+.app-theme .field-label {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* Big figures: no tabular setting, which in Schibsted Grotesk widens the
+   decimal point and the thousands separator. */
+.app-theme .figure-display {
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "tnum" 0;
+  letter-spacing: -0.025em;
+}
+
+/* The mosaic: figures that belong together share one panel, each in its own
+   tile, separated by a hairline joint. The tiles are the tesserae. */
+.app-theme .mosaic {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-border);
+}
+.app-theme .mosaic > * {
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+/* Text field look, shared by inputs and the select trigger. */
+.app-theme .ui-field,
+.app-theme .ui-select {
+  border: 1px solid var(--color-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  border-radius: 8px;
+}
+.app-theme .ui-field::placeholder {
+  color: var(--color-muted);
+  opacity: 0.85;
+}
+.app-theme .ui-field:hover:not(:disabled),
+.app-theme .ui-select:hover:not(:disabled) {
+  border-color: var(--color-foreground);
+}
+.app-theme .ui-field:focus-visible,
+.app-theme .ui-select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.app-theme .ui-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.app-theme .ui-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.app-theme .ui-select.is-open {
+  border-color: var(--color-accent);
+}
+.app-theme .ui-select.is-invalid {
+  border-color: var(--color-error);
+}
+.app-theme .ui-select-chevron {
+  color: var(--color-muted);
+  transition: transform 150ms ease;
+}
+.app-theme .ui-select.is-open .ui-select-chevron {
+  transform: rotate(180deg);
+}
+
+.app-theme .ui-select-panel {
+  z-index: 70;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  font-size: 0.875rem;
+  animation: select-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.app-theme .ui-select-panel.is-up {
+  animation-name: select-in-up;
+}
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes select-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.app-theme .ui-select-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.app-theme .ui-select-option[data-active] {
+  background: var(--color-surface-hover);
+}
+.app-theme .ui-select-option[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .app-theme .ui-select-option {
+    min-height: 44px;
+  }
+}
+
+/* Buttons. One primary per area. */
+.app-theme .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.app-theme .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.app-theme .btn-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+/* Disabled primary goes to stone: the red at half opacity reads as pink. */
+.app-theme .btn-primary:disabled {
+  background: var(--color-stone);
+  border-color: var(--color-border-hover);
+  color: var(--color-muted);
+  opacity: 1;
+}
+.app-theme .btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.app-theme .btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-hover);
+  color: var(--color-foreground);
+}
+.app-theme .btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-foreground);
+}
+
+/* Status chip: text and a shape, never colour alone. */
+.app-theme .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--color-stone);
+  color: var(--color-foreground);
+}
+
+/* Checkbox. A real input covers the row; the box is drawn after it. */
+.app-theme .ui-check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.app-theme .ui-check:hover:not(.is-disabled) {
+  background: var(--color-surface-hover);
+}
+.app-theme .ui-check-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.app-theme .ui-check-box {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--color-control);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: #fff;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.app-theme .ui-check-tick,
+.app-theme .ui-check-dash {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.app-theme .ui-check:hover:not(.is-disabled) .ui-check-input:not(:checked):not(:indeterminate) + .ui-check-box {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.app-theme .ui-check-input:checked + .ui-check-box,
+.app-theme .ui-check-input:indeterminate + .ui-check-box {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.app-theme .ui-check:hover:not(.is-disabled) .ui-check-input:checked + .ui-check-box,
+.app-theme .ui-check:hover:not(.is-disabled) .ui-check-input:indeterminate + .ui-check-box {
+  background: color-mix(in srgb, var(--color-accent) 86%, #000);
+  border-color: color-mix(in srgb, var(--color-accent) 86%, #000);
+}
+.app-theme .ui-check-input:checked:not(:indeterminate) + .ui-check-box .ui-check-tick,
+.app-theme .ui-check-input:indeterminate + .ui-check-box .ui-check-dash {
+  opacity: 1;
+}
+.app-theme .ui-check-input:focus-visible + .ui-check-box {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.app-theme .ui-check-input:focus-visible {
+  outline: none;
+}
+.app-theme .ui-check-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.app-theme .ui-check-label {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-foreground);
+}
+.app-theme .ui-check-description {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--color-muted);
+}
+.app-theme .ui-check.is-disabled {
+  cursor: not-allowed;
+}
+.app-theme .ui-check.is-disabled .ui-check-box {
+  opacity: 0.5;
+}
+.app-theme .ui-check.is-disabled .ui-check-label {
+  color: var(--color-muted);
+}
+.app-theme .ui-check.is-dense {
+  gap: 8px;
+  min-height: 28px;
+  padding: 5px 6px;
+}
+.app-theme .ui-check.is-dense .ui-check-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+.app-theme .ui-check.is-dense .ui-check-tick,
+.app-theme .ui-check.is-dense .ui-check-dash {
+  width: 10px;
+  height: 10px;
+}
+@media (pointer: coarse) {
+  .app-theme .ui-check {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* Switch: on is basalt (marble on the dark theme), like everything that runs. */
+.app-theme .ui-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  cursor: pointer;
+}
+.app-theme .ui-switch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.app-theme .ui-switch-track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-control);
+  transition: background-color 150ms ease;
+}
+.app-theme .ui-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  transition: transform 150ms ease;
+}
+.app-theme .ui-switch-input:checked + .ui-switch-track {
+  background: var(--color-foreground);
+}
+.app-theme .ui-switch-input:checked + .ui-switch-track::after {
+  transform: translateX(16px);
+  background: var(--color-background);
+}
+.app-theme .ui-switch-input:focus-visible + .ui-switch-track {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.app-theme .ui-switch.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Tables: heads in sentence case, slate, a single rule under them. */
+.app-theme table thead th {
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* Active place in the side menu: the tooth of the symbol, in the accent. */
+.app-theme .nav-tooth {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  width: 4px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 0 2px 2px 0;
+  background: var(--color-accent);
+}
+}

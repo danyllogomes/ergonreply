@@ -56,13 +56,8 @@ export function AiButton({
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
-        variant === "solid"
-          ? "bg-accent text-white hover:bg-accent-hover"
-          : "border border-accent/30 bg-accent/5 text-accent hover:bg-accent/10"
-      }`}
+      className={`btn h-8 px-3 text-xs ${variant === "solid" ? "btn-primary" : "btn-secondary"}`}
     >
-      <span aria-hidden>✦</span>
       {busy ? t("Writing...") : children}
     </button>
   );
@@ -113,14 +108,13 @@ export function ToneChips({
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted" aria-hidden>✦</span>
         {TONES.map((tone) => (
           <button
             key={tone.style}
             type="button"
             disabled={busy !== null || !value.trim()}
             onClick={() => rewrite(tone.style)}
-            className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-50"
+            className="h-6 rounded-md border border-border-hover px-2 text-[11px] text-muted transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
           >
             {busy === tone.style ? t("Writing...") : t(tone.label)}
           </button>

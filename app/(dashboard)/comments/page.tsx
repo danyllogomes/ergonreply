@@ -3,7 +3,7 @@
 /**
  * Comments
  *
- * Pick a post and see its recent comments sorted by AI into questions,
+ * Pick a post and see its recent comments sorted into questions,
  * requests, complaints, praise and spam, so the ones that need a person are
  * read first.
  */
@@ -40,10 +40,10 @@ interface SortedComments {
 
 // The order they are worth reading in.
 const CATEGORIES = [
-  { id: "question", label: "Questions", tone: "bg-accent/10 text-accent" },
+  { id: "question", label: "Questions", tone: "bg-accent-soft text-accent" },
   { id: "complaint", label: "Complaints", tone: "bg-error/10 text-error" },
-  { id: "request", label: "Requests", tone: "bg-success/10 text-success" },
-  { id: "praise", label: "Praise", tone: "bg-warning/10 text-warning" },
+  { id: "request", label: "Requests", tone: "bg-stone text-foreground" },
+  { id: "praise", label: "Praise", tone: "bg-stone text-foreground" },
   { id: "spam", label: "Spam", tone: "bg-stone text-muted" },
   { id: "other", label: "Other", tone: "bg-stone text-muted" },
 ] as const;
@@ -141,11 +141,11 @@ export default function CommentsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <div className="panel rounded p-3">
+        <div className="panel p-2">
           {posts === null && (
             <div className="space-y-2">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-14 rounded bg-surface-hover" />
+                <div key={i} className="loading-block h-14 rounded-md bg-stone" />
               ))}
             </div>
           )}
@@ -165,10 +165,11 @@ export default function CommentsPage() {
                   type="button"
                   onClick={() => openPost(post.id)}
                   disabled={busy}
-                  className={`flex w-full items-center gap-3 rounded-lg border p-2 text-left transition-colors disabled:opacity-60 ${
+                  aria-current={postId === post.id ? "true" : undefined}
+                  className={`relative flex w-full items-center gap-3 rounded-lg p-2 text-left disabled:opacity-60 ${
                     postId === post.id
-                      ? "border-accent bg-accent/5"
-                      : "border-transparent hover:bg-surface-hover"
+                      ? "bg-stone"
+                      : "hover:bg-surface-hover"
                   }`}
                 >
                   {post.thumbnail_url || post.media_url ? (
@@ -176,10 +177,10 @@ export default function CommentsPage() {
                     <img
                       src={post.thumbnail_url ?? post.media_url}
                       alt=""
-                      className="h-12 w-12 shrink-0 rounded object-cover"
+                      className="h-12 w-12 shrink-0 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="h-12 w-12 shrink-0 rounded bg-surface-hover" />
+                    <div className="h-12 w-12 shrink-0 rounded-md bg-stone" />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-sm text-foreground">
@@ -195,7 +196,7 @@ export default function CommentsPage() {
           </ul>
         </div>
 
-        <div className="panel min-w-0 rounded p-4 sm:p-6">
+        <div className="panel min-w-0 p-5 sm:p-6">
           {!postId && (
             <p className="py-16 text-center text-sm text-muted">
               {t("Choose a post on the left to sort its comments.")}
@@ -205,11 +206,11 @@ export default function CommentsPage() {
             <div className="space-y-3">
               <p className="text-sm text-muted">{t("Reading the comments...")}</p>
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-12 rounded bg-surface-hover" />
+                <div key={i} className="loading-block h-12 rounded-md bg-stone" />
               ))}
             </div>
           )}
-          {error && <p className="py-8 text-center text-sm text-muted">{error}</p>}
+          {error && <p role="alert" className="py-8 text-center text-sm text-error">{error}</p>}
           {sorted && sorted.comments.length === 0 && (
             <p className="py-16 text-center text-sm text-muted">
               {t("No comments on this post in the last 60 days.")}
@@ -217,30 +218,32 @@ export default function CommentsPage() {
           )}
           {sorted && sorted.comments.length > 0 && (
             <>
-              <div className="mb-4 flex flex-wrap gap-2">
+              <div role="group" aria-label={t("Filter")} className="mb-4 flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                  aria-pressed={filter === "all"}
+                  className={`h-8 rounded-md border px-3 text-[13px] font-medium ${
                     filter === "all"
-                      ? "border-accent text-accent"
-                      : "border-border text-muted hover:text-foreground"
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border-hover text-muted hover:border-foreground hover:text-foreground"
                   }`}
                 >
-                  {t("All")} · {sorted.comments.length}
+                  {t("All")} <span className="ml-1 opacity-70">{sorted.comments.length}</span>
                 </button>
                 {CATEGORIES.filter((c) => sorted.counts[c.id] > 0).map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setFilter(c.id)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    aria-pressed={filter === c.id}
+                    className={`h-8 rounded-md border px-3 text-[13px] font-medium ${
                       filter === c.id
-                        ? "border-accent text-accent"
-                        : "border-border text-muted hover:text-foreground"
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border-hover text-muted hover:border-foreground hover:text-foreground"
                     }`}
                   >
-                    {t(c.label)} · {sorted.counts[c.id]}
+                    {t(c.label)} <span className="ml-1 opacity-70">{sorted.counts[c.id]}</span>
                   </button>
                 ))}
               </div>
@@ -268,7 +271,7 @@ export default function CommentsPage() {
                           })}
                         </p>
                       </div>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${category.tone}`}>
+                      <span className={`tag ${category.tone}`}>
                         {t(category.label)}
                       </span>
                     </li>

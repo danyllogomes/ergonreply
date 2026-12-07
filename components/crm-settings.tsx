@@ -1,9 +1,16 @@
 "use client";
+import Checkbox, { Switch } from "@/components/ui/checkbox";
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
-import { copyText, inputClass, primaryButtonClass, quietButtonClass } from "@/components/results-ui";
+import { copyText } from "@/components/results-ui";
+
+// The app's field and button look (globals.css, .app-theme). results-ui keeps
+// its own strings for the public results pages.
+const inputClass = "ui-field h-10 px-3 text-sm disabled:opacity-60";
+const primaryButtonClass = "btn btn-primary";
+const quietButtonClass = "btn btn-secondary h-8 px-3 text-xs";
 
 interface CrmView {
   enabled: boolean;
@@ -100,25 +107,20 @@ export function CrmSettings() {
   const canManage = view.key !== null;
 
   return (
-    <section className="panel rounded p-4 sm:p-6">
+    <section className="panel p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">{t("CRM")}</h2>
+          <h2 className="panel-title">{t("CRM")}</h2>
           <p className="mt-1 text-sm text-muted">
             {t("Tessera sends each lead to your CRM, and your CRM tells Tessera when it became a client or was lost. Works with any CRM that has webhooks or automations, and with Zapier or Make.")}
           </p>
         </div>
-        <label className="inline-flex shrink-0 cursor-pointer items-center">
-          <input
-            type="checkbox"
-            className="peer sr-only"
-            aria-label={t("Send leads to the CRM")}
-            checked={draft.enabled}
-            disabled={!canManage}
-            onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })}
-          />
-          <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-        </label>
+        <Switch
+          aria-label={t("Send leads to the CRM")}
+          checked={draft.enabled}
+          disabled={!canManage}
+          onChange={(enabled) => setDraft({ ...draft, enabled })}
+        />
       </div>
 
       <h3 className="mt-6 text-sm font-semibold">{t("1. Tessera → CRM")}</h3>
@@ -133,24 +135,24 @@ export function CrmSettings() {
           className={`${inputClass} w-full min-w-0`}
         />
       </label>
-      <fieldset className="mt-3 grid gap-2">
-        <legend className="text-xs font-medium text-muted">{t("When to send")}</legend>
+      <fieldset className="mt-4 grid gap-0.5">
+        <legend className="field-label mb-1">{t("When to send")}</legend>
+        <div className="-mx-2 grid gap-0.5">
         {EVENTS.map(([id, label]) => (
-          <label key={id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={draft.sendOn.includes(id)}
-              disabled={!canManage}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  sendOn: event.target.checked ? [...draft.sendOn, id] : draft.sendOn.filter((item) => item !== id),
-                })
-              }
-            />
-            {t(label)}
-          </label>
+          <Checkbox
+            key={id}
+            checked={draft.sendOn.includes(id)}
+            disabled={!canManage}
+            onChange={(checked) =>
+              setDraft({
+                ...draft,
+                sendOn: checked ? [...draft.sendOn, id] : draft.sendOn.filter((item) => item !== id),
+              })
+            }
+            label={t(label)}
+          />
         ))}
+        </div>
       </fieldset>
       <p className="mt-3 text-xs text-muted">
         {t("Each lead goes as JSON with its code (lead_id), Instagram, WhatsApp, the SDR's summary and answers, and the ad or campaign it came from. The x-tessera-signature header carries an HMAC-SHA256 of the body made with your key.")}
@@ -192,7 +194,7 @@ export function CrmSettings() {
           />
         )}
       </div>
-      <pre className="mt-3 overflow-x-auto rounded border border-border bg-surface-hover p-3 text-xs">{RETURN_EXAMPLE}</pre>
+      <pre className="mt-3 overflow-x-auto rounded-md border border-border bg-stone/60 p-3 text-xs">{RETURN_EXAMPLE}</pre>
       <p className="mt-2 text-xs text-muted">
         {t("status: novo, qualificado, no_crm, em_negociacao, cliente or perdido. valor (the sale) and motivo (why it was lost) are optional. Without the lead_id, Tessera looks the lead up by instagram or telefone.")}
       </p>
@@ -230,7 +232,7 @@ export function CrmSettings() {
                 </span>
               </button>
               {opened === delivery.id && (
-                <pre className="mt-2 max-h-64 overflow-auto rounded border border-border bg-surface-hover p-3 text-xs">
+                <pre className="mt-2 max-h-64 overflow-auto rounded-md border border-border bg-stone/60 p-3 text-xs">
                   {JSON.stringify(delivery.payload, null, 2)}
                   {delivery.response ? `\n\n${delivery.response}` : ""}
                 </pre>
@@ -250,7 +252,7 @@ function CopyLine({ label, value, onCopy, copied, secret = false }: { label: str
     <div className="grid gap-1">
       <span className="text-xs font-medium text-muted">{label}</span>
       <div className="flex min-w-0 items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded border border-border bg-surface-hover px-3 py-2 text-xs">
+        <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-stone/60 px-3 py-2 text-xs">
           {visible ? value : "•".repeat(24)}
         </code>
         {secret && (

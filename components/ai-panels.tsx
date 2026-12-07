@@ -35,10 +35,10 @@ export function CampaignAiSummary({ automationId }: { automationId: string }) {
   }
 
   return (
-    <div className="panel space-y-3 rounded p-4 sm:p-6">
+    <div className="panel space-y-3 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">{t("Results in words")}</h2>
+          <h2 className="panel-title">{t("Results in words")}</h2>
           {!summary && (
             <p className="mt-1 text-sm text-muted">{t("A paragraph about the results, ready to send to your client.")}</p>
           )}

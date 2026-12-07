@@ -60,10 +60,10 @@ export default function AccountMenu({
         <div
           role="dialog"
           aria-label={t("Account")}
-          className={`rise absolute bottom-full left-3 right-3 z-10 mb-2 ${compact ? "lg:bottom-3 lg:left-full lg:right-auto lg:mb-0 lg:ml-2 lg:w-72" : ""} rounded-xl border border-border bg-surface p-4 shadow-[0_12px_32px_rgba(28,27,26,0.12)]`}
+          className={`rise absolute bottom-full left-3 right-3 z-10 mb-2 ${compact ? "lg:bottom-3 lg:left-full lg:right-auto lg:mb-0 lg:ml-2 lg:w-72" : ""} rounded-[10px] border border-border-hover bg-surface p-4 shadow-[var(--shadow-float)]`}
         >
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-note-peach text-sm font-semibold uppercase text-foreground">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-stone text-sm font-semibold uppercase text-foreground">
               {initial}
             </span>
             <div className="min-w-0">
@@ -91,7 +91,7 @@ export default function AccountMenu({
 
           <div className="mt-3 border-t border-border pt-3">
             <p className="text-xs text-muted">{t("Theme")}</p>
-            <div role="radiogroup" aria-label={t("Theme")} className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-surface-hover p-1">
+            <div role="radiogroup" aria-label={t("Theme")} className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-stone p-1">
               {(
                 [
                   ["light", "Light"],
@@ -106,7 +106,7 @@ export default function AccountMenu({
                   aria-checked={theme === value}
                   onClick={() => setTheme(value as Theme)}
                   className={`rounded-md px-2 py-1.5 text-xs font-medium ${
-                    theme === value ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                    theme === value ? "bg-surface text-foreground shadow-[0_1px_2px_rgb(31_34_38/0.08)]" : "text-muted hover:text-foreground"
                   }`}
                 >
                   {t(name)}
@@ -154,7 +154,7 @@ export default function AccountMenu({
           open ? "bg-surface-hover" : ""
         }`}
       >
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase text-foreground">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone text-xs font-semibold uppercase text-foreground">
           {initial}
         </span>
         <span className={`min-w-0 flex-1 ${compact ? "lg:hidden" : ""}`}>

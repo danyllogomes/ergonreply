@@ -48,7 +48,7 @@ export function SdrBlocked({ accountId, canManage }: { accountId: string; canMan
 
   return (
     <section className="panel p-5 sm:p-6">
-      <h2 className="text-base font-semibold tracking-tight">{t("People the AI does not talk to")}</h2>
+      <h2 className="panel-title">{t("People the AI does not talk to")}</h2>
 
       {canManage && (
         <div className="relative mt-4">
@@ -56,10 +56,10 @@ export function SdrBlocked({ accountId, canManage }: { accountId: string; canMan
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("Search by @username to add")}
-            className="w-full border border-border bg-surface px-3 py-2 text-sm"
+            className="ui-field w-full px-3 py-2 text-sm"
           />
           {query.trim().length >= 2 && (
-            <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-border bg-surface shadow-[0_12px_32px_rgba(28,27,26,0.12)]">
+            <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[10px] border border-border-hover bg-surface shadow-[var(--shadow-float)]">
               {matches.length === 0 ? (
                 <li className="px-3 py-2.5 text-xs text-muted">
                   {t("Nobody found. Only people who already commented or wrote to this account show up.")}
@@ -86,11 +86,11 @@ export function SdrBlocked({ accountId, canManage }: { accountId: string; canMan
       {blocked === null ? (
         <div className="loading-block mt-5 h-20" />
       ) : blocked.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted">
+        <p className="mt-5 rounded-[10px] border border-dashed border-border px-5 py-8 text-center text-sm text-muted">
           {t("Nobody on the list. The SDR talks to everyone.")}
         </p>
       ) : (
-        <ul className="mt-5 divide-y divide-border rounded-xl border border-border">
+        <ul className="mt-5 divide-y divide-border rounded-[10px] border border-border">
           {blocked.map((person) => (
             <li key={person.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
               <span className="truncate font-medium">{name(person)}</span>

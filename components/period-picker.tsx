@@ -5,7 +5,8 @@
  * or any two dates.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import Select from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 
@@ -60,6 +61,7 @@ export function periodQuery(period: PeriodValue): string {
 
 export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange: (next: PeriodValue) => void }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const [custom, setCustom] = useState(value.preset === "custom");
   const [draft, setDraft] = useState({ from: value.from, to: value.to });
   useEffect(() => {
@@ -68,35 +70,32 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
     setCustom(value.preset === "custom");
   }, [value.from, value.to, value.preset]);
 
-  const field = "border border-border bg-surface px-2 py-1.5 text-sm text-foreground";
+  const field = "ui-field h-10 px-2.5 text-sm";
   const label = (day: string) =>
     new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="flex flex-col items-end gap-1.5">
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Period")}</span>
-        <select
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-period`} className="field-label">{t("Period")}</label>
+        <Select
+          id={`${id}-period`}
           value={custom ? "custom" : value.preset}
-          onChange={(event) => {
-            const id = event.target.value;
-            if (id === "custom") {
+          onChange={(next) => {
+            if (next === "custom") {
               setCustom(true);
               return;
             }
             setCustom(false);
-            onChange(presetRange(id as PresetId));
+            onChange(presetRange(next as PresetId));
           }}
-          className={`${field} min-w-44`}
-        >
-          {PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {t(preset.label)}
-            </option>
-          ))}
-          <option value="custom">{t("Custom dates…")}</option>
-        </select>
-      </label>
+          options={[
+            ...PRESETS.map((preset) => ({ value: preset.id, label: t(preset.label) })),
+            { value: "custom", label: t("Custom dates…") },
+          ]}
+          className="min-w-44"
+        />
+      </div>
       {custom ? (
         <form
           className="flex flex-wrap items-end justify-end gap-2"
@@ -107,15 +106,15 @@ export function PeriodPicker({ value, onChange }: { value: PeriodValue; onChange
             onChange({ from, to, preset: "custom" });
           }}
         >
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("From")}</span>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="field-label">{t("From")}</span>
             <input type="date" value={draft.from} max={today()} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className={field} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t("To")}</span>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="field-label">{t("To")}</span>
             <input type="date" value={draft.to} max={today()} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className={field} />
           </label>
-          <button type="submit" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-hover">
+          <button type="submit" className="btn btn-primary h-10">
             {t("Apply")}
           </button>
         </form>

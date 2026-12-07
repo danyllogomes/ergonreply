@@ -5,8 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
-import { count, money, percent, primaryButtonClass, quietButtonClass } from "@/components/results-ui";
+import { count, money, percent } from "@/components/results-ui";
+import Select from "@/components/ui/select";
+import StatCard from "@/components/stat-card";
 import type { AdRow, AdsResults } from "@/lib/ads/results";
+
+const primaryButtonClass = "btn btn-primary";
+const quietButtonClass = "btn btn-secondary h-8 px-3 text-xs";
 
 interface Recommendation {
   id: string;
@@ -57,6 +62,20 @@ const ACTION_LABEL: Record<string, string> = {
   DUPLICATE: "Copied ad set",
 };
 
+const AD_STATUS: Record<string, StaticMessageKey> = {
+  ACTIVE: "Ad live",
+  PAUSED: "Ad paused",
+  ARCHIVED: "Archived",
+  DELETED: "Deleted",
+  IN_PROCESS: "Processing",
+  PENDING_REVIEW: "In review",
+  DISAPPROVED: "Rejected",
+  WITH_ISSUES: "With issues",
+  CAMPAIGN_PAUSED: "Campaign paused",
+  ADSET_PAUSED: "Ad set paused",
+  PENDING_BILLING_INFO: "Payment pending",
+};
+
 export default function AdsPage() {
   const { t, locale } = useI18n();
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
@@ -98,6 +117,12 @@ export default function AdsPage() {
 
   const currency = data?.targets.currency ?? data?.currency ?? "BRL";
   const cash = (value: number | null | undefined, digits = 0) => money(value, currency, locale, digits);
+  // Meta sends its delivery status in English capitals; show it in the reader's
+  // language and fall back to the raw value for any status not listed here.
+  const adStatus = (status: string) => {
+    const key = AD_STATUS[status.toUpperCase()];
+    return key ? t(key) : status.toLowerCase();
+  };
   const resultWord = (label: unknown, plural = false) =>
     label === "qualified" ? (plural ? t("qualified leads") : t("qualified lead")) : plural ? t("conversations") : t("conversation");
 
@@ -146,20 +171,20 @@ export default function AdsPage() {
     <div className="rise space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-muted">{t("What each ad cost and what the people it brought became.")}</p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-3">
           {accounts.length > 1 && <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />}
-          <select className="border border-border bg-surface px-2.5 py-1.5 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label={t("Period")}>
-            {[7, 14, 30, 90].map((value) => (
-              <option key={value} value={value}>
-                {t("Last {count} days", { count: value })}
-              </option>
-            ))}
-          </select>
+          <Select
+            aria-label={t("Period")}
+            value={String(days)}
+            onChange={(next) => setDays(Number(next))}
+            options={[7, 14, 30, 90].map((value) => ({ value: String(value), label: t("Last {count} days", { count: value }) }))}
+            className="min-w-44"
+          />
         </div>
       </div>
 
       {noLinks && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft/40 px-5 py-4">
+        <div className="panel flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-accent px-5 py-4">
           <p className="min-w-0 text-sm">
             {t("No ad account connected: here are the conversations, leads and clients by the ad they came from. Spend and cost appear once the ad account is connected.")}
           </p>
@@ -179,7 +204,7 @@ export default function AdsPage() {
         </p>
       )}
 
-      <div className="rise-children grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+      <div className="mosaic grid-cols-2 sm:grid-cols-4">
         {[
           [t("Spend"), cash(totals?.spend)],
           [t("Conversations"), count(totals ? Math.max(totals.conversations, totals.people) : null, locale)],
@@ -190,10 +215,7 @@ export default function AdsPage() {
           [t("Cost per client"), cash(totals?.costPerClient)],
           [t("Return on ad spend"), totals?.roas ? `${totals.roas.toLocaleString(locale, { maximumFractionDigits: 1 })}×` : "–"],
         ].map(([label, value]) => (
-          <div key={label} className="panel p-4">
-            <p className="text-xs font-medium text-muted">{label}</p>
-            <p className="figure mt-2 text-2xl font-semibold tracking-tight">{data ? value : "–"}</p>
-          </div>
+          <StatCard key={label} label={label} value={data ? value : "–"} />
         ))}
       </div>
 
@@ -211,20 +233,68 @@ export default function AdsPage() {
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      {/* The ads table needs the full width for its ten columns; the side panels sit below it. */}
+      <div className="grid items-start gap-6">
         <div className="panel min-w-0 overflow-hidden">
           <div className="border-b border-border px-5 py-4">
-            <h2 className="text-base font-semibold tracking-tight">{t("Ads")}</h2>
+            <h2 className="panel-title">{t("Ads")}</h2>
           </div>
-          {data && data.ads.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-muted">
+          {!data ? (
+            <div className="space-y-2 p-5" aria-busy="true">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="loading-block h-11 rounded-md bg-stone" />
+              ))}
+            </div>
+          ) : data.ads.length === 0 ? (
+            <p className="px-5 py-12 text-center text-sm text-muted">
               {t("No ad brought anyone in this period yet. People who click an ad that opens Direct, or comment on an ad, show up here.")}
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-sm">
+            <>
+            {/* Below xl the ten columns do not fit: each ad becomes a block with
+                the same figures, so nothing hides behind a horizontal scroll. */}
+            <ul className="divide-y divide-border xl:hidden">
+              {(data?.ads ?? []).map((ad: AdRow) => (
+                <li key={ad.id} className="px-5 py-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {ad.thumbnailUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- Meta's thumbnail links expire
+                      <img src={ad.thumbnailUrl} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />
+                    ) : (
+                      <span className="h-9 w-9 shrink-0 rounded-md bg-stone" />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{ad.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {[ad.campaignName, ad.status ? adStatus(ad.status) : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
+                    {([
+                      [t("Spend"), data?.hasSpend ? cash(ad.spend) : "–"],
+                      [t("Conversations"), count(Math.max(ad.conversations, ad.people), locale)],
+                      [t("Qualified"), count(ad.qualified, locale)],
+                      [t("Clients"), count(ad.won, locale)],
+                      [t("Revenue"), cash(ad.revenue || null)],
+                      [t("Per qualified"), cash(ad.costPerQualified, 2)],
+                      [t("Per client"), cash(ad.costPerClient)],
+                      ["CTR", percent(ad.ctr, locale, 2)],
+                      [t("Frequency"), ad.frequency ? ad.frequency.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"],
+                    ] as const).map(([name, value]) => (
+                      <div key={name} className="min-w-0">
+                        <dt className="truncate text-xs text-muted">{name}</dt>
+                        <dd className="figure font-medium">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden xl:block">
+              <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted">
-                  <tr className="border-b border-border">
+                  <tr className="border-b border-border [&>th]:py-3">
                     <th className="px-5 py-2 font-medium">{t("Ad")}</th>
                     <th className="px-3 py-2 text-right font-medium">{t("Spend")}</th>
                     <th className="px-3 py-2 text-right font-medium">{t("Conversations")}</th>
@@ -244,14 +314,14 @@ export default function AdsPage() {
                         <div className="flex min-w-0 items-center gap-3">
                           {ad.thumbnailUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element -- Meta's thumbnail links expire
-                            <img src={ad.thumbnailUrl} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                            <img src={ad.thumbnailUrl} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />
                           ) : (
-                            <span className="h-9 w-9 shrink-0 rounded bg-surface-hover" />
+                            <span className="h-9 w-9 shrink-0 rounded-md bg-stone" />
                           )}
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{ad.name}</span>
                             <span className="block truncate text-xs text-muted">
-                              {[ad.campaignName, ad.status ? ad.status.toLowerCase() : null].filter(Boolean).join(" · ")}
+                              {[ad.campaignName, ad.status ? adStatus(ad.status) : null].filter(Boolean).join(" · ")}
                             </span>
                           </span>
                         </div>
@@ -270,12 +340,13 @@ export default function AdsPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <section className="panel p-5">
-            <h2 className="text-base font-semibold tracking-tight">{t("Recommendations")}</h2>
+            <h2 className="panel-title">{t("Recommendations")}</h2>
             <p className="mt-1 text-xs text-muted">{t("From the last 7 days. Only your team sees them; the client's link shows the results.")}</p>
             {data && data.recommendations.length === 0 && (
               <p className="mt-4 text-sm text-muted">
@@ -288,14 +359,14 @@ export default function AdsPage() {
                 const canApply = data?.canManage && item.action && item.mode !== "RECOMMEND";
                 return (
                   <li key={item.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
-                    <p className={`text-xs font-semibold uppercase tracking-wide ${style.tone}`}>{t((style.label) as StaticMessageKey)}</p>
+                    <p className={`text-xs font-semibold ${style.tone}`}>{t((style.label) as StaticMessageKey)}</p>
                     <p className="mt-1 truncate text-sm font-medium">{item.name}</p>
                     <p className="mt-1 text-sm text-muted">{reason(item)}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {canApply && (
                         <button
                           type="button"
-                          className={primaryButtonClass}
+                          className={`${primaryButtonClass} h-8 px-3 text-xs`}
                           disabled={busy !== null}
                           onClick={() => confirm(t("Apply this change in Meta now?")) && void post("/api/ads/recommendations", { id: item.id, decision: "apply" }, item.id)}
                         >
@@ -319,11 +390,11 @@ export default function AdsPage() {
 
           {data && data.sources.some((source) => source.people > 0) && (
             <section className="panel p-5">
-              <h2 className="text-base font-semibold tracking-tight">{t("Where the leads came from")}</h2>
+              <h2 className="panel-title">{t("Where the leads came from")}</h2>
               <table className="mt-3 w-full text-sm">
                 <thead className="text-left text-xs text-muted">
                   <tr>
-                    <th className="py-1 font-medium" />
+                    <th className="py-1 font-medium">{t("Source")}</th>
                     <th className="py-1 text-right font-medium">{t("People")}</th>
                     <th className="py-1 text-right font-medium">{t("Qualified")}</th>
                     <th className="py-1 text-right font-medium">{t("Clients")}</th>
@@ -347,7 +418,7 @@ export default function AdsPage() {
 
           {data && data.actions.length > 0 && (
             <section className="panel p-5">
-              <h2 className="text-base font-semibold tracking-tight">{t("Changes made by Tessera")}</h2>
+              <h2 className="panel-title">{t("Changes made by Tessera")}</h2>
               <ul className="mt-3 space-y-3 text-sm">
                 {data.actions.map((action) => (
                   <li key={action.id} className="flex items-start justify-between gap-3">

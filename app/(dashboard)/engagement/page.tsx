@@ -17,17 +17,18 @@ import type { Stage } from "@/lib/engagement/stage";
 import { ACTIONS, type NextAction } from "@/lib/engagement/action";
 import { EngagementCharts, INTENT_INFO } from "@/components/engagement-charts";
 import { PeriodPicker, periodQuery, usePeriod } from "@/components/period-picker";
+import Select from "@/components/ui/select";
 
 const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMessageKey; tone: string }> = {
   call_now: {
     label: "Call now",
     hint: "Ready to buy and the 24-hour window is open: a seller should write now.",
-    tone: "bg-success text-white",
+    tone: "bg-accent text-on-accent",
   },
   resend: {
     label: "Resend the offer",
     hint: "Asked for the offer, never clicked, and can still be reached.",
-    tone: "bg-accent-soft text-accent-hover",
+    tone: "bg-accent-soft text-accent",
   },
   start_sdr: {
     label: "Start the SDR",
@@ -42,17 +43,17 @@ const ACTION_INFO: Record<NextAction, { label: StaticMessageKey; hint: StaticMes
   private_reply: {
     label: "Reply to the comment",
     hint: "Commented in the last 7 days and got no DM: one private reply is left.",
-    tone: "bg-note-sky text-note-sky-ink",
+    tone: "bg-stone text-foreground",
   },
   wait: {
     label: "Wait for a new sign",
     hint: "Instagram no longer lets you write. They need to comment or write again.",
-    tone: "bg-surface-hover text-muted",
+    tone: "bg-stone text-muted",
   },
   leave: {
     label: "Leave them be",
     hint: "Said no, only chats about other things, or has been quiet for more than 30 days.",
-    tone: "bg-surface-hover text-muted",
+    tone: "bg-stone text-muted",
   },
 };
 /** How an action reads when the account's proactive SDR carries it out. */
@@ -67,54 +68,47 @@ const SDR_DOES: Partial<Record<NextAction, { label: StaticMessageKey; hint: Stat
 };
 const OUTSIDE_AI: { label: StaticMessageKey; hint: StaticMessageKey } = {
   label: "Friend",
-  hint: "Marked as a friend: the AI does not talk to them and they are not a lead.",
+  hint: "Marked as a friend: no automatic message goes to them and they are not a lead.",
 };
 const URGENCY = new Map(ACTIONS.map((action, index) => [action, index]));
 // Where each action is carried out.
 const IN_INBOX = new Set<NextAction>(["call_now", "resend", "start_sdr", "with_sdr"]);
 
-const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKey; tone: string; dot: string }> = {
+const STAGE_INFO: Record<Stage, { label: StaticMessageKey; hint: StaticMessageKey; tone: string }> = {
   ready: {
     label: "Ready to buy",
     hint: "Clicked the link in the last 14 days, or the SDR qualified them.",
-    tone: "bg-success/10 text-success",
-    dot: "bg-success",
+    tone: "bg-foreground text-background",
   },
   interested: {
     label: "Interested",
     hint: "Asked about a product or for an offer, but has not clicked recently.",
-    tone: "bg-accent-soft text-accent-hover",
-    dot: "bg-accent",
+    tone: "bg-accent-soft text-accent",
   },
   engaged: {
     label: "Engaged",
     hint: "Talks about the business, but never asked about buying.",
-    tone: "bg-note-sky text-note-sky-ink",
-    dot: "bg-note-sky-ink",
+    tone: "bg-stone text-foreground",
   },
   new: {
     label: "New",
     hint: "Showed up for the first time this week.",
-    tone: "bg-note-yellow/50 text-note-yellow-ink",
-    dot: "bg-warning",
+    tone: "bg-stone text-foreground",
   },
   casual: {
     label: "Casual",
     hint: "Writes, but about other things, or only sends reels and posts.",
-    tone: "bg-surface-hover text-foreground",
-    dot: "bg-muted",
+    tone: "bg-stone text-foreground",
   },
   friend: {
     label: "Friends",
     hint: "Marked as a friend: not a lead, and the SDR does not talk to them.",
-    tone: "bg-success/10 text-success",
-    dot: "bg-success/60",
+    tone: "bg-stone text-foreground",
   },
   cooling: {
     label: "Cooling off",
     hint: "No sign of life for more than 30 days.",
-    tone: "bg-surface-hover text-muted",
-    dot: "bg-muted",
+    tone: "bg-stone text-muted",
   },
 };
 
@@ -213,7 +207,6 @@ export default function EngagementPage() {
     [data],
   );
   const filtered = stage !== "all" || action !== "all" || topic !== "all" || account !== "all" || did !== "all" || query.trim() !== "";
-  const select = "border border-border bg-surface px-2.5 py-1.5 text-sm";
 
   const number = (value: number) => value.toLocaleString(locale);
   const when = (iso: string) =>
@@ -230,7 +223,7 @@ export default function EngagementPage() {
   return (
     <div className="rise space-y-6">
       {data && data.manualAccounts.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ai bg-ai-soft/40 px-5 py-4">
+        <div className="panel flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-accent px-5 py-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold">
               {t("Proactive mode is off for {accounts}", {
@@ -242,7 +235,7 @@ export default function EngagementPage() {
             type="button"
             onClick={() => void switchOnProactive()}
             disabled={switching}
-            className="shrink-0 rounded-lg bg-ai px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+            className="btn btn-primary shrink-0"
           >
             {switching ? t("Switching on...") : t("Switch on for every account")}
           </button>
@@ -253,8 +246,9 @@ export default function EngagementPage() {
         <PeriodPicker value={period} onChange={(next) => periodQuery(next) !== periodKey && setPeriod(next)} />
       </div>
 
-      <div className="rise-children grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-        {ORDER.map((id) => {
+      {/* One tile per stage; pressing a tile filters the list below. */}
+      <div className="mosaic grid-cols-2 sm:grid-cols-4 xl:grid-cols-7">
+        {ORDER.map((id, index) => {
           const info = STAGE_INFO[id];
           const active = stage === id;
           return (
@@ -264,13 +258,17 @@ export default function EngagementPage() {
               onClick={() => setStage(active ? "all" : id)}
               aria-pressed={active}
               title={t(info.hint)}
-              className={`panel p-4 text-left ${active ? "!border-foreground" : "hover:border-border-hover"}`}
+              className={`relative flex min-h-[104px] flex-col px-4 py-4 text-left ${
+                // Seven stages: "ready to buy" takes two columns until all seven fit
+                // in one row, so the grid never ends on an empty cell.
+                index === 0 ? "col-span-2 xl:col-span-1" : ""
+              } ${active ? "!bg-stone" : "hover:!bg-surface-hover"}`}
             >
-              <span className="flex items-center gap-2 text-xs font-medium text-muted">
-                <span className={`h-2 w-2 rounded-full ${info.dot}`} />
+              {active && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
+              <span className="text-[13px] font-medium leading-5 text-muted">
                 {t(info.label)}
               </span>
-              <span className="figure mt-2 block text-2xl font-semibold tracking-tight">
+              <span className="figure-display mt-auto block pt-3 text-[28px] font-semibold leading-none text-foreground">
                 {data ? number(counts.stages[id] ?? 0) : "–"}
               </span>
             </button>
@@ -282,7 +280,7 @@ export default function EngagementPage() {
 
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-tight">
+          <h2 className="panel-title">
             {stage === "all" ? t("Most engaged people") : t(STAGE_INFO[stage].label)}
             {data && <span className="ml-2 text-sm font-normal text-muted">{number(rows.length)}</span>}
           </h2>
@@ -291,11 +289,12 @@ export default function EngagementPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("Search by @username")}
-            className="w-full max-w-56 border border-border bg-surface px-3 py-1.5 text-sm"
+            aria-label={t("Search by @username")}
+            className="ui-field h-9 w-full max-w-60 px-3 text-sm"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2 border-b border-border px-5 py-3">
+        <div role="group" aria-label={t("Next action")} className="flex flex-wrap gap-1.5 border-b border-border px-5 py-3">
           {ACTIONS.map((id) => {
             const info = ACTION_INFO[id];
             const on = action === id;
@@ -306,12 +305,12 @@ export default function EngagementPage() {
                 onClick={() => setAction(on ? "all" : id)}
                 aria-pressed={on}
                 title={t(info.hint)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${
-                  on ? "border-foreground text-foreground" : "border-border text-muted hover:border-border-hover hover:text-foreground"
+                className={`inline-flex h-8 items-center gap-2 rounded-md border px-3 text-[13px] font-medium ${
+                  on ? "border-foreground bg-foreground text-background" : "border-border-hover text-muted hover:border-foreground hover:text-foreground"
                 }`}
               >
                 {t(info.label)}
-                <span className="figure font-semibold text-foreground">{data ? number(counts.actions[id] ?? 0) : "–"}</span>
+                <span className={`figure font-semibold ${on ? "" : "text-foreground"}`}>{data ? number(counts.actions[id] ?? 0) : "–"}</span>
               </button>
             );
           })}
@@ -319,43 +318,61 @@ export default function EngagementPage() {
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
           {topicNames.length > 0 && (
-            <select aria-label={t("Product or topic")} value={topic} onChange={(event) => setTopic(event.target.value)} className={select}>
-              <option value="all">{t("Every product or topic")}</option>
-              {topicNames.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <Select
+              size="sm"
+              aria-label={t("Product or topic")}
+              value={topic}
+              onChange={setTopic}
+              options={[{ value: "all", label: t("Every product or topic") }, ...topicNames.map((name) => ({ value: name, label: name }))]}
+              className="min-w-44"
+            />
           )}
-          <select aria-label={t("Stage")} value={stage} onChange={(event) => setStage(event.target.value as Stage | "all")} className={select}>
-            <option value="all">{t("Every stage")}</option>
-            {ORDER.map((id) => (
-              <option key={id} value={id}>{t(STAGE_INFO[id].label)}</option>
-            ))}
-          </select>
+          <Select
+            size="sm"
+            aria-label={t("Stage")}
+            value={stage}
+            onChange={(next) => setStage(next as Stage | "all")}
+            options={[{ value: "all", label: t("Every stage") }, ...ORDER.map((id) => ({ value: id, label: t(STAGE_INFO[id].label) }))]}
+            className="min-w-36"
+          />
           {accountNames.length > 1 && (
-            <select aria-label={t("Account")} value={account} onChange={(event) => setAccount(event.target.value)} className={select}>
-              <option value="all">{t("Every account")}</option>
-              {accountNames.map((name) => (
-                <option key={name} value={name}>@{name}</option>
-              ))}
-            </select>
+            <Select
+              size="sm"
+              aria-label={t("Account")}
+              value={account}
+              onChange={setAccount}
+              options={[{ value: "all", label: t("Every account") }, ...accountNames.map((name) => ({ value: name, label: `@${name}` }))]}
+              className="min-w-40"
+            />
           )}
-          <select aria-label={t("What they did")} value={did} onChange={(event) => setDid(event.target.value as typeof did)} className={select}>
-            <option value="all">{t("Any interaction")}</option>
-            <option value="comments">{t("Commented")}</option>
-            <option value="messages">{t("Sent a message")}</option>
-            <option value="requests">{t("Asked for an offer")}</option>
-            <option value="clicks">{t("Clicked the link")}</option>
-          </select>
-          <select aria-label={t("Sort by")} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className={`${select} ml-auto`}>
-            <option value="todo">{t("Sort: what to do first")}</option>
-            <option value="score">{t("Sort: most engaged")}</option>
-            <option value="recent">{t("Sort: most recent")}</option>
-            <option value="comments">{t("Sort: most comments")}</option>
-            <option value="clicks">{t("Sort: most clicks")}</option>
-          </select>
+          <Select
+            size="sm"
+            aria-label={t("What they did")}
+            value={did}
+            onChange={(next) => setDid(next as typeof did)}
+            options={[
+              { value: "all", label: t("Any interaction") },
+              { value: "comments", label: t("Commented") },
+              { value: "messages", label: t("Sent a message") },
+              { value: "requests", label: t("Asked for an offer") },
+              { value: "clicks", label: t("Clicked the link") },
+            ]}
+            className="min-w-40"
+          />
+          <Select
+            size="sm"
+            aria-label={t("Sort by")}
+            value={sort}
+            onChange={(next) => setSort(next as typeof sort)}
+            options={[
+              { value: "todo", label: t("Sort: what to do first") },
+              { value: "score", label: t("Sort: most engaged") },
+              { value: "recent", label: t("Sort: most recent") },
+              { value: "comments", label: t("Sort: most comments") },
+              { value: "clicks", label: t("Sort: most clicks") },
+            ]}
+            className="ml-auto min-w-48"
+          />
           {filtered && (
             <button
               type="button"
@@ -367,7 +384,7 @@ export default function EngagementPage() {
                 setDid("all");
                 setQuery("");
               }}
-              className="text-sm font-medium text-accent-hover hover:underline"
+              className="h-8 px-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
             >
               {t("Clear filters")}
             </button>
@@ -375,7 +392,13 @@ export default function EngagementPage() {
         </div>
 
         {failed && <p className="px-5 py-10 text-center text-sm text-error">{t("Could not load engagement. Try again in a moment.")}</p>}
-        {!failed && !data && <div className="loading-block m-5 h-40" />}
+        {!failed && !data && (
+          <div className="space-y-2 p-5" aria-busy="true">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="loading-block h-10 rounded-md bg-stone" />
+            ))}
+          </div>
+        )}
         {data && rows.length === 0 && (
           <p className="px-5 py-12 text-center text-sm text-muted">
             {data.total === 0
@@ -413,12 +436,12 @@ export default function EngagementPage() {
                   const name = contact.username ?? contact.igUserId;
                   const auto = contact.sdrDoesIt ? SDR_DOES[contact.action] : undefined;
                   const todo = contact.blocked
-                    ? { ...OUTSIDE_AI, tone: "bg-surface-hover text-muted" }
+                    ? { ...OUTSIDE_AI, tone: "bg-stone text-muted" }
                     : auto
                       ? { ...auto, tone: "bg-ai-soft text-ai" }
                       : ACTION_INFO[contact.action];
                   const nothing = contact.action === "wait" || contact.action === "leave";
-                  const badge = `inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${todo.tone}`;
+                  const badge = `tag font-semibold ${todo.tone}`;
                   return (
                     <tr key={contact.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
                       <td className="px-5 py-3">
@@ -434,7 +457,7 @@ export default function EngagementPage() {
                             </p>
                             {contact.intent && !contact.blocked && (
                               <div className="mt-1.5 max-w-md">
-                                <span className="inline-block rounded-full bg-surface-hover px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                                <span className="tag h-5 text-[11px] font-semibold">
                                   {t(INTENT_INFO[contact.intent].label)}
                                 </span>
                                 {contact.intentNote && (
@@ -451,9 +474,9 @@ export default function EngagementPage() {
                           <a
                             href={`/inbox?account=${contact.accountId}&lead=${encodeURIComponent(contact.igUserId)}`}
                             title={t(todo.hint)}
-                            className={`${badge} hover:opacity-85`}
+                            className={`${badge} underline-offset-2 hover:underline`}
                           >
-                            {t(todo.label)} →
+                            {t(todo.label)}
                           </a>
                         ) : (
                           <span title={t(todo.hint)} className={badge}>
@@ -478,15 +501,14 @@ export default function EngagementPage() {
                         )}
                       </td>
                       <td className="px-3 py-3">
-                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${info.tone}`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${info.dot}`} />
+                        <span className={`tag ${info.tone}`}>
                           {t(info.label)}
                         </span>
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-hover">
-                            <div className="h-full rounded-full bg-accent" style={{ width: `${contact.score}%` }} />
+                          <div aria-hidden className="h-1 w-20 overflow-hidden rounded-full bg-stone">
+                            <div className="h-full rounded-full bg-foreground" style={{ width: `${contact.score}%` }} />
                           </div>
                           <span className="figure w-7 text-xs text-muted">{contact.score}</span>
                         </div>

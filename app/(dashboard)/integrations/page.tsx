@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import Select from "@/components/ui/select";
 
 type Key = { id: string; name: string; expiresAt: string; revokedAt: string | null };
 
@@ -51,32 +52,58 @@ export default function IntegrationsPage() {
     finally { setBusy(false); }
   }
 
-  return <div className="space-y-6">
-    <h1 className="text-2xl font-semibold">{t("API & MCP")}</h1>
-    <p className="text-muted">{t("Workspace-scoped, read-only keys. No key can modify campaigns or send messages. Only admins and owners can manage keys.")}</p>
-    {notice && <p role="status">{notice}</p>}
-    <section className="space-y-3 rounded border border-border p-4">
-      <label className="block">{t("Key name")}<input maxLength={100} disabled={busy} className="w-full rounded border border-border p-2" value={name} onChange={e => setName(e.target.value)} /></label>
-      <label className="block">{t("Key lifetime")}<select disabled={busy} value={days} onChange={e => setDays(Number(e.target.value))} className="ml-3 rounded border border-border p-2">
-        {[30, 60, 90].map(value => <option key={value} value={value}>{t("{days} days", { days: value })}</option>)}
-      </select></label>
-      <button disabled={busy || !name.trim()} onClick={create} className="rounded bg-accent px-4 py-2 text-white disabled:opacity-50">{t("Create key for {days} days", { days })}</button>
-      {token && <div role="status" className="space-y-2">
-        <p>{t("Shown once. Store securely; never put keys in URLs, screenshots or shared code.")}</p>
-        <input aria-label={t("New service key")} type="password" readOnly value={token} className="w-full rounded border border-border p-2" />
-        <button onClick={() => navigator.clipboard.writeText(token).catch(() => setNotice(t("Could not copy key. Use a secure HTTPS connection.")))}>{t("Copy")}</button>
-        <button className="ml-4" onClick={() => setToken("")}>{t("Hide key")}</button>
+  return <div className="max-w-3xl space-y-6">
+    <div>
+      <h2 className="page-title">{t("API & MCP")}</h2>
+      <p className="mt-2 max-w-[65ch] text-[15px] text-muted">{t("Workspace-scoped, read-only keys. No key can modify campaigns or send messages. Only admins and owners can manage keys.")}</p>
+    </div>
+    {notice && <p role="alert" className="panel border-l-[3px] border-l-error px-4 py-3 text-sm text-error">{notice}</p>}
+    <section className="panel space-y-4 p-5 sm:p-6">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="key-name" className="field-label">{t("Key name")}</label>
+          <input id="key-name" maxLength={100} disabled={busy} className="ui-field h-10 w-full px-3 text-sm" value={name} onChange={e => setName(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="key-days" className="field-label">{t("Key lifetime")}</label>
+          <Select
+            id="key-days"
+            disabled={busy}
+            value={String(days)}
+            onChange={next => setDays(Number(next))}
+            options={[30, 60, 90].map(value => ({ value: String(value), label: t("{days} days", { days: value }) }))}
+            className="w-full"
+          />
+        </div>
+      </div>
+      <button disabled={busy || !name.trim()} onClick={create} className="btn btn-primary">{t("Create key for {days} days", { days })}</button>
+      {token && <div role="status" className="space-y-3 rounded-[10px] bg-stone p-4">
+        <p className="text-sm text-foreground">{t("Shown once. Store securely; never put keys in URLs, screenshots or shared code.")}</p>
+        <input aria-label={t("New service key")} type="password" readOnly value={token} className="ui-field h-10 w-full px-3 font-mono text-sm" />
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-secondary" onClick={() => navigator.clipboard.writeText(token).catch(() => setNotice(t("Could not copy key. Use a secure HTTPS connection.")))}>{t("Copy")}</button>
+          <button className="btn text-muted hover:text-foreground" onClick={() => setToken("")}>{t("Hide key")}</button>
+        </div>
       </div>}
     </section>
-    <section className="space-y-3">{keys.map(key => <div key={key.id} className="rounded border border-border p-4">
-      <strong>{key.name}</strong>
-      <p className="text-sm">campaigns:read · {t("Expires: {date}", { date: new Date(key.expiresAt).toLocaleDateString(locale) })}</p>
-      {key.revokedAt ? <span>{t("Revoked")}</span> : <button disabled={busy} onClick={() => revoke(key)} className="text-red-500">{t("Revoke key")}</button>}
-    </div>)}</section>
-    <section className="space-y-2 text-sm">
-      <h2 className="font-semibold">{t("Connection")}</h2>
-      <p>MCP: <code>/api/mcp</code> · REST: <code>/api/v1/campaigns</code></p>
-      <p>{t("Streamable HTTP with an Authorization: Bearer header. This server does not provide OAuth; use a client that supports custom headers.")}</p>
+    <section className="panel">
+      <h3 className="panel-title border-b border-border px-5 py-4 sm:px-6">{t("API keys")}</h3>
+      {keys.length === 0 ? (
+        <p className="px-6 py-8 text-center text-sm text-muted">{t("No keys yet. Create one above to connect a client.")}</p>
+      ) : (
+        <ul>{keys.map(key => <li key={key.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5 last:border-0 sm:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-foreground">{key.name}</p>
+            <p className="mt-0.5 text-xs text-muted"><code>campaigns:read</code>, {t("Expires: {date}", { date: new Date(key.expiresAt).toLocaleDateString(locale) })}</p>
+          </div>
+          {key.revokedAt ? <span className="tag text-muted">{t("Revoked")}</span> : <button disabled={busy} onClick={() => revoke(key)} className="btn btn-secondary h-8 text-error">{t("Revoke key")}</button>}
+        </li>)}</ul>
+      )}
+    </section>
+    <section className="panel space-y-2 p-5 text-sm sm:p-6">
+      <h3 className="panel-title">{t("Connection")}</h3>
+      <p>MCP <code className="rounded bg-stone px-1.5 py-0.5">/api/mcp</code>, REST <code className="rounded bg-stone px-1.5 py-0.5">/api/v1/campaigns</code></p>
+      <p className="text-muted">{t("Streamable HTTP with an Authorization: Bearer header. This server does not provide OAuth; use a client that supports custom headers.")}</p>
     </section>
   </div>;
 }

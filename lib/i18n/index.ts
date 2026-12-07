@@ -44,7 +44,7 @@ type MessageArgs<K extends MessageKey> = [Placeholders<K>] extends [never]
 // English is the source language. Only application-owned copy belongs here;
 // campaign messages, account names and API values are never translation keys.
 const labels: Record<string, StaticMessageKey> = {
-  ALL: "All",
+  ALL: "All DMs",
   SENT: "Sent",
   FAILED: "Failed",
   PENDING: "Pending",
@@ -54,7 +54,7 @@ const labels: Record<string, StaticMessageKey> = {
   OWNER: "Owner",
   ADMIN: "Admin",
   MEMBER: "Member",
-  all: "All",
+  all: "All campaigns",
   active: "Active",
   paused: "Paused",
   waiting: "Waiting",

@@ -1,4 +1,5 @@
 "use client";
+import Checkbox from "@/components/ui/checkbox";
 
 /**
  * The products and topics of one account's SDR. The general guidelines hold
@@ -31,7 +32,7 @@ interface Campaign {
 type Draft = Omit<Topic, "id" | "accountId" | "questions"> & { id?: string; questions: string };
 
 const blank: Draft = { name: "", whenToUse: "", info: "", approach: "", questions: "", handoffMessage: null, automationIds: [] };
-const field = "w-full border border-border bg-surface px-3 py-2 text-sm";
+const field = "ui-field w-full px-3 py-2 text-sm";
 
 export function SdrTopics({
   accountId,
@@ -149,7 +150,7 @@ export function SdrTopics({
     return (
       <section className="panel space-y-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold tracking-tight">
+          <h2 className="panel-title">
             {draft.id ? t("Edit product or topic") : t("New product or topic")}
           </h2>
           <button type="button" onClick={() => setDraft(null)} className="text-sm text-muted hover:text-foreground">
@@ -158,7 +159,7 @@ export function SdrTopics({
         </div>
 
         {canManage && (
-          <div className="rounded-xl bg-ai-soft/60 p-4">
+          <div className="rounded-[10px] bg-ai-soft/60 p-4">
             <p className="text-sm font-medium text-ai">{t("Write with AI")}</p>
             <div className="mt-3 flex gap-2">
               <input
@@ -178,7 +179,7 @@ export function SdrTopics({
                 type="button"
                 onClick={() => void writeWithAi()}
                 disabled={busy !== null}
-                className="shrink-0 rounded-lg bg-ai px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="btn btn-primary shrink-0"
               >
                 {busy === "ai" ? t("Writing...") : t("Fill in")}
               </button>
@@ -188,103 +189,102 @@ export function SdrTopics({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm font-medium">{t("Name")}</span>
+            <span className="field-label">{t("Name")}</span>
             <input
               value={draft.name}
               maxLength={80}
               disabled={!canManage}
               onChange={(event) => edit({ name: event.target.value })}
               placeholder={t("Example: Used SUVs")}
-              className={`mt-2 ${field}`}
+              className={`mt-1.5 ${field}`}
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium">{t("When to use it")}</span>
+            <span className="field-label">{t("When to use it")}</span>
             <input
               value={draft.whenToUse}
               maxLength={300}
               disabled={!canManage}
               onChange={(event) => edit({ whenToUse: event.target.value })}
               placeholder={t("Example: when the person talks about SUVs, trade-ins or instalments")}
-              className={`mt-2 ${field}`}
+              className={`mt-1.5 ${field}`}
             />
           </label>
         </div>
 
         <label className="block">
-          <span className="text-sm font-medium">{t("Information")}</span>
+          <span className="field-label">{t("Information")}</span>
           <textarea
             value={draft.info}
             rows={5}
             maxLength={3000}
             disabled={!canManage}
             onChange={(event) => edit({ info: event.target.value })}
-            className={`mt-2 ${field}`}
+            className={`mt-1.5 ${field}`}
           />
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium">{t("How to approach it")}</span>
+          <span className="field-label">{t("How to approach it")}</span>
           <textarea
             value={draft.approach}
             rows={4}
             maxLength={2000}
             disabled={!canManage}
             onChange={(event) => edit({ approach: event.target.value })}
-            className={`mt-2 ${field}`}
+            className={`mt-1.5 ${field}`}
           />
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium">{t("Qualifying questions")}</span>
+          <span className="field-label">{t("Qualifying questions")}</span>
           <textarea
             value={draft.questions}
             placeholder={t("One per line. Empty uses the general questions.")}
             rows={3}
             disabled={!canManage}
             onChange={(event) => edit({ questions: event.target.value })}
-            className={`mt-2 ${field}`}
+            className={`mt-1.5 ${field}`}
           />
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium">{t("Handoff message")}</span>
+          <span className="field-label">{t("Handoff message")}</span>
           <input
             value={draft.handoffMessage ?? ""}
             placeholder={t("Optional. Empty uses the general one.")}
             maxLength={500}
             disabled={!canManage}
             onChange={(event) => edit({ handoffMessage: event.target.value })}
-            className={`mt-2 ${field}`}
+            className={`mt-1.5 ${field}`}
           />
         </label>
 
         {accountCampaigns.length > 0 && (
           <div>
-            <p className="text-sm font-medium">{t("Campaigns about it")}</p>
+            <p className="field-label">{t("Campaigns about it")}</p>
             <p className="mt-0.5 text-xs text-muted">{t("Whoever asks for the offer of one of these starts the conversation on this topic.")}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div
+              role="group"
+              aria-label={t("Campaigns")}
+              className="-mx-2 mt-1.5 grid gap-0.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))]"
+            >
               {accountCampaigns.map((campaign) => {
                 const on = draft.automationIds.includes(campaign.id);
                 return (
-                  <button
+                  <Checkbox
                     key={campaign.id}
-                    type="button"
                     disabled={!canManage}
-                    aria-pressed={on}
-                    onClick={() =>
+                    checked={on}
+                    onChange={(checked) =>
                       edit({
-                        automationIds: on
-                          ? draft.automationIds.filter((id) => id !== campaign.id)
-                          : [...draft.automationIds, campaign.id],
+                        automationIds: checked
+                          ? [...draft.automationIds, campaign.id]
+                          : draft.automationIds.filter((id) => id !== campaign.id),
                       })
                     }
-                    className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
-                      on ? "border-ai bg-ai-soft text-ai" : "border-border text-muted hover:border-border-hover hover:text-foreground"
-                    }`}
-                  >
-                    {campaign.name}
-                  </button>
+                    label={campaign.name}
+                  />
                 );
               })}
             </div>
@@ -298,7 +298,7 @@ export function SdrTopics({
               type="button"
               onClick={() => void save()}
               disabled={busy !== null || !draft.name.trim()}
-              className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-50"
+              className="btn btn-primary"
             >
               {busy === "save" ? t("Saving...") : t("Save")}
             </button>
@@ -312,13 +312,13 @@ export function SdrTopics({
     <section className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold tracking-tight">{t("Products and topics")}</h2>
+          <h2 className="panel-title">{t("Products and topics")}</h2>
         </div>
         {canManage && (
           <button
             type="button"
             onClick={() => open()}
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background"
+            className="btn btn-primary"
           >
             {t("New product or topic")}
           </button>
@@ -326,13 +326,13 @@ export function SdrTopics({
       </div>
 
       {mine.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-border px-5 py-10 text-center text-sm text-muted">
+        <p className="mt-6 rounded-[10px] border border-dashed border-border px-5 py-10 text-center text-sm text-muted">
           {t("No product or topic yet. Without one the SDR uses only the general guidelines.")}
         </p>
       ) : (
         <ul className="mt-5 space-y-3">
           {mine.map((topic) => (
-            <li key={topic.id} className="flex items-start justify-between gap-4 rounded-xl border border-border p-4">
+            <li key={topic.id} className="flex items-start justify-between gap-4 rounded-[10px] border border-border p-4">
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{topic.name}</p>
                 {topic.whenToUse && <p className="mt-1 text-xs leading-5 text-muted">{topic.whenToUse}</p>}

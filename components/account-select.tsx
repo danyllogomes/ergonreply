@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useId, useRef } from "react";
+import Select from "@/components/ui/select";
 import { onCurrentAccountChange, readCurrentAccount, setCurrentAccount } from "@/lib/current-account";
 
 
@@ -45,26 +46,23 @@ export default function AccountSelect({
     });
   }, [self, accounts.length]);
   return (
-    <label className="flex flex-col gap-2 text-sm">
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={`${self}-account`} className="field-label">
         {label ?? t("Instagram account")}
-      </span>
-      <select
+      </label>
+      <Select
+        id={`${self}-account`}
         value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-          setCurrentAccount(event.target.value, self);
+        onChange={(next) => {
+          onChange(next);
+          setCurrentAccount(next, self);
         }}
-        className="min-w-52 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent/40"
-      >
-        {includeAll && <option value="all">{t("All accounts")}</option>}
-        {accounts.map((account) => (
-          <option key={account.id} value={account.id}>
-            @{account.username}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={[
+          ...(includeAll ? [{ value: "all", label: t("All accounts") }] : []),
+          ...accounts.map((account) => ({ value: account.id, label: `@${account.username}` })),
+        ]}
+        className="min-w-52"
+      />
+    </div>
   );
 }
-

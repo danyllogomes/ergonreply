@@ -15,7 +15,7 @@ import { useI18n } from "@/lib/i18n/provider";
 const REASON: Record<QueuedLead["reason"], { label: StaticMessageKey; tone: string }> = {
   QUALIFIED: { label: "Ready for the seller", tone: "bg-success/10 text-success" },
   NEEDS_HUMAN: { label: "Needs a person", tone: "bg-warning/10 text-warning" },
-  WAITING: { label: "Waiting for you to start", tone: "bg-surface-hover text-muted" },
+  WAITING: { label: "Waiting for you to start", tone: "bg-stone text-muted" },
 };
 
 export default function LeadsWaiting({ accountId }: { accountId: string }) {
@@ -50,15 +50,15 @@ export default function LeadsWaiting({ accountId }: { accountId: string }) {
   }
 
   return (
-    <section className="panel overflow-hidden border-l-4 border-l-accent">
+    <section className="panel overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold tracking-tight">
+        <h2 className="panel-title">
           {t("Leads waiting for you")}
           <span className="figure ml-2 text-sm font-normal text-muted">{leads.length}</span>
         </h2>
         {urgent > 0 && (
           <p className="text-sm text-muted">
-            {t("{count} waiting for the seller", { count: urgent })}
+            {urgent === 1 ? t("1 ready for the seller") : t("{count} ready for the seller", { count: urgent })}
           </p>
         )}
       </div>
@@ -73,7 +73,7 @@ export default function LeadsWaiting({ accountId }: { accountId: string }) {
                     href={`/inbox?account=${lead.accountId}&lead=${encodeURIComponent(lead.igUserId)}`}
                     className="flex items-center gap-3 px-5 py-3 hover:bg-surface-hover"
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-stone text-xs font-semibold uppercase">
                       {(lead.username ?? "?").charAt(0)}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -82,10 +82,11 @@ export default function LeadsWaiting({ accountId }: { accountId: string }) {
                         <span className="ml-2 font-normal text-muted">@{lead.account}</span>
                       </span>
                       <span className="block truncate text-xs text-muted">{lead.summary ?? lead.lastMessage ?? ""}</span>
+                      <span className={`tag mt-1.5 sm:hidden ${reason.tone}`}>{t(reason.label)}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${reason.tone}`}>{t(reason.label)}</span>
+                    <span className={`tag hidden shrink-0 sm:inline-flex ${reason.tone}`}>{t(reason.label)}</span>
                     <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{waited(lead.lastMessageAt)}</span>
-                    <span className="shrink-0 text-sm font-medium text-accent-hover">{t("Open")}</span>
+                    <span className="shrink-0 text-sm font-medium text-accent">{t("Open")}</span>
                   </a>
                 </li>
               );

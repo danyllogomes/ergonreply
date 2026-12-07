@@ -21,9 +21,9 @@ import type { OverviewResponse } from "@/app/api/instagram/overview/route";
 import { PeriodPicker, periodQuery, usePeriod } from "@/components/period-picker";
 
 function formatNumber(n: number | null, locale: Locale): string {
-  if (n === null) return "—";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+  if (n === null) return "–";
+  // "48,2 mil" in Portuguese, "48.2K" in English: the locale decides.
+  if (n >= 10_000) return n.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 1 });
   return n.toLocaleString(locale);
 }
 
@@ -73,23 +73,26 @@ export default function OverviewPage() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="panel rounded p-4 h-24 sm:p-5">
-            <div className="h-4 w-16 bg-surface-hover rounded" />
-            <div className="mt-3 h-6 w-20 bg-surface-hover/60 rounded" />
-          </div>
-        ))}
+      <div className="space-y-8" aria-busy="true">
+        <div className="loading-block h-[76px] max-w-2xl rounded-[10px] bg-stone" />
+        <div className="mosaic grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="min-h-[104px] px-5 py-4">
+              <div className="loading-block h-3.5 w-20 rounded bg-stone" />
+              <div className="loading-block mt-7 h-7 w-16 rounded bg-stone" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="panel rounded p-8 text-center">
+      <div className="panel px-6 py-10 text-center">
         <p className="text-sm text-error">{error === "Failed to load overview" ? t("Failed to load overview") : error}</p>
         {error.includes("connect") && (
-          <ConnectInstagramButton className="mt-4 inline-block text-sm text-accent hover:underline">
+          <ConnectInstagramButton className="btn btn-primary mt-4">
             {t("Connect Instagram")}
           </ConnectInstagramButton>
         )}
@@ -133,12 +136,12 @@ export default function OverviewPage() {
       </div>
 
       {!insightsAvailable && (
-        <div className="panel rounded p-4 border border-border">
+        <div className="panel border-l-[3px] border-l-warning p-5">
           <p className="text-sm text-foreground">
             {t("Views, reach, saved and shares need the insights permission.")}
           </p>
           <p className="text-sm text-muted mt-1">
-            {t("Reconnect your account to grant it — likes and comments are shown in the meantime.")}
+            {t("Reconnect your account to grant it. Likes and comments show in the meantime.")}
           </p>
           <ConnectInstagramButton className="mt-3 inline-block text-sm text-accent hover:underline">
             {t("Reconnect Instagram")}
@@ -147,7 +150,7 @@ export default function OverviewPage() {
       )}
 
       {/* Aggregate totals */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="mosaic grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label={t("Views")} value={formatNumber(totals.views, locale)} />
         <StatCard label={t("Reach")} value={formatNumber(totals.reach, locale)} />
         <StatCard label={t("Likes")} value={formatNumber(totals.likes, locale)} />
@@ -159,7 +162,7 @@ export default function OverviewPage() {
       {/* What came in over the last 30 days, from the recorded contacts. */}
       {daily.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="mosaic grid-cols-1 sm:grid-cols-3">
             <StatCard label={t("Direct messages received")} value={formatNumber(received.messages, locale)} />
             <StatCard label={t("Comments received")} value={formatNumber(received.comments, locale)} />
             <StatCard label={t("New people")} value={formatNumber(received.people, locale)} />
@@ -177,8 +180,8 @@ export default function OverviewPage() {
       <PostsChart posts={posts} />
 
       {/* Per-post table */}
-      <div className="panel rounded p-4 sm:p-6">
-        <h2 className="text-sm font-semibold text-foreground mb-4">{t("Posts")}</h2>
+      <div className="panel p-5 sm:p-6">
+        <h2 className="panel-title mb-4">{t("Posts")}</h2>
         {posts.length === 0 ? (
           <p className="text-sm text-muted py-8 text-center">{t("No posts found")}</p>
         ) : (
@@ -187,7 +190,7 @@ export default function OverviewPage() {
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-muted border-b border-border">
+                <tr className="text-left text-xs text-muted border-b border-border">
                   <th className="py-2 pr-4 font-medium">{t("Post")}</th>
                   <th className="py-2 px-3 font-medium text-right">{t("Views")}</th>
                   <th className="py-2 px-3 font-medium text-right">{t("Reach")}</th>

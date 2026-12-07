@@ -3,11 +3,12 @@
 /**
  * Sidebar Navigation
  *
- * Text-only nav with active state and workspace section.
+ * Grouped navigation. The current page sits on paper with the symbol's tooth
+ * in the accent at its left edge.
  */
 
 import AccountMenu, { type AccountSummary } from "@/components/account-menu";
-import { LogoMark, Logotype } from "@/components/site/logo";
+import { BrandLogotype, BrandSymbol } from "@/components/brand-mark";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -128,19 +129,21 @@ export default function Sidebar({
         {/* Same reason as the top bar: the drawer is full height, so the
             wordmark would otherwise land under the status bar. */}
         <div
-          className={`px-5 py-5 ${collapsed ? "lg:px-0 lg:text-center" : ""}`}
-          style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
+          className={`flex h-16 shrink-0 items-center px-6 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
+          style={{ boxSizing: "content-box", paddingTop: "env(safe-area-inset-top)" }}
         >
-          <Link href="/dashboard" aria-label="Tessera" className="inline-flex text-foreground">
-            <Logotype className={`text-[25px] ${rail}`} />
-            {collapsed && <LogoMark className="hidden h-8 w-8 lg:block" />}
+          {/* The logotype without "by Ergon", as the identity sets for inside
+              the product; the symbol alone in the narrow rail. */}
+          <Link href="/dashboard" aria-label={t("Tessera, go to the dashboard")} className="inline-flex rounded-md text-foreground">
+            <BrandLogotype className={`h-[26px] w-auto ${rail}`} />
+            {collapsed && <BrandSymbol className="hidden h-8 w-8 lg:block" />}
           </Link>
         </div>
 
-        <nav className={`flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-2 ${collapsed ? "lg:space-y-3" : ""}`}>
+        <nav aria-label={t("Main menu")} className={`flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
           {navGroups.map((group, index) => (
             <div key={index} className="space-y-0.5">
-              <p className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted/80 ${rail}`}>
+              <p className={`px-3 pb-1.5 text-xs font-medium text-muted ${rail}`}>
                 {t(group.label)}
               </p>
               {collapsed && index > 0 && <div className="mx-3 mb-3 hidden border-t border-border lg:block" />}
@@ -155,18 +158,19 @@ export default function Sidebar({
                     onClick={onClose}
                     aria-current={isActive ? "page" : undefined}
                     title={collapsed ? t(item.label) : undefined}
-                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${collapsed ? "lg:justify-center lg:px-0" : ""} ${
+                    className={`relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm ${collapsed ? "lg:justify-center lg:px-0" : ""} ${
                       isActive
-                        ? "border border-border bg-surface font-medium text-foreground"
-                        : "border border-transparent text-muted hover:bg-surface-hover hover:text-foreground"
+                        ? "bg-surface font-medium text-foreground shadow-[inset_0_0_0_1px_var(--color-border)]"
+                        : "text-muted hover:bg-surface-hover hover:text-foreground"
                     }`}
                   >
-                    <ItemIcon className={`h-[18px] w-[18px] ${isActive ? "text-accent" : ""}`} />
+                    {isActive && <span aria-hidden className="nav-tooth" />}
+                    <ItemIcon className={`h-[18px] w-[18px] ${isActive ? "text-foreground" : ""}`} />
                     <span className={rail}>{t(item.label)}</span>
                     {item.href === "/inbox" && unread > 0 && (
                       <span
                         aria-label={t("Unread")}
-                        className={`${collapsed ? "lg:absolute lg:right-1 lg:top-0.5 lg:h-4 lg:min-w-4 lg:px-1 lg:text-[10px]" : ""} ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent`}
+                        className={`${collapsed ? "lg:absolute lg:right-1 lg:top-0.5 lg:h-4 lg:min-w-4 lg:px-1 lg:text-[10px]" : ""} ml-auto grid h-5 min-w-5 place-items-center rounded-md bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent`}
                       >
                         {unread > 99 ? "99+" : unread}
                       </span>
@@ -176,16 +180,21 @@ export default function Sidebar({
               })}
             </div>
           ))}
+          {/* On a short screen the list scrolls: this fade sits on the last visible
+              row, so it reads as "more below" instead of being cut by the footer. */}
+          <div aria-hidden className="pointer-events-none sticky bottom-0 !mt-0 -mx-3 h-6 bg-gradient-to-t from-background to-transparent" />
         </nav>
 
-        <div className="hidden px-3 pb-2 lg:block">
+        {/* The rule marks where the scrolling menu ends, so on a short screen
+            the items that slide under the footer read as hidden, not cut off. */}
+        <div className="hidden border-t border-border px-3 pb-2 pt-2 lg:block">
           <button
             type="button"
             onClick={onToggleCollapsed}
             title={collapsed ? t("Expand menu") : undefined}
             aria-label={collapsed ? t("Expand menu") : t("Collapse menu")}
             aria-expanded={!collapsed}
-            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-hover hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}
+            className={`flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-surface-hover hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">
               <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />

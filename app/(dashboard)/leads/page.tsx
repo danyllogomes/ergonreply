@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import { count, money, percent } from "@/components/results-ui";
+import Select from "@/components/ui/select";
 
 type Stage = "NEW" | "QUALIFIED" | "IN_CRM" | "NEGOTIATING" | "WON" | "LOST";
 
@@ -52,15 +53,6 @@ const SOURCES: Record<Lead["source"], string> = {
   link: "ig.me link",
   comment: "Comment",
   direct: "Direct",
-};
-
-const STAGE_DOT: Record<Stage, string> = {
-  NEW: "bg-border",
-  QUALIFIED: "bg-ai",
-  IN_CRM: "bg-accent",
-  NEGOTIATING: "bg-warning",
-  WON: "bg-success",
-  LOST: "bg-error",
 };
 
 export default function LeadsPage() {
@@ -137,66 +129,80 @@ export default function LeadsPage() {
     <div className="rise space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-muted">{t("Each lead from the first message to the sale. The SDR and the CRM move them; you can too.")}</p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-3">
           {accounts.length > 1 && <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />}
-          <select className="border border-border bg-surface px-2.5 py-1.5 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label={t("Period")}>
-            {[7, 30, 90, 365].map((value) => (
-              <option key={value} value={value}>
-                {t("Last {count} days", { count: value })}
-              </option>
-            ))}
-          </select>
+          <Select
+            aria-label={t("Period")}
+            value={String(days)}
+            onChange={(next) => setDays(Number(next))}
+            options={[7, 30, 90, 365].map((value) => ({ value: String(value), label: t("Last {count} days", { count: value }) }))}
+            className="min-w-44"
+          />
         </div>
       </div>
 
-      <div className="rise-children grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      {/* The funnel as one mosaic; a tile filters the list by its stage. */}
+      <div className="mosaic grid-cols-2 sm:grid-cols-4 xl:grid-cols-7">
         {steps.map(([label, value, id], index) => (
           <button
             key={label}
             type="button"
             onClick={() => setStage(stage === id ? "all" : id)}
             aria-pressed={stage === id && id !== "all"}
-            className={`panel p-4 text-left ${stage === id && id !== "all" ? "!border-foreground" : "hover:border-border-hover"}`}
+            className={`relative flex min-h-[104px] flex-col px-4 py-4 text-left ${stage === id && id !== "all" ? "!bg-stone" : "hover:!bg-surface-hover"}`}
           >
-            <span className="text-xs font-medium text-muted">{label}</span>
-            <span className="figure mt-2 block text-2xl font-semibold tracking-tight">{data ? count(value ?? 0, locale) : "–"}</span>
-            {index > 0 && index < 5 && funnel && funnel.people > 0 && (
-              <span className="mt-1 block text-xs text-muted">{percent((value ?? 0) / funnel.people, locale)}</span>
-            )}
+            {stage === id && id !== "all" && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
+            <span className="text-[13px] font-medium text-muted">{label}</span>
+            <span className="figure-display mt-auto block pt-3 text-[28px] font-semibold leading-none text-foreground">{data ? count(value ?? 0, locale) : "–"}</span>
+            {/* Always present, so every figure in the row sits on the same line. */}
+            <span className="mt-2 block h-4 text-xs text-muted">
+              {index > 0 && index < 5 && funnel && funnel.people > 0 ? percent((value ?? 0) / funnel.people, locale) : ""}
+            </span>
           </button>
         ))}
-        <div className="panel p-4">
-          <span className="text-xs font-medium text-muted">{t("Revenue")}</span>
-          <span className="figure mt-2 block text-2xl font-semibold tracking-tight">{data ? cash(funnel?.revenue ?? 0) : "–"}</span>
+        <div className="col-span-2 flex min-h-[104px] flex-col px-4 py-4 sm:col-span-4 xl:col-span-1">
+          <span className="text-[13px] font-medium text-muted">{t("Revenue")}</span>
+          <span className="figure-display mt-auto block pt-3 text-[28px] font-semibold leading-none text-foreground">{data ? cash(funnel?.revenue ?? 0) : "–"}</span>
+          <span aria-hidden className="mt-2 block h-4" />
         </div>
       </div>
 
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-tight">
+          <h2 className="panel-title">
             {t("Leads")}
             {data && <span className="ml-2 text-sm font-normal text-muted">{count(rows.length, locale)}</span>}
           </h2>
-          <div className="flex flex-wrap gap-2">
-            <select className="border border-border bg-surface px-2.5 py-1.5 text-sm" value={source} onChange={(event) => setSource(event.target.value as Lead["source"] | "all")} aria-label={t("Source")}>
-              <option value="all">{t("All sources")}</option>
-              {(Object.keys(SOURCES) as Lead["source"][]).map((id) => (
-                <option key={id} value={id}>
-                  {t((SOURCES[id]) as StaticMessageKey)}
-                </option>
-              ))}
-            </select>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <Select
+              size="sm"
+              aria-label={t("Source")}
+              value={source}
+              onChange={(next) => setSource(next as Lead["source"] | "all")}
+              options={[
+                { value: "all", label: t("All sources") },
+                ...(Object.keys(SOURCES) as Lead["source"][]).map((id) => ({ value: id, label: t((SOURCES[id]) as StaticMessageKey) })),
+              ]}
+              className="min-w-40"
+            />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("Search by @username or phone")}
-              className="w-full max-w-56 border border-border bg-surface px-3 py-1.5 text-sm"
+              aria-label={t("Search by @username or phone")}
+              className="ui-field h-8 w-full px-3 text-[13px] sm:w-60"
             />
           </div>
         </div>
-        {data && rows.length === 0 ? (
-          <p className="px-5 py-8 text-sm text-muted">{t("No lead in this period.")}</p>
+        {!data ? (
+          <div className="space-y-2 p-5" aria-busy="true">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="loading-block h-11 rounded-md bg-stone" />
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="px-5 py-12 text-center text-sm text-muted">{t("No lead in this period.")}</p>
         ) : (
           <ul className="divide-y divide-border">
             {rows.map((lead) => (
@@ -204,7 +210,6 @@ export default function LeadsPage() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <button type="button" onClick={() => setOpened(opened === lead.id ? null : lead.id)} className="min-w-0 flex-1 text-left">
                     <span className="flex items-center gap-2">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${STAGE_DOT[lead.stage]}`} />
                       <span className="truncate font-medium">{lead.username ? `@${lead.username}` : lead.igUserId}</span>
                       {lead.phone && <span className="truncate text-xs text-muted">{lead.phone}</span>}
                     </span>
@@ -216,25 +221,21 @@ export default function LeadsPage() {
                       {lead.crmSentAt ? ` · ${t("sent to the CRM")}` : ""}
                     </span>
                   </button>
-                  <select
-                    className="border border-border bg-surface px-2 py-1 text-sm"
-                    value={lead.stage}
-                    onChange={(event) => void change(lead, { stage: event.target.value as Stage })}
+                  <Select
+                    size="sm"
                     aria-label={t("Stage")}
-                  >
-                    {STAGES.map(([id, label]) => (
-                      <option key={id} value={id}>
-                        {t((label) as StaticMessageKey)}
-                      </option>
-                    ))}
-                  </select>
+                    value={lead.stage}
+                    onChange={(next) => void change(lead, { stage: next as Stage })}
+                    options={STAGES.map(([id, label]) => ({ value: id, label: t((label) as StaticMessageKey) }))}
+                    className="w-36"
+                  />
                   {lead.stage === "WON" && (
                     <input
                       inputMode="decimal"
                       defaultValue={lead.dealValue ?? ""}
                       placeholder={t("Sale value")}
                       aria-label={t("Sale value")}
-                      className="w-32 border border-border bg-surface px-2 py-1 text-sm"
+                      className="ui-field h-8 w-32 px-2.5 text-[13px]"
                       onBlur={(event) => {
                         const value = event.target.value.trim() ? Number(event.target.value.replace(/\./g, "").replace(",", ".")) : null;
                         if (value === null || Number.isFinite(value)) void change(lead, { dealValue: value });
@@ -246,13 +247,13 @@ export default function LeadsPage() {
                       defaultValue={lead.lostReason ?? ""}
                       placeholder={t("Why it was lost")}
                       aria-label={t("Why it was lost")}
-                      className="w-44 border border-border bg-surface px-2 py-1 text-sm"
+                      className="ui-field h-8 w-44 px-2.5 text-[13px]"
                       onBlur={(event) => void change(lead, { lostReason: event.target.value.trim() || null })}
                     />
                   )}
                 </div>
                 {opened === lead.id && (
-                  <div className="mt-3 grid gap-2 rounded-lg border border-border p-3 text-sm">
+                  <div className="mt-3 grid gap-2 rounded-lg bg-stone/50 p-4 text-sm">
                     {lead.summary && <p>{lead.summary}</p>}
                     {lead.topic && <p className="text-xs text-muted">{t("Topic: {topic}", { topic: lead.topic })}</p>}
                     {lead.answers.length > 0 && (
@@ -268,11 +269,11 @@ export default function LeadsPage() {
                       WhatsApp
                       <input
                         defaultValue={lead.phone ?? ""}
-                        className="w-48 border border-border bg-surface px-2 py-1 text-sm text-foreground"
+                        className="ui-field h-8 w-48 px-2.5 text-[13px]"
                         onBlur={(event) => event.target.value.trim() !== (lead.phone ?? "") && void change(lead, { phone: event.target.value.trim() || null })}
                       />
                     </label>
-                    <Link href={`/inbox?account=${lead.instagramAccountId}&lead=${encodeURIComponent(lead.igUserId)}`} className="text-xs font-medium text-accent hover:underline">
+                    <Link href={`/inbox?account=${lead.instagramAccountId}&lead=${encodeURIComponent(lead.igUserId)}`} className="text-xs font-medium text-accent underline-offset-4 hover:underline">
                       {t("Open the conversation")}
                     </Link>
                   </div>

@@ -7,6 +7,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import Select from "@/components/ui/select";
 
 export const PAGE_SIZES = [10, 25, 50, 100];
 
@@ -70,26 +71,23 @@ export function Pager({
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
   const step =
-    "grid h-8 min-w-8 place-items-center rounded-lg border border-border px-2 text-xs font-medium text-muted hover:border-border-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
+    "grid h-8 min-w-8 place-items-center rounded-lg border border-border-hover px-2.5 text-xs font-medium text-foreground hover:border-foreground disabled:pointer-events-none disabled:opacity-35";
 
   return (
     <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted ${className}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {!compact && <span>{t("Showing {start}–{end} of {total}", { start, end, total })}</span>}
-        <label className="inline-flex items-center gap-2">
-          {t("Per page")}
-          <select
-            value={pageSize}
-            onChange={(event) => onPageSize(Number(event.target.value))}
-            className="border border-border bg-surface px-2 py-1 text-xs text-foreground"
-          >
-            {sizes.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden>{t("Per page")}</span>
+          <Select
+            size="sm"
+            aria-label={t("Per page")}
+            value={String(pageSize)}
+            onChange={(next) => onPageSize(Number(next))}
+            options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
+            className="w-[68px]"
+          />
+        </span>
       </div>
       <nav className="flex items-center gap-1.5" aria-label={t("Pages")}>
         <button type="button" className={step} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={t("Previous")}>

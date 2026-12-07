@@ -23,7 +23,7 @@ interface Status {
 }
 
 const inputClass =
-  "w-full rounded border border-border bg-surface px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent/40 disabled:opacity-60";
+  "ui-field h-10 w-full px-3 text-sm disabled:opacity-60";
 const SECRETS: FieldName[] = ["INSTAGRAM_APP_SECRET", "FACEBOOK_APP_SECRET"];
 
 /**
@@ -143,8 +143,8 @@ export function MetaAppSettings({
   const anySaved = Object.values(status.fields).some((field) => field.source === "saved");
 
   return (
-    <section id={embedded ? undefined : "meta-app"} className={embedded ? "" : "panel rounded p-4 sm:p-6"}>
-      {!embedded && <h2 className="text-base font-semibold">{t("Meta app")}</h2>}
+    <section id={embedded ? undefined : "meta-app"} className={embedded ? "" : "panel p-5 sm:p-6"}>
+      {!embedded && <h2 className="panel-title">{t("Meta app")}</h2>}
       <p className="mt-1 text-sm text-muted">
         {t("From your app at developers.facebook.com.")}
       </p>
@@ -164,8 +164,8 @@ export function MetaAppSettings({
             ).map(([value, title, hint]) => (
               <label
                 key={value}
-                className={`cursor-pointer rounded border p-3 text-sm transition-colors ${
-                  login === value ? "border-accent/60 bg-accent/5" : "border-border hover:border-border-hover"
+                className={`cursor-pointer rounded-lg border p-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground ${
+                  login === value ? "border-foreground bg-stone/50" : "border-border hover:border-border-hover"
                 }`}
               >
                 <input
@@ -214,7 +214,7 @@ export function MetaAppSettings({
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+            className="btn btn-primary"
           >
             {busy ? t("Saving...") : t("Save")}
           </button>
@@ -223,7 +223,7 @@ export function MetaAppSettings({
               type="button"
               onClick={remove}
               disabled={busy}
-              className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground disabled:opacity-50"
+              className="btn btn-secondary h-8 px-3 text-xs"
             >
               {t("Remove saved details")}
             </button>

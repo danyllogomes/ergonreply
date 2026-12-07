@@ -38,8 +38,9 @@ const GRID_COLOR = "var(--color-border)";
 const AXIS_TEXT = "var(--color-muted)";
 
 function formatCompact(n: number, locale: Locale): string {
-  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+  // Below 100 thousand the full figure fits the axis and keeps nearby ticks
+  // apart ("18.300", "18.350"); above it the locale's short form takes over.
+  if (Math.abs(n) >= 100_000) return n.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 1 });
   return n.toLocaleString(locale);
 }
 
@@ -67,7 +68,7 @@ function ChartTooltip({
   const point = payload[0].payload;
 
   return (
-    <div className="rounded border border-border bg-surface px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-lg border border-border-hover bg-surface px-3 py-2 text-xs shadow-[var(--shadow-float)]">
       <p className="text-muted">{formatDay(point.date, locale)}</p>
       <p className="mt-1 font-semibold text-foreground">
         {point.followers.toLocaleString(locale)} {t("followers")}
@@ -99,10 +100,10 @@ export default function FollowerChart({
     data.length > 1 ? data[data.length - 1].followers - data[0].followers : null;
 
   return (
-    <div className="panel rounded p-4 sm:p-6">
+    <div className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">
+          <h2 className="panel-title">
             {t("Followers over time")}
           </h2>
           <p className="mt-1 text-sm text-muted">
@@ -124,7 +125,8 @@ export default function FollowerChart({
           <button
             type="button"
             onClick={() => setShowTable((v) => !v)}
-            className="rounded border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground"
+            aria-pressed={showTable}
+            className="btn btn-secondary h-8 shrink-0 px-3 text-xs"
           >
             {showTable ? t("Show chart") : t("Show table")}
           </button>
@@ -132,20 +134,20 @@ export default function FollowerChart({
       </div>
 
       {data.length < 2 ? (
-        <div className="mt-6 rounded border border-border bg-surface/60 p-6 text-center">
+        <div className="mt-6 rounded-lg bg-stone/60 px-6 py-8 text-center">
           <p className="text-sm text-foreground">{t("Collecting follower history")}</p>
           <p className="mt-1 text-sm text-muted">
             {data.length === 0
               ? t("No snapshots recorded yet.")
               : t("One day recorded so far.")}{" "}
-            {t("A point is added daily — the chart appears once there are at least two.")}
+            {t("A point is added each day. The chart appears once there are two.")}
           </p>
         </div>
       ) : showTable ? (
         <div className="mt-4 max-h-72 overflow-y-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+              <tr className="border-b border-border text-left text-xs text-muted">
                 <th className="py-2 pr-4 font-medium">{t("Date")}</th>
                 <th className="py-2 px-3 font-medium text-right">{t("Followers")}</th>
                 <th className="py-2 pl-3 font-medium text-right">{t("Change")}</th>
@@ -161,7 +163,7 @@ export default function FollowerChart({
                     {p.followers.toLocaleString(locale)}
                   </td>
                   <td className="py-2 pl-3 text-right text-muted">
-                    {p.delta === null ? "—" : formatSigned(p.delta, locale)}
+                    {p.delta === null ? "–" : formatSigned(p.delta, locale)}
                   </td>
                 </tr>
               ))}

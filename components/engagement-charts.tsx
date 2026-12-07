@@ -22,7 +22,7 @@ export const INTENT_INFO: Record<keyof EngagementData["intents"], { label: Stati
   business: { label: "Talks about the business", hint: "A real conversation about your subject, no question about buying." },
   casual: { label: "Casual chat", hint: "Personal chat, greetings or topics unrelated to the business." },
   content: { label: "Only sends content", hint: "Mostly reels, posts or stickers, with little or no text." },
-  unread: { label: "Not read yet", hint: "The AI has not read this conversation yet." },
+  unread: { label: "Not read yet", hint: "This conversation has not been sorted yet." },
 };
 const INTENT_ORDER = ["buying", "question", "business", "casual", "content", "unread"] as const;
 
@@ -88,7 +88,7 @@ function SentChart({ data }: { data: EngagementData }) {
         </>
       }
       chart={
-        <BarChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
+        <BarChart data={data.daily} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
           <XAxis dataKey="date" tickFormatter={(v) => formatDay(v, locale)} minTickGap={24} {...AXIS} />
           <YAxis allowDecimals={false} width={36} {...AXIS} />
@@ -133,7 +133,7 @@ function BuyersChart({ data }: { data: EngagementData }) {
       title={t("People with buying signs per day")}
       summary={t("They wrote on {count} of the {total} days", { count: days.toLocaleString(locale), total: data.daily.length.toLocaleString(locale) })}
       chart={
-        <BarChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
+        <BarChart data={data.daily} margin={{ top: 8, right: 24, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID_COLOR} strokeDasharray="3 3" />
           <XAxis dataKey="date" tickFormatter={(v) => formatDay(v, locale)} minTickGap={24} {...AXIS} />
           <YAxis allowDecimals={false} width={36} {...AXIS} />

@@ -32,6 +32,7 @@ const pageTitles: Record<string, StaticMessageKey> = {
   "/logs": "DM Logs",
   "/settings": "Settings",
   "/diagnostics": "Diagnostics",
+  "/integrations": "API & MCP",
 };
 
 /**
@@ -66,7 +67,7 @@ export default function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-border bg-background/85 backdrop-blur"
+      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-border bg-background"
       // Installed to the home screen the app starts at the very top of the
       // display, so without this the title sits under the clock and battery.
       // The inset is 0 in a browser tab and on desktop.
@@ -105,14 +106,14 @@ export default function TopBar({
               <span aria-hidden className="hidden text-border-hover sm:inline">/</span>
             </>
           )}
-          <h1 className="truncate font-semibold tracking-tight">{t(title)}</h1>
+          <h1 className="truncate font-semibold tracking-[-0.015em]">{t(title)}</h1>
         </div>
       </div>
 
       {instagramAccountCount > 0 ? (
         <AccountSyncBadge key={`${instagramUsername}:${instagramAccountCount}`} />
       ) : (
-        <ConnectInstagramButton className="shrink-0 whitespace-nowrap text-sm font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover">
+        <ConnectInstagramButton className="btn btn-primary h-9 shrink-0">
           {/* Full label needs more room than a 360px header has to spare. */}
           <span className="sm:hidden">{t("Connect")}</span>
           <span className="hidden sm:inline">{t("Connect Instagram")}</span>

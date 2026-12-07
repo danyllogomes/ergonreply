@@ -19,7 +19,7 @@ export function PersonAvatar({ name, picture, size = "h-9 w-9" }: { name: string
     );
   }
   return (
-    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-note-peach text-xs font-semibold uppercase text-foreground`}>
+    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-stone text-xs font-semibold uppercase text-foreground`}>
       {name.replace(/^@/, "").charAt(0) || "?"}
     </span>
   );

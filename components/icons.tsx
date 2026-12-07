@@ -1,6 +1,7 @@
 /**
  * Line icons for the dashboard, on the identity's grid: 24 px, a 1.5 px
- * stroke, round ends and joins. The navigation icons carry one detail in red
+ * stroke, round ends and joins. Where the identity has the icon (marca/icones,
+ * copied to public/brand/icones) the paths are its paths. The navigation icons carry one detail in red
  * (the `A` paths), and that detail is always the part that acts: the arrow
  * that delivers, the line of a comment, the bar that stands out.
  */
@@ -31,19 +32,19 @@ export const HomeIcon = (p: IconProps) => (
   <Icon {...p}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /><A d="M10 20v-6h4v6" /></Icon>
 );
 export const ChartIcon = (p: IconProps) => (
-  <Icon {...p}><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 7.5h8" /><path d="M8.5 17v-3" /><A d="M12 17v-5.5" /><path d="M15.5 17v-2" /></Icon>
+  <Icon {...p}><rect x="4" y="2.75" width="16" height="18.5" rx="2" /><path d="M7.5 7h9" /><A d="M8 17.5v-3M12 17.5v-6M16 17.5v-4.5" /></Icon>
 );
 export const InboxIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M3 13.5h5l1.5 3h5l1.5-3h5" /><path d="M6 8 3 13.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4.5L18 8" /><A d="M12 3v8" /><A d="m8.8 8 3.2 3.2L15.2 8" /></Icon>
+  <Icon {...p}><path d="M3 13.5v4.75a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V13.5M3 13.5L5.25 8M21 13.5L18.75 8" /><path d="M3 13.5h4.75l1.25 2.5h6l1.25-2.5H21" /><A d="M12 3v8.25M9.25 8.5L12 11.25l2.75-2.75" /></Icon>
 );
 export const CommentIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M6 4.5h12a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2H9.5L5 19.5V16a1 1 0 0 1-1-1V6.5a2 2 0 0 1 2-2Z" /><A d="M8.5 10.2h7" /></Icon>
+  <Icon {...p}><path d="M5.25 3.75h13.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H9.5l-4.75 4v-4a2 2 0 0 1-1.5-1.95V5.75a2 2 0 0 1 2-2z" /><A d="M8 10h8" /></Icon>
 );
 export const MegaphoneIcon = (p: IconProps) => (
-  <Icon {...p}><rect x="2.5" y="6.5" width="19" height="11" rx="3" /><path d="M6.5 12h5" /><A d="M16 9.5v5" /><A d="M14.6 9.5h2.8" /><A d="M14.6 14.5h2.8" /></Icon>
+  <Icon {...p}><rect x="2.75" y="6.75" width="18.5" height="10.5" rx="2.25" /><path d="M6.5 12h5" /><A d="M15.25 9.25v5.5M14 9.25h2.5M14 14.75h2.5" /></Icon>
 );
 export const ListIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M10 6h11" /><path d="M10 12h11" /><path d="M10 18h11" /><A d="m3 6 1.3 1.3L6.6 5" /><A d="m3 12 1.3 1.3L6.6 11" /><A d="m3 18 1.3 1.3L6.6 17" /></Icon>
+  <Icon {...p}><path d="M9.5 6h11M9.5 12h11M9.5 18h11" /><A d="M3.25 6l1.25 1.25L6.75 5M3.25 12l1.25 1.25L6.75 11M3.25 18l1.25 1.25L6.75 17" /></Icon>
 );
 export const GearIcon = (p: IconProps) => (
   <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></Icon>
@@ -97,8 +98,8 @@ export const BookmarkIcon = (p: IconProps) => (
   <Icon {...p}><path d="M6 3h12v18l-6-4-6 4V3Z" /></Icon>
 );
 export const FlameIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M3 20.5h18" /><path d="M5.5 17v-4" /><path d="M10 17V9" /><path d="M14.5 17v-6" /><A d="M19 17V4" /></Icon>
+  <Icon {...p}><path d="M3.25 20.75h17.5" /><path d="M5.5 17.25v-4M10 17.25V8.5M14.5 17.25v-6" /><A d="M19 17.25V4.75" /></Icon>
 );
 export const SparkIcon = (p: IconProps) => (
-  <Icon {...p}><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /><A d="M6.5 10v4.5a3 3 0 0 0 3 3H14" /><A d="m11.6 15.1 2.4 2.4-2.4 2.4" /></Icon>
+  <Icon {...p}><rect x="2.75" y="3.75" width="7.5" height="7.5" rx="1.75" /><rect x="13.75" y="12.75" width="7.5" height="7.5" rx="1.75" /><A d="M6.5 11.25v3.5a2 2 0 0 0 2 2h5.25M11.5 14.5l2.25 2.25L11.5 19" /></Icon>
 );

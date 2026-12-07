@@ -90,7 +90,7 @@ export function ConnectInstagramButton({
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-6 text-left shadow-xl"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[10px] border border-border-hover bg-surface p-6 text-left shadow-[var(--shadow-float)]"
               onClick={(event) => event.stopPropagation()}
             >
               <h2 id={titleId} className="text-base font-semibold text-foreground">
@@ -122,7 +122,7 @@ export function ConnectInstagramButton({
                   <ol className="mt-4 space-y-3">
                     {steps.map((step, index) => (
                       <li key={step} className="flex gap-3 text-sm text-foreground">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xs font-semibold text-accent">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-stone text-xs font-semibold text-foreground">
                           {index + 1}
                         </span>
                         <span>{step}</span>
@@ -136,7 +136,7 @@ export function ConnectInstagramButton({
                 <button
                   type="button"
                   onClick={close}
-                  className="rounded border border-border px-4 py-2 text-sm font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground"
+                  className="btn btn-secondary"
                 >
                   {app?.ready ? t("Cancel") : t("Close")}
                 </button>
@@ -146,7 +146,7 @@ export function ConnectInstagramButton({
                     target="_blank"
                     rel="noopener"
                     onClick={leftForInstagram}
-                    className="rounded bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+                    className="btn btn-primary"
                   >
                     {t("Continue in a new tab")}
                   </a>

@@ -139,15 +139,25 @@ export default function CampaignDetailPage() {
   }
 
   if (loading) {
-    return <div className="panel h-64 rounded" />;
+    return (
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]" aria-busy="true" aria-label={t("Loading")}>
+        <div className="space-y-4">
+          <div className="loading-block h-6 w-48 rounded bg-stone" />
+          <div className="loading-block h-24 rounded-[10px] bg-stone" />
+          <div className="loading-block h-24 rounded-[10px] bg-stone" />
+        </div>
+        <div className="loading-block h-72 rounded-[10px] bg-stone" />
+      </div>
+    );
   }
   if (notFound || !campaign) {
     return (
-      <div className="panel rounded p-8 text-center">
+      <div className="panel px-6 py-12 text-center">
         <p className="text-sm text-muted">{t("Campaign not found.")}</p>
         <button
+          type="button"
           onClick={() => router.push("/campaigns")}
-          className="mt-4 rounded border border-border px-4 py-2 text-sm text-muted hover:text-foreground"
+          className="btn btn-secondary mt-5"
         >
           {t("Back to campaigns")}
         </button>
@@ -186,15 +196,9 @@ export default function CampaignDetailPage() {
       {/* Left: config summary */}
       <div className="space-y-6">
         <div className="flex items-center gap-2">
-          <h1 className="truncate text-lg font-semibold">{campaign.name}</h1>
-          <span
-            className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
-              campaign.isActive
-                ? "bg-success/10 text-success"
-                : "bg-stone text-muted"
-            }`}
-          >
-            {campaign.isActive ? t("LIVE") : t("Paused")}
+          <h2 className="truncate text-xl font-semibold tracking-[-0.02em]">{campaign.name}</h2>
+          <span className={`tag ${campaign.isActive ? "bg-success/10 text-success" : "text-muted"}`}>
+            {campaign.isActive ? t("Active") : t("Paused")}
           </span>
         </div>
 
@@ -205,11 +209,14 @@ export default function CampaignDetailPage() {
               <img
                 src={postThumb}
                 alt={t("Post")}
-                className="h-14 w-14 rounded object-cover"
+                className="h-14 w-14 rounded-md object-cover"
               />
             ) : (
-              <div className="grid h-14 w-14 place-items-center rounded bg-surface-hover text-[10px] text-muted">
-                {campaign.matchAnyPost || campaign.pendingNextReel ? "Any" : t("Post")}
+              <div aria-hidden className="grid h-14 w-14 place-items-center rounded-md bg-stone text-muted">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
+                  <path d="m3.5 16 5-5 4 4 3-3 5 5" />
+                </svg>
               </div>
             )}
             <span className="text-sm text-foreground">{trigger}</span>
@@ -271,7 +278,7 @@ export default function CampaignDetailPage() {
               ?.filter((link) => link.destinationUrl)
               .map((link, i) => (
                 <div key={i} className="space-y-1">
-                  <div className="rounded border border-border bg-surface px-3 py-2">
+                  <div className="rounded-lg border border-border bg-surface px-3 py-2">
                     <p className="select-all break-all font-mono text-xs text-foreground">
                       {link.trackedUrl ?? link.destinationUrl}
                     </p>
@@ -300,7 +307,7 @@ export default function CampaignDetailPage() {
       {/* Right: top bar + tabs */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 border-b border-border pb-3">
-          <div className="flex gap-4">
+          <div role="tablist" className="flex gap-5">
             <TabButton active={tab === "insights"} onClick={() => setTab("insights")}>
               {t("Insights")}
             </TabButton>
@@ -309,20 +316,14 @@ export default function CampaignDetailPage() {
             </TabButton>
           </div>
           <div className="flex items-center gap-2">
-            <Link
-              href={`/campaigns/${campaign.id}/edit`}
-              className="rounded border border-border px-3 py-1.5 text-sm text-muted hover:text-foreground"
-            >
+            <Link href={`/campaigns/${campaign.id}/edit`} className="btn btn-secondary">
               {t("Edit")}
             </Link>
             <button
+              type="button"
               onClick={toggleActive}
               disabled={busy}
-              className={`rounded border px-3 py-1.5 text-sm disabled:opacity-50 ${
-                campaign.isActive
-                  ? "border-error/30 text-error hover:bg-error/10"
-                  : "border-success/30 text-success hover:bg-success/10"
-              }`}
+              className={campaign.isActive ? "btn btn-secondary text-error" : "btn btn-primary"}
             >
               {campaign.isActive ? t("Stop") : t("Resume")}
             </button>
@@ -331,11 +332,11 @@ export default function CampaignDetailPage() {
 
         {tab === "insights" && (
           <div className="space-y-4">
-            <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 ${metrics.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
+            <div className={`mosaic grid-cols-2 sm:grid-cols-3 ${metrics.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
               {metrics.map((m) => (
-                <div key={m.label} className="panel rounded p-4">
-                  <p className="text-sm text-muted">{m.label}</p>
-                  <p className="mt-1 text-2xl font-semibold text-foreground">
+                <div key={m.label} className="flex min-h-[92px] flex-col px-4 py-4">
+                  <p className="truncate text-[13px] font-medium text-muted">{m.label}</p>
+                  <p className="figure-display mt-auto pt-3 text-2xl font-semibold leading-none text-foreground">
                     {m.value}
                   </p>
                 </div>
@@ -354,7 +355,7 @@ export default function CampaignDetailPage() {
                 <CampaignKeywords data={insights} />
               </div>
             ) : (
-              <div className="panel h-72 animate-pulse rounded" />
+              <div className="loading-block h-72 rounded-[10px] bg-stone" />
             )}
           </div>
         )}
@@ -405,7 +406,7 @@ export default function CampaignDetailPage() {
 function Summary({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -413,7 +414,7 @@ function Summary({ title, children }: { title: string; children: React.ReactNode
 
 function FieldBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground">
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground">
       {children}
     </div>
   );
@@ -430,8 +431,11 @@ function TabButton({
 }) {
   return (
     <button
+      type="button"
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
-      className={`border-b-2 pb-2 text-sm font-medium ${
+      className={`-mb-[13px] border-b-2 pb-3 text-sm font-medium ${
         active
           ? "border-accent text-foreground"
           : "border-transparent text-muted hover:text-foreground"

@@ -6,7 +6,7 @@
  * Instagram DM conversations for the selected account, with live message
  * history and a reply composer. Messages are read from the Conversations API
  * (Meta only exposes the 20 most recent per thread) and refreshed by polling.
- * Sending is subject to Instagram's 24-hour messaging window — Meta's error is
+ * Sending is subject to Instagram's 24-hour messaging window; Meta's error is
  * surfaced verbatim when it applies.
  *
  * SDR Reply lives here too: a conversation it is part of carries a marker in
@@ -76,14 +76,6 @@ function formatTime(iso: string | null, locale: Locale): string {
     : d.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-/** The small spark that marks anything the SDR is doing. */
-function SdrMark() {
-  return (
-    <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3 shrink-0" aria-hidden="true">
-      <path d="M8 0l1.6 4.9L14.5 6.5 9.6 8.1 8 13 6.4 8.1 1.5 6.5l4.9-1.6L8 0Z" />
-    </svg>
-  );
-}
 
 const LEAD_STAGE_LABEL: Record<string, string> = {
   NEW: "New",
@@ -602,14 +594,13 @@ export default function InboxPage() {
                         {withSdr && (
                           <span
                             title={t("With the SDR")}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-ai px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white"
+                            className="inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] bg-ai px-1.5 text-xs font-semibold text-on-ai"
                           >
-                            <SdrMark />
                             SDR
                           </span>
                         )}
                       </span>
-                      <span className="shrink-0 text-[11px] text-muted">
+                      <span className="shrink-0 text-xs text-muted">
                         {formatTime(c.updatedTime, locale)}
                       </span>
                     </div>
@@ -625,8 +616,7 @@ export default function InboxPage() {
                     {mark && (
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
                         {(
-                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${mark.tone}`}>
-                            <SdrMark />
+                          <span className={`tag h-5 px-1.5 text-xs ${mark.tone}`}>
                             {t(mark.label)}
                           </span>
                         )}
@@ -689,8 +679,7 @@ export default function InboxPage() {
                   </button>
                 )}
                 {sdr && (
-                  <span className={`${person ? "" : "ml-auto "}inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${(SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).tone}`}>
-                    <SdrMark />
+                  <span className={`${person ? "" : "ml-auto "}tag shrink-0 ${(SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).tone}`}>
                     {t((SDR_STATUS[sdr.status] ?? SDR_STATUS.ACTIVE).label)}
                   </span>
                 )}
@@ -718,10 +707,10 @@ export default function InboxPage() {
                       className={`flex ${m.fromMe ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
+                        className={`max-w-[75%] rounded-[10px] px-3 py-2 text-sm ${
                           m.fromMe
-                            ? "bg-accent text-white"
-                            : "bg-surface text-foreground border border-border"
+                            ? "rounded-br-[4px] bg-foreground text-background"
+                            : "rounded-bl-[4px] border border-border bg-surface text-foreground"
                         }`}
                       >
                         {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
@@ -733,15 +722,15 @@ export default function InboxPage() {
                         {m.quickReplies && m.quickReplies.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t("Buttons sent")}>
                             {m.quickReplies.map((option) => (
-                              <span key={option} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                              <span key={option} className="rounded-md bg-background/15 px-2 py-0.5 text-xs font-medium">
                                 {option}
                               </span>
                             ))}
                           </div>
                         )}
                         <p
-                          className={`mt-1 text-[10px] ${
-                            m.fromMe ? "text-white/70" : "text-muted"
+                          className={`mt-1 text-xs ${
+                            m.fromMe ? "text-background/70" : "text-muted"
                           }`}
                         >
                           {formatTime(m.createdTime, locale)}
@@ -808,12 +797,11 @@ export default function InboxPage() {
                     {person?.friend ? (
                       <span className="text-muted">{t("Marked as a friend: the SDR does not talk to them.")}</span>
                     ) : sdr && LISTED.has(sdr.status) ? (
-                      <button type="button" disabled={sdrBusy} onClick={() => void takeOver()} className="rounded-lg border border-border bg-surface px-3 py-1.5 font-semibold hover:border-border-hover disabled:opacity-50">
+                      <button type="button" disabled={sdrBusy} onClick={() => void takeOver()} className="btn btn-secondary h-8 px-3">
                         {t("Take over this conversation")}
                       </button>
                     ) : (
-                      <button type="button" disabled={sdrBusy || threadLoading} onClick={() => void startSdr()} className="inline-flex items-center gap-1.5 rounded-lg bg-ai px-3 py-1.5 font-semibold text-white hover:opacity-90 disabled:opacity-50">
-                        <SdrMark />
+                      <button type="button" disabled={sdrBusy || threadLoading} onClick={() => void startSdr()} className="btn btn-primary h-8 px-3">
                         {sdrBusy
                           ? t("Starting...")
                           : sdr?.status === "PAUSED"
@@ -836,7 +824,7 @@ export default function InboxPage() {
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
                     <span className="text-xs text-muted">{t("Buttons")}:</span>
                     {draftButtons.map((option) => (
-                      <span key={option} className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold">
+                      <span key={option} className="tag gap-1 border border-border bg-surface">
                         {option}
                         <button
                           type="button"
@@ -879,7 +867,7 @@ export default function InboxPage() {
                 )}
                 <div className="relative flex items-end gap-2">
                   {questionsOpen && (
-                    <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(28rem,90vw)] rounded-xl border border-border bg-surface p-1.5 shadow-[0_12px_32px_rgba(28,27,26,0.14)]">
+                    <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(28rem,90vw)] rounded-[10px] border border-border-hover bg-surface p-1.5 shadow-[var(--shadow-float)]">
                       {qualifying.length === 0 ? (
                         <p className="px-3 py-2 text-xs text-muted">{t("No qualifying questions yet. Add them in SDR Reply.")}</p>
                       ) : (
@@ -931,13 +919,13 @@ export default function InboxPage() {
                     onKeyDown={handleKeyDown}
                     rows={1}
                     placeholder={t("Write a reply…")}
-                    className="max-h-32 min-h-[40px] flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none"
+                    className="ui-field max-h-32 min-h-[40px] flex-1 resize-none px-3 py-2 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => void handleSend()}
                     disabled={sending || !draft.trim() || !active.contact.id || active.detailsUnavailable}
-                    className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {sending ? t("Sending…") : t("Send")}
                   </button>

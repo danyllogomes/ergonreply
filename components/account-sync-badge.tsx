@@ -169,19 +169,19 @@ export function AccountSyncBadge() {
         </svg>
       </button>
       {menuOpen && (
-        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-border bg-surface p-1.5 text-sm shadow-[0_12px_32px_rgba(28,27,26,0.14)]">
-          <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{t("Connected accounts")}</p>
+        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-[10px] border border-border-hover bg-surface p-1 text-sm shadow-[var(--shadow-float)]">
+          <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted">{t("Connected accounts")}</p>
           {accounts.length > 1 && (
             <button
               type="button"
               role="menuitemradio"
               aria-checked={!picked}
               onClick={() => pick(null)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-foreground hover:bg-surface-hover"
+              className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-foreground hover:bg-surface-hover"
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-hover text-xs">∗</span>
+              <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-stone"><span className="h-2.5 w-2.5 rounded-[3px] border-[1.5px] border-muted" /></span>
               <span className="flex-1">{t("All accounts")}</span>
-              {!picked && <span className="text-accent">✓</span>}
+              {!picked && <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>}
             </button>
           )}
           {accounts.map((account) => (
@@ -191,22 +191,22 @@ export function AccountSyncBadge() {
               role="menuitemradio"
               aria-checked={picked?.id === account.id}
               onClick={() => pick(account.id)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-foreground hover:bg-surface-hover"
+              className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-foreground hover:bg-surface-hover"
             >
               <Avatar account={account} onBroken={refreshPicture} />
               <span className="min-w-0 flex-1 truncate">@{account.username}</span>
-              {picked?.id === account.id && <span className="text-accent">✓</span>}
+              {picked?.id === account.id && <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>}
             </button>
           ))}
           <div className="my-1.5 border-t border-border" />
-          <ConnectInstagramButton className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium text-accent hover:bg-surface-hover">
+          <ConnectInstagramButton className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left font-medium text-accent hover:bg-surface-hover">
             <span className="grid h-6 w-6 place-items-center rounded-full border border-dashed border-accent/50 text-base leading-none">+</span>
             {t("Connect a new account")}
           </ConnectInstagramButton>
           <Link
             href="/settings?tab=instagram"
             onClick={() => setMenuOpen(false)}
-            className="block rounded-lg px-2.5 py-2 text-muted hover:bg-surface-hover hover:text-foreground"
+            className="block rounded-[7px] px-2.5 py-2 text-muted hover:bg-surface-hover hover:text-foreground"
           >
             {t("Manage accounts")}
           </Link>

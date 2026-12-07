@@ -3,13 +3,14 @@
 /**
  * DM Logs Page
  *
- * Filterable, paginated table of DM logs.
+ * Every delivery, filterable by state and account, one page at a time.
  */
 
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useState, useCallback } from "react";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import StatusBadge from "@/components/status-badge";
+import Select from "@/components/ui/select";
 import { FailureExplainer } from "@/components/ai-panels";
 import { Pager, usePageSize } from "@/components/pagination";
 
@@ -106,19 +107,29 @@ export default function LogsPage() {
     <div className="space-y-6">
       {/* Filters */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-wrap gap-2">
+        {/* Phones: one Select instead of seven chips across three rows. */}
+        <div className="flex flex-col gap-1.5 md:hidden">
+          <label htmlFor="logs-status" className="field-label">{t("Status")}</label>
+          <Select
+            id="logs-status"
+            value={statusFilter}
+            onChange={handleFilterChange}
+            options={STATUS_FILTERS.map((status) => ({ value: status, label: label(status) }))}
+            className="w-full"
+          />
+        </div>
+        <div role="group" aria-label={t("Status")} className="hidden flex-wrap gap-1.5 md:flex">
           {STATUS_FILTERS.map((status) => (
             <button
               key={status}
+              type="button"
               onClick={() => handleFilterChange(status)}
-              className={`
-                px-3 py-1.5 rounded-lg text-xs font-medium transition-all
-                ${
-                  statusFilter === status
-                    ? "bg-accent/15 text-accent border border-accent/20"
-                    : "bg-surface text-muted border border-border hover:border-border-hover hover:text-foreground"
-                }
-              `}
+              aria-pressed={statusFilter === status}
+              className={`h-8 rounded-md border px-3 text-[13px] font-medium ${
+                statusFilter === status
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border-hover bg-surface text-muted hover:border-foreground hover:text-foreground"
+              }`}
             >
               {label(status)}
             </button>
@@ -134,19 +145,57 @@ export default function LogsPage() {
       </div>
 
       {/* Table */}
-      <div className="panel rounded overflow-hidden">
-        {/* Six columns don't fit a phone; the table keeps its width and scrolls
-            horizontally inside the panel rather than crushing every cell. */}
-        <div className="overflow-x-auto">
+      <div className="panel overflow-hidden">
+        {/* Phones get a stacked list so the status stays in view; the
+            six-column table starts at xl, where it fits without scrolling. */}
+        <ul className="divide-y divide-border xl:hidden">
+          {loading &&
+            [...Array(5)].map((_, i) => (
+              <li key={i} className="px-4 py-4">
+                <div className="loading-block h-4 rounded bg-stone" />
+              </li>
+            ))}
+          {!loading && logs.length === 0 && (
+            <li className="px-4 py-14 text-center text-sm">
+              <p className="font-medium text-foreground">{t("No DMs logged yet")}</p>
+              <p className="mt-1 text-muted">{t("When someone comments a campaign's keyword, the DM sent shows up here.")}</p>
+            </li>
+          )}
+          {!loading &&
+            logs.map((log) => (
+              <li key={log.id} className="px-4 py-3.5 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    @{log.commenterName ?? log.commenterId.slice(0, 8)}
+                  </span>
+                  <StatusBadge status={log.status} />
+                </div>
+                <p className="mt-1 truncate text-muted">{log.commentText}</p>
+                <p className="mt-1 truncate text-xs text-muted">
+                  {log.automation.name} · @{log.instagramAccount.username} ·{" "}
+                  {new Date(log.createdAt).toLocaleString(locale, {
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                {log.status === "FAILED" && log.errorMessage && (
+                  <FailureExplainer logId={log.id} />
+                )}
+              </li>
+            ))}
+        </ul>
+        <div className="hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left">
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Commenter")}</th>
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Comment")}</th>
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Campaign")}</th>
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Account")}</th>
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Status")}</th>
-                <th className="px-4 py-4 text-xs font-semibold text-muted uppercase tracking-wider sm:px-6">{t("Time")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Commenter")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Comment")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Campaign")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Account")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Status")}</th>
+                <th className="px-4 py-3 text-xs font-medium text-muted sm:px-6">{t("Time")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -155,7 +204,7 @@ export default function LogsPage() {
                   {[...Array(5)].map((_, i) => (
                     <tr key={i}>
                       <td colSpan={6} className="px-4 py-4 sm:px-6">
-                        <div className="h-4 bg-surface-hover rounded" />
+                        <div className="loading-block h-4 rounded bg-stone" />
                       </td>
                     </tr>
                   ))}
@@ -163,14 +212,15 @@ export default function LogsPage() {
               )}
               {!loading && logs.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-muted sm:px-6">
-                    {t("No logs found")}
+                  <td colSpan={6} className="px-4 py-14 text-center sm:px-6">
+                    <p className="font-medium text-foreground">{t("No DMs logged yet")}</p>
+                    <p className="mt-1 text-muted">{t("When someone comments a campaign's keyword, the DM sent shows up here.")}</p>
                   </td>
                 </tr>
               )}
               {!loading &&
                 logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-surface-hover/50 transition-colors">
+                  <tr key={log.id} className="align-top hover:bg-surface-hover/60">
                     <td className="px-4 py-4 sm:px-6">
                       <span className="font-medium text-foreground">
                         @{log.commenterName ?? log.commenterId.slice(0, 8)}

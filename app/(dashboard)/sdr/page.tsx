@@ -1,5 +1,7 @@
 "use client";
+import { Switch } from "@/components/ui/checkbox";
 
+import Select from "@/components/ui/select";
 /**
  * SDR Reply
  *
@@ -84,14 +86,14 @@ type Tab = (typeof TABS)[number][0];
 
 const STATUS: Record<string, { label: StaticMessageKey; tone: string }> = {
   WAITING: { label: "Waiting for you to start", tone: "bg-accent-soft text-accent-hover" },
-  ACTIVE: { label: "In conversation", tone: "bg-note-sky text-note-sky-ink" },
+  ACTIVE: { label: "In conversation", tone: "bg-stone text-foreground" },
   QUALIFIED: { label: "Ready for the seller", tone: "bg-success/10 text-success" },
   NOT_INTERESTED: { label: "Not interested", tone: "bg-surface-hover text-muted" },
   NEEDS_HUMAN: { label: "Needs a person", tone: "bg-warning/10 text-warning" },
   PAUSED: { label: "Taken over by a person", tone: "bg-surface-hover text-muted" },
 };
 
-const field = "w-full border border-border bg-surface px-3 py-2 text-sm";
+const field = "ui-field w-full px-3 py-2 text-sm";
 
 function blankAgent(accountId: string, questions: string[]): Agent {
   return {
@@ -168,17 +170,13 @@ function AiPen({
         title={t("Write with AI")}
         className={`ai-pen grid h-9 w-9 place-items-center rounded-lg ${open ? "is-open" : ""}`}
       >
-        {/* A pen with a star: the AI writes it. */}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
-          <g transform="translate(-1 1.2)">
-            <path d="M3.5 20.5l.9-3.6L13.6 7.7a1.9 1.9 0 0 1 2.7 2.7L7.1 19.6l-3.6.9Z" />
-            <path d="M12.2 9.1l2.7 2.7" />
-          </g>
-          <path className="ai-pen-star" d="M19 .6l1.15 3.25L23.4 5l-3.25 1.15L19 9.4l-1.15-3.25L14.6 5l3.25-1.15Z" fill="currentColor" stroke="none" />
+          <path d="M3.5 20.5l.9-3.6L14.6 6.7a2.1 2.1 0 0 1 3 3L7.4 19.6l-3.9.9Z" />
+          <path d="M13 8.3l2.9 2.9" />
         </svg>
       </button>
       {open && (
-        <span className="rise absolute right-0 top-full z-10 mt-1.5 block w-72 max-w-[80vw] rounded-xl border border-border bg-surface p-3 text-left font-normal shadow-[0_12px_32px_rgba(28,27,26,0.12)]">
+        <span className="rise absolute right-0 top-full z-10 mt-1.5 block w-72 max-w-[80vw] rounded-[10px] border border-border-hover bg-surface p-3 text-left font-normal shadow-[var(--shadow-float)]">
           <input
             autoFocus
             value={brief}
@@ -192,14 +190,14 @@ function AiPen({
               if (event.key === "Escape") setOpen(false);
             }}
             placeholder={t("Example: used car dealership, casual tone")}
-            className="mt-2 w-full border border-border bg-surface px-2.5 py-1.5 text-sm"
+            className="ui-field mt-2 w-full px-2.5 py-1.5 text-sm"
           />
           {error && <span className="mt-2 block text-xs text-error">{error}</span>}
           <button
             type="button"
             onClick={write}
             disabled={busy}
-            className="mt-2 w-full rounded-lg bg-ai px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            className="btn btn-primary mt-2 h-8 w-full text-xs"
           >
             {busy ? t("Writing...") : t("Write with AI")}
           </button>
@@ -248,7 +246,7 @@ function OptionsInput({
         }}
         placeholder={t("Buttons, comma-separated (optional)")}
         aria-label={t("Buttons, comma-separated (optional)")}
-        className="w-full border border-dashed border-border bg-transparent px-3 py-1.5 text-xs"
+        className="w-full rounded-lg border border-dashed border-border-hover bg-transparent px-3 py-1.5 text-xs"
       />
       {tooLong.length > 0 && (
         <p className="mt-1 text-xs text-warning">{t("Instagram cuts buttons at 20 characters: {list}", { list: tooLong.join(", ") })}</p>
@@ -265,7 +263,7 @@ function Bubble({ role, children, faded }: { role: "LEAD" | "SDR"; children: Rea
   return (
     <div className={`flex ${role === "SDR" ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-5 ${
+        className={`max-w-[85%] whitespace-pre-wrap rounded-[10px] px-3.5 py-2 text-sm leading-5 ${
           role === "SDR" ? "rounded-br-md bg-foreground text-background" : "rounded-bl-md bg-surface-hover text-foreground"
         } ${faded ? "opacity-60" : ""}`}
       >
@@ -420,7 +418,7 @@ export default function SdrPage() {
   return (
     <div className="rise space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div role="tablist" className="flex gap-1 rounded-xl bg-surface-hover p-1">
+        <div role="tablist" className="flex gap-1 rounded-[10px] bg-surface-hover p-1">
           {TABS.map(([id, label]) => (
             <button
               key={id}
@@ -476,60 +474,33 @@ export default function SdrPage() {
           {/* Guidelines */}
           <section className={`panel space-y-5 p-5 sm:p-6 ${tab === "general" ? "" : "hidden"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold tracking-tight">{t("Guidelines")}</h2>
-              <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm">
-                <span className={agent.enabled ? "font-medium text-success" : "text-muted"}>
+              <h2 className="panel-title">{t("Guidelines")}</h2>
+              <div className="inline-flex items-center gap-2.5 text-sm">
+                <span aria-hidden className={agent.enabled ? "font-medium text-foreground" : "text-muted"}>
                   {agent.enabled ? t("SDR switched on") : t("SDR switched off")}
                 </span>
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  checked={agent.enabled}
-                  disabled={!canManage}
-                  onChange={(event) => edit({ enabled: event.target.checked })}
-                />
-                <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-              </label>
+                <Switch aria-label={t("SDR Reply")} checked={agent.enabled} disabled={!canManage} onChange={(value) => edit({ enabled: value })} />
+              </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-[10px] border border-border px-4 py-3">
               <div>
                 <p className="text-sm font-semibold">{t("Proactive mode")}</p>
                 <p className="mt-0.5 text-xs text-muted">{t("Follows up, reminds and answers comments by itself.")}</p>
               </div>
-              <label className="inline-flex shrink-0 cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  aria-label={t("Proactive mode")}
-                  checked={agent.proactive}
-                  disabled={!canManage}
-                  onChange={(event) => edit({ proactive: event.target.checked })}
-                />
-                <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-              </label>
+              <Switch aria-label={t("Proactive mode")} checked={agent.proactive} disabled={!canManage} onChange={(value) => edit({ proactive: value })} />
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-[10px] border border-border px-4 py-3">
               <div>
                 <p className="text-sm font-semibold">{t("Ask for WhatsApp")}</p>
                 <p className="mt-0.5 text-xs text-muted">{t("Before handing over, asks for the lead's number to send to the seller and the CRM.")}</p>
               </div>
-              <label className="inline-flex shrink-0 cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  aria-label={t("Ask for WhatsApp")}
-                  checked={agent.askPhone}
-                  disabled={!canManage}
-                  onChange={(event) => edit({ askPhone: event.target.checked })}
-                />
-                <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ai peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-              </label>
+              <Switch aria-label={t("Ask for WhatsApp")} checked={agent.askPhone} disabled={!canManage} onChange={(value) => edit({ askPhone: value })} />
             </div>
 
             <div className="block">
-              <span className="flex items-center justify-between gap-2 text-sm font-medium">
+              <span className="field-label flex items-center justify-between gap-2">
                 {t("About the business")}
               </span>
               <div className="mt-2 flex items-start gap-2">
@@ -548,7 +519,7 @@ export default function SdrPage() {
             </div>
 
             <div className="block">
-              <span className="flex items-center justify-between gap-2 text-sm font-medium">
+              <span className="field-label flex items-center justify-between gap-2">
                 {t("How it should behave")}
               </span>
               <span className="mt-0.5 block text-xs text-muted">
@@ -570,8 +541,8 @@ export default function SdrPage() {
             </div>
 
             <div className="block">
-              <span className="flex items-center justify-between gap-2 text-sm font-medium">
-                {t("Skill: how it conducts the conversation")}
+              <span className="field-label flex items-center justify-between gap-2">
+                {t("How it leads the conversation")}
               </span>
               <div className="mt-2 flex items-start gap-2">
                 <textarea
@@ -580,7 +551,7 @@ export default function SdrPage() {
                 value={agent.skill || data.defaultSkill}
                 disabled={!canManage}
                 onChange={(event) => edit({ skill: event.target.value })}
-                aria-label={t("Skill: how it conducts the conversation")}
+                aria-label={t("How it leads the conversation")}
                 className={field}
               />
                 {canManage && <AiPen field="skill" current={agent.skill || data.defaultSkill} businessContext={agent.businessContext} onText={(text) => edit({ skill: text })} />}
@@ -593,7 +564,7 @@ export default function SdrPage() {
             </div>
 
             <div>
-              <span className="flex items-center justify-between gap-2 text-sm font-medium">
+              <span className="field-label flex items-center justify-between gap-2">
                 {t("Questions to qualify the lead")}
                 {canManage && (
                   <AiPen
@@ -618,7 +589,7 @@ export default function SdrPage() {
                 {agent.questions.map((question, index) => (
                   <div key={index} className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="figure grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-hover">
+                    <span className="figure grid h-6 w-6 shrink-0 place-items-center rounded-md bg-stone text-xs font-semibold text-foreground">
                       {index + 1}
                     </span>
                     <input
@@ -671,7 +642,7 @@ export default function SdrPage() {
 
             <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
               <div className="block">
-                <span className="flex items-center justify-between gap-2 text-sm font-medium">
+                <span className="field-label flex items-center justify-between gap-2">
                   {t("Message when the lead is ready")}
                 </span>
                 <div className="mt-2 flex items-start gap-2">
@@ -688,7 +659,7 @@ export default function SdrPage() {
               </div>
               </div>
               <label className="block">
-                <span className="text-sm font-medium">{t("Replies per lead, at most")}</span>
+                <span className="field-label">{t("Replies per lead, at most")}</span>
                 <input
                   type="number"
                   min={1}
@@ -707,7 +678,7 @@ export default function SdrPage() {
                   type="button"
                   onClick={save}
                   disabled={saving}
-                  className="bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {saving ? t("Saving...") : t("Save SDR")}
                 </button>
@@ -721,7 +692,7 @@ export default function SdrPage() {
           {/* Try it */}
           <section className="panel flex flex-col p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold tracking-tight">{t("Try it")}</h2>
+              <h2 className="panel-title">{t("Try it")}</h2>
               {chat.length > 0 && (
                 <button
                   type="button"
@@ -740,22 +711,21 @@ export default function SdrPage() {
             {topics.length > 0 && (
               <label className="mt-3 flex items-center gap-2 text-xs text-muted">
                 {t("Product or topic")}
-                <select
-                  value={chatTopic}
-                  onChange={(event) => setChatTopic(Number(event.target.value))}
-                  className="border border-border bg-surface px-2 py-1 text-xs text-foreground"
-                >
-                  <option value={0}>{t("The SDR finds it")}</option>
-                  {topics.map((topic, index) => (
-                    <option key={topic.id} value={index + 1}>
-                      {topic.name}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  size="sm"
+                  aria-label={t("Product or topic")}
+                  value={String(chatTopic)}
+                  onChange={(next) => setChatTopic(Number(next))}
+                  options={[
+                    { value: "0", label: t("The SDR finds it") },
+                    ...topics.map((topic, index) => ({ value: String(index + 1), label: topic.name })),
+                  ]}
+                  className="min-w-40"
+                />
               </label>
             )}
 
-            <div className="mt-4 min-h-56 flex-1 space-y-2.5 rounded-xl bg-background p-3.5">
+            <div className="mt-4 min-h-56 flex-1 space-y-2.5 rounded-[10px] bg-background p-3.5">
               {chat.length === 0 && (
                 <p className="py-14 text-center text-sm text-muted">{t("Say hi to start the conversation.")}</p>
               )}
@@ -787,8 +757,8 @@ export default function SdrPage() {
             </div>
 
             {chatTurn && (
-              <div className="mt-3 rounded-xl border border-border p-3.5 text-xs">
-                <span className={`inline-flex rounded-full px-2.5 py-1 font-semibold ${STATUS[chatTurn.status]?.tone ?? ""}`}>
+              <div className="mt-3 rounded-[10px] border border-border p-3.5 text-xs">
+                <span className={`tag ${STATUS[chatTurn.status]?.tone ?? ""}`}>
                   {t(STATUS[chatTurn.status]?.label ?? "In conversation")}
                 </span>
                 <p className="mt-2 leading-5 text-muted">{chatTurn.summary}</p>
@@ -796,7 +766,7 @@ export default function SdrPage() {
                   <ul className="mt-2 space-y-1">
                     {chatTurn.answers.map((answer, index) => (
                       <li key={index} className="flex gap-2">
-                        <span className="text-success">✓</span>
+                        <svg viewBox="0 0 16 16" aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>
                         <span>
                           <span className="text-muted">{answer.question}</span> {answer.answer}
                         </span>

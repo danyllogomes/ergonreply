@@ -1,6 +1,7 @@
 "use client";
 
 'use client';
+import Select from "@/components/ui/select";
 
 import { useI18n } from "@/lib/i18n/provider";
 import { useCallback, useEffect, useState } from 'react';
@@ -51,7 +52,7 @@ export function ZernioConnection({ canManage }: { canManage: boolean }) {
   }
 
   return (
-    <section className="zernio-sponsor rounded-xl border p-5 sm:p-6" aria-labelledby="zernio-heading">
+    <section className="zernio-sponsor rounded-[10px] border p-5 sm:p-6" aria-labelledby="zernio-heading">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><h2 id="zernio-heading" className="text-base font-semibold">{t("Easier Instagram setup")}</h2><p className="mt-1 text-sm">{t("Optional connection provider")}</p></div>
         <a href={zernioLink({ placement: 'settings-logo' })} target="_blank" rel="noopener noreferrer" aria-label={t("Zernio, Tessera sponsor")}><Image src="/brand/zernio-primary.svg" alt="Zernio" width={106} height={32} className="h-auto" /></a>
@@ -64,14 +65,14 @@ export function ZernioConnection({ canManage }: { canManage: boolean }) {
           <label className="block text-sm font-medium" htmlFor="zernio-api-key">{t("Zernio API key")}</label>
           <input id="zernio-api-key" type="password" autoComplete="off" value={apiKey} onChange={e => setApiKey(e.target.value)} required className="w-full rounded-lg border border-zernio-border bg-white px-3 py-2 text-sm" />
           <p className="text-xs leading-5">{t("Use an unrestricted, read-write key with Inbox access. Tessera registers a webhook for this workspace. The key is encrypted and never shown again.")}</p>
-          <button disabled={busy || !apiKey} className="zernio-action rounded-xl px-4 py-3 text-sm font-medium disabled:opacity-50">{busy ? t("Saving…") : t("Save API key")}</button>
+          <button disabled={busy || !apiKey} className="zernio-action rounded-[10px] px-4 py-3 text-sm font-medium disabled:opacity-50">{busy ? t("Saving…") : t("Save API key")}</button>
         </form> : <div className="mt-5 space-y-4">
           <p className="text-sm">{t("API key saved securely.")}</p>
           <form className="space-y-3" onSubmit={e => { e.preventDefault(); void act({ method: 'PUT', body: { profileId } }); }}>
             <label htmlFor="zernio-profile" className="block text-sm font-medium">{t("Zernio profile")}</label>
-            <select id="zernio-profile" value={profileId} onChange={e => setProfileId(e.target.value)} required className="w-full rounded-lg border border-zernio-border bg-white px-3 py-2 text-sm"><option value="">{t("Select a profile")}</option>{data.profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <Select id="zernio-profile" name="zernio-profile" required value={profileId} onChange={setProfileId} placeholder={t("Select a profile")} options={data.profiles.map(p => ({ value: p.id, label: p.name }))} className="w-full" />
             {!data.profiles.length && <p className="text-sm">{t("Create a profile in Zernio, then refresh this page.")}</p>}
-            <button disabled={busy || !profileId} className="zernio-action rounded-xl px-4 py-3 text-sm font-medium disabled:opacity-50">{busy ? t("Configuring…") : data.webhookReady && profileId === data.profileId ? t("Repair webhook connection") : t("Save profile and configure webhook")}</button>
+            <button disabled={busy || !profileId} className="zernio-action rounded-[10px] px-4 py-3 text-sm font-medium disabled:opacity-50">{busy ? t("Configuring…") : data.webhookReady && profileId === data.profileId ? t("Repair webhook connection") : t("Save profile and configure webhook")}</button>
           </form>
           {data.webhookReady && <div className="space-y-3 border-t border-zernio-border pt-4">
             <p className="text-sm">{t("Webhook configured. Choose an Instagram account for Tessera:")}</p>

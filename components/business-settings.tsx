@@ -1,10 +1,18 @@
 "use client";
+import { Switch } from "@/components/ui/checkbox";
 
+import Select from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StaticMessageKey } from "@/lib/i18n";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
-import { copyText, inputClass, money, primaryButtonClass, quietButtonClass } from "@/components/results-ui";
+import { copyText, money } from "@/components/results-ui";
+
+// The app's field and button look (globals.css, .app-theme). results-ui keeps
+// its own strings for the public results pages.
+const inputClass = "ui-field h-10 px-3 text-sm disabled:opacity-60";
+const primaryButtonClass = "btn btn-primary";
+const quietButtonClass = "btn btn-secondary h-8 px-3 text-xs";
 
 interface BusinessView {
   averageTicket: number | null;
@@ -106,7 +114,7 @@ export function BusinessSettings({ instagramAccounts, canManage }: { instagramAc
   }
 
   if (instagramAccounts.length === 0) {
-    return <section className="panel rounded p-6 text-sm text-muted">{t("Connect an Instagram account first.")}</section>;
+    return <section className="panel p-6 text-sm text-muted">{t("Connect an Instagram account first.")}</section>;
   }
 
   const ticket = asNumber(form.averageTicket);
@@ -115,10 +123,10 @@ export function BusinessSettings({ instagramAccounts, canManage }: { instagramAc
 
   return (
     <>
-      <section className="panel rounded p-4 sm:p-6">
+      <section className="panel p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold">{t("Business numbers")}</h2>
+            <h2 className="panel-title">{t("Business numbers")}</h2>
             <p className="mt-1 text-sm text-muted">
               {t("With the ticket and the margin, Tessera knows how much a client can cost in ads and judges each ad by it.")}
             </p>
@@ -146,11 +154,12 @@ export function BusinessSettings({ instagramAccounts, canManage }: { instagramAc
               </label>
               <label className="grid gap-1 text-xs font-medium text-muted">
                 {t("Currency")}
-                <select className={inputClass} value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
-                  {["BRL", "USD", "EUR", "ARS", "MXN", "CLP", "COP", "PEN"].map((code) => (
-                    <option key={code}>{code}</option>
-                  ))}
-                </select>
+                <Select
+                  aria-label={t("Currency")}
+                  value={form.currency}
+                  onChange={(currency) => setForm({ ...form, currency })}
+                  options={["BRL", "USD", "EUR", "ARS", "MXN", "CLP", "COP", "PEN"].map((code) => ({ value: code, label: code }))}
+                />
               </label>
             </div>
             <p className="mt-3 text-sm">
@@ -177,7 +186,7 @@ export function BusinessSettings({ instagramAccounts, canManage }: { instagramAc
                 <div key={id} className="grid gap-1">
                   <span className="text-xs font-medium text-muted">{label}</span>
                   <div className="flex min-w-0 items-center gap-2">
-                    <code className="min-w-0 flex-1 truncate rounded border border-border bg-surface-hover px-3 py-2 text-xs">{url}</code>
+                    <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-stone/60 px-3 py-2 text-xs">{url}</code>
                     <button type="button" className={quietButtonClass} onClick={() => void copy(url, id)}>
                       {copied === id ? t("Copied") : t("Copy")}
                     </button>
@@ -198,24 +207,19 @@ export function BusinessSettings({ instagramAccounts, canManage }: { instagramAc
       </section>
 
       {view && canManage && (
-        <section className="panel rounded p-4 sm:p-6">
+        <section className="panel p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold">{t("Send results to Meta")}</h2>
+              <h2 className="panel-title">{t("Send results to Meta")}</h2>
               <p className="mt-1 text-sm text-muted">
                 {t("Tells Meta which Direct conversations became a qualified lead or a sale (Conversions API), so the ads are measured by them.")}
               </p>
             </div>
-            <label className="inline-flex shrink-0 cursor-pointer items-center">
-              <input
-                type="checkbox"
-                className="peer sr-only"
-                aria-label={t("Send results to Meta")}
-                checked={conversions.enabled}
-                onChange={(event) => setConversions({ ...conversions, enabled: event.target.checked })}
-              />
-              <span className="relative h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-            </label>
+            <Switch
+              aria-label={t("Send results to Meta")}
+              checked={conversions.enabled}
+              onChange={(enabled) => setConversions({ ...conversions, enabled })}
+            />
           </div>
           <div className="mt-5 grid gap-3">
             <label className="grid gap-1 text-xs font-medium text-muted">

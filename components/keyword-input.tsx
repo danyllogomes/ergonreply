@@ -44,7 +44,7 @@ export default function KeywordInput({ keywords, onChange, max = 10 }: KeywordIn
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2 p-3 rounded bg-surface border border-border min-h-[48px]">
+      <div className="ui-field flex min-h-[48px] flex-wrap gap-2 p-2.5 focus-within:border-accent">
         {keywords.map((keyword) => (
           <span
             key={keyword}

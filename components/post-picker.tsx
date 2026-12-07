@@ -106,7 +106,7 @@ export default function PostPicker({
     return (
       <div className="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-6 gap-2">
         {[...Array(8)].map((_, i) => (
-          <div key={i} className="aspect-square rounded bg-surface" />
+          <div key={i} className="loading-block aspect-square rounded-md bg-stone" />
         ))}
       </div>
     );
@@ -152,7 +152,7 @@ export default function PostPicker({
             setShown(PAGE_SIZE);
           }}
           placeholder={t("Search your posts by caption…")}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none"
+          className="ui-field w-full px-3 py-2 text-sm"
         />
         <span className="shrink-0 text-xs text-muted">{posts.length}</span>
       </div>
@@ -192,7 +192,7 @@ export default function PostPicker({
             aria-pressed={isSelected}
             title={isUsed && usedByName ? t("Already used by \"{name}\"", { name: usedByName }) : undefined}
             className={`
-              relative aspect-square rounded overflow-hidden border-2
+              relative aspect-square rounded-md overflow-hidden border-2
               ${
                 isSelected
                   ? "border-accent"
@@ -211,7 +211,7 @@ export default function PostPicker({
                 className={`w-full h-full object-cover ${isUsed ? "opacity-75" : ""}`}
               />
             ) : (
-              <div className="w-full h-full bg-surface flex items-center justify-center">
+              <div className="w-full h-full bg-stone flex items-center justify-center">
                 <span className="text-xs text-muted">{t("No image")}</span>
               </div>
             )}
@@ -230,7 +230,7 @@ export default function PostPicker({
               />
             )}
             {isSelected && (
-              <span className="absolute bottom-0 inset-x-0 bg-accent text-white text-xs py-1">
+              <span className="absolute bottom-0 inset-x-0 bg-accent text-white text-xs font-medium py-1">
                 {t("Selected")}
               </span>
             )}
@@ -242,7 +242,7 @@ export default function PostPicker({
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE_SIZE)}
-              className="w-full rounded-lg border border-border py-2 text-sm text-muted hover:text-foreground"
+              className="btn btn-secondary w-full"
             >
               {t("Show")} {Math.min(PAGE_SIZE, remaining)} {t("more")}
             </button>
