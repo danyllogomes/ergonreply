@@ -3,7 +3,9 @@ import ptBRCatalog from "./pt-BR.json";
 import ruCatalog from "./ru.json";
 import zhTW from "./zh-TW.json";
 
-export const LOCALE_COOKIE = "ergonreply-locale";
+export const LOCALE_COOKIE = "tessera-locale";
+/** The name the cookie had before; still read so nobody loses their choice. */
+export const LEGACY_LOCALE_COOKIE = "ergonreply-locale";
 export type Locale = "en" | "zh-TW" | "pt-BR" | "ru" | "es";
 export type MessageKey = keyof typeof zhTW;
 

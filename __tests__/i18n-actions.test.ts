@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
+const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), delete: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 
 import { setLocale } from "../lib/i18n/actions";
 import { getI18n } from "../lib/i18n/server";
-import { LOCALE_COOKIE } from "../lib/i18n";
+import { LEGACY_LOCALE_COOKIE, LOCALE_COOKIE } from "../lib/i18n";
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.unstubAllEnvs());
@@ -17,6 +17,12 @@ describe("language preference", () => {
     expect(store.get).toHaveBeenCalledWith(LOCALE_COOKIE);
     expect(locale).toBe("zh-TW");
     expect(t("Settings")).toBe("設定");
+  });
+
+  it("still reads the language saved under the cookie's old name", async () => {
+    store.get.mockImplementation((name: string) => (name === LEGACY_LOCALE_COOKIE ? { value: "pt-BR" } : undefined));
+    const { locale } = await getI18n();
+    expect(locale).toBe("pt-BR");
   });
 
   it("renders Brazilian Portuguese from the saved cookie", async () => {

@@ -1,6 +1,6 @@
 # Setup
 
-Get ErgonReply running end to end: choose your Instagram connection, deploy the web app and worker, configure the databases, and test a campaign. ErgonReply is self-hosted with either provider.
+Get Tessera running end to end: choose your Instagram connection, deploy the web app and worker, configure the databases, and test a campaign. Tessera is self-hosted with either provider.
 
 If you use a coding assistant, start with [Set it up with an AI assistant](#set-it-up-with-an-ai-assistant). Its first decision is your provider, before any Meta app secrets.
 
@@ -8,16 +8,16 @@ If you use a coding assistant, start with [Set it up with an AI assistant](#set-
 
 | Connection | What you configure | Costs |
 | --- | --- | --- |
-| **[Zernio](zernio.md), recommended for simpler connection setup** | A Zernio API key in Settings, a profile, and an Instagram account. ErgonReply registers the webhook. No own Meta app or Meta secrets required. | Optional paid provider, plus your hosting. Zernio sponsors ErgonReply. |
+| **[Zernio](zernio.md), recommended for simpler connection setup** | A Zernio API key in Settings, a profile, and an Instagram account. Tessera registers the webhook. No own Meta app or Meta secrets required. | Optional paid provider, plus your hosting. Zernio sponsors Tessera. |
 | **[Your own Meta app](#the-meta-app)** | Your Meta app, Instagram Login or Unified login, app secrets, webhook, and App Review where required. | Your hosting and any other services you use. No Zernio subscription. |
 
 Both use the official Instagram API and remain subject to Instagram’s policies, account requirements, permissions, rate limits, and messaging windows. Both need PostgreSQL, Redis, email delivery, and a running worker. Existing connections are not migrated automatically.
 
-Learn about the optional sponsor at [Zernio](https://zernio.com/?utm_source=ergonreply&utm_medium=sponsorship&utm_campaign=ergonreply-integration&utm_content=setup-provider). Check the [provider guide and feature limits](zernio.md) before choosing.
+Learn about the optional sponsor at [Zernio](https://zernio.com/?utm_source=tessera&utm_medium=sponsorship&utm_campaign=tessera-integration&utm_content=setup-provider). Check the [provider guide and feature limits](zernio.md) before choosing.
 
 ## How it is built
 
-ErgonReply is two processes and two datastores.
+Tessera is two processes and two datastores.
 
 - Web app and API: Next.js. Serves the dashboard, the OAuth callback, and the incoming webhook. Runs well on Vercel.
 - Worker: a long-running Node process (`npm run worker`) that consumes the send queue and runs the polling reconciler. It cannot run on Vercel, because serverless functions are short-lived and a queue consumer has to stay up. Railway, Render, Fly, or any always-on box works.
@@ -89,7 +89,7 @@ DATABASE_URL="postgresql://...proxy.rlwy.net.../railway" npm run db:migrate
 
 Note on crons: Vercel's free plan allows each cron to run at most once per day. The repo's crons are set to daily for that reason. The comment polling reconciler does not use a Vercel cron; it runs inside the Railway worker on its own interval, so the free plan is not a constraint there.
 
-Optional custom domain: if you want `ergonreply.yoursite.com` instead of the Vercel URL, add it in Vercel under Domains and make it primary. Then update `NEXTAUTH_URL` and the two Meta URLs (Step 7 and Step 8 below) to the new domain, and update the worker's `NEXTAUTH_URL` too, or tracked links in DMs will point at the old domain.
+Optional custom domain: if you want `tessera.yoursite.com` instead of the Vercel URL, add it in Vercel under Domains and make it primary. Then update `NEXTAUTH_URL` and the two Meta URLs (Step 7 and Step 8 below) to the new domain, and update the worker's `NEXTAUTH_URL` too, or tracked links in DMs will point at the old domain.
 
 ## Environment variables
 
@@ -140,7 +140,7 @@ Separately from pacing, the worker treats three "thread owner has archived or de
 
 ## Connect through Zernio
 
-After deployment, sign in as a workspace owner or admin and follow [docs/zernio.md](zernio.md). Save an unrestricted read/write API key with Inbox access, select your existing Zernio profile, then import an Instagram account or connect a new one through Zernio. ErgonReply creates its webhook automatically.
+After deployment, sign in as a workspace owner or admin and follow [docs/zernio.md](zernio.md). Save an unrestricted read/write API key with Inbox access, select your existing Zernio profile, then import an Instagram account or connect a new one through Zernio. Tessera creates its webhook automatically.
 
 You can skip the entire Meta app section below and continue at [Test it end to end](#test-it-end-to-end). No `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `FACEBOOK_APP_SECRET`, or `WEBHOOK_VERIFY_TOKEN` is needed for this path.
 
@@ -178,7 +178,7 @@ There are two app secrets and two app IDs, which is confusing. Here is what maps
 
 The Instagram app ID is not the same number as the Facebook App ID shown on the Basic settings page. Use the one under the Instagram product.
 
-ErgonReply verifies webhook signatures against both `FACEBOOK_APP_SECRET` and `INSTAGRAM_APP_SECRET`, so you do not have to guess which one Meta signs with. Set both.
+Tessera verifies webhook signatures against both `FACEBOOK_APP_SECRET` and `INSTAGRAM_APP_SECRET`, so you do not have to guess which one Meta signs with. Set both.
 
 ### Step 6: Add your Instagram account as a tester, and accept the invite
 
@@ -207,7 +207,7 @@ https://your-app.vercel.app/api/instagram/callback
 
 No trailing slash. If this is missing or wrong, connecting an account fails with a redirect_uri mismatch. You can register more than one, which is useful if you change domains later; keep the old and new both listed.
 
-You do not need the "Embed URL" that Meta shows here. ErgonReply builds its own login URL. Users connect by opening your app, going to Settings, and clicking Connect Instagram.
+You do not need the "Embed URL" that Meta shows here. Tessera builds its own login URL. Users connect by opening your app, going to Settings, and clicking Connect Instagram.
 
 ### Step 8: Configure the webhook
 
@@ -228,7 +228,7 @@ If your primary domain ever changes, update this callback URL to the new domain.
 
 Real comment webhooks are only delivered when the app is in Live state. In Development mode, only the console Test button delivers events. This is the single most common reason for "I set everything up and nothing happens."
 
-Go to the Publish item in the left sidebar. Set the privacy policy, terms of service, and data deletion URLs first, or it will not let you publish. ErgonReply ships these pages, on your Vercel domain:
+Go to the Publish item in the left sidebar. Set the privacy policy, terms of service, and data deletion URLs first, or it will not let you publish. Tessera ships these pages, on your Vercel domain:
 
 ```
 https://your-app.vercel.app/privacy
@@ -240,11 +240,11 @@ Then publish. Depending on your access level, Meta may let you go live for your 
 
 ### Apps that only offer Unified login
 
-Unified login connects the Instagram account through a Meta login configuration instead of Instagram Login. The client can log in with Instagram or with Facebook, and no Facebook Page is needed. The token belongs to the client's business portfolio, and ErgonReply calls `graph.facebook.com` with it instead of `graph.instagram.com`.
+Unified login connects the Instagram account through a Meta login configuration instead of Instagram Login. The client can log in with Instagram or with Facebook, and no Facebook Page is needed. The token belongs to the client's business portfolio, and Tessera calls `graph.facebook.com` with it instead of `graph.instagram.com`.
 
 Accounts connected earlier through Instagram Login keep working. Each account records the login it was connected through, so they keep using `graph.instagram.com` and their 60-day token refresh after you turn Unified login on. Setting the variables below changes only how new connections log in.
 
-1. **Create a login configuration.** In the use case, open API setup with Unified login, then Configure your app, then Create new configuration. Keep `instagram_basic`, `instagram_manage_messages` and `instagram_manage_comments`, and add `instagram_manage_insights` for the analytics pages. ErgonReply does not use the ads permissions or an ad account.
+1. **Create a login configuration.** In the use case, open API setup with Unified login, then Configure your app, then Create new configuration. Keep `instagram_basic`, `instagram_manage_messages` and `instagram_manage_comments`, and add `instagram_manage_insights` for the analytics pages. Tessera does not use the ads permissions or an ad account.
 2. **Add `business_management` to the same configuration.** The Unified login permission editor does not offer it. Add the Facebook Login for Business product to the app, open its Configurations, click Edit on the same configuration (keep the same configuration ID), and add `business_management` in the permissions step. Without it the login succeeds but the token cannot see any Instagram account: connecting fails with "No Instagram account is assigned to this login", and direct Graph calls fail with `code=100 sub=33`.
 3. **Register the redirect.** In the configuration's Redirect URL field, enter `https://your-app.vercel.app/api/instagram/callback` and save.
 4. **Set the environment variables** on Vercel and the worker:
@@ -256,10 +256,10 @@ Accounts connected earlier through Instagram Login keep working. Each account re
    | `FACEBOOK_APP_SECRET` | App settings, Basic, App secret. It also verifies the webhook signatures. |
 
    `INSTAGRAM_APP_ID` and `INSTAGRAM_APP_SECRET` are not used for Unified login. Keep them if this deployment also has accounts connected through Instagram Login.
-5. **Configure the webhook** on the API setup with Unified login tab. Use the same callback URL, verify token and fields as Step 8 (`comments` and `messages`). ErgonReply subscribes each account it connects.
+5. **Configure the webhook** on the API setup with Unified login tab. Use the same callback URL, verify token and fields as Step 8 (`comments` and `messages`). Tessera subscribes each account it connects.
 6. **Add testers.** Until App Review, only accounts with a role on the app can connect. Invite your Instagram account from Generate access tokens, Add account, and accept the invite in Instagram as in Step 6.
 
-When someone clicks Connect Instagram, they choose their business portfolio and Instagram accounts in Meta's dialog. One login can grant several accounts, and ErgonReply connects each one the workspace is allowed to add. The configuration decides when the token expires, and Settings shows that date. ErgonReply cannot refresh a Unified login token, so connect the account again before that date. A token that never expires shows "not available".
+When someone clicks Connect Instagram, they choose their business portfolio and Instagram accounts in Meta's dialog. One login can grant several accounts, and Tessera connects each one the workspace is allowed to add. The configuration decides when the token expires, and Settings shows that date. Tessera cannot refresh a Unified login token, so connect the account again before that date. A token that never expires shows "not available".
 
 To connect clients without a role on your app, the app needs Advanced Access to every permission in the configuration, `business_management` included, through App Review. One report in issue #104: on an app whose `public_profile` had only Standard Access, the consent screen listed `business_management` but the token silently left it out.
 
@@ -283,7 +283,7 @@ Unsupported request - method type: get  [code=100, type=IGApiException]
 
 The fix for your own accounts is the same two-part dance as Step 6, once per account: invite the Instagram username under App roles, Roles, Instagram testers, then accept the invite inside Instagram under Edit profile, Apps and websites, Tester invites. For accounts you do not control, you need App Review — see [META_APP_REVIEW.md](../META_APP_REVIEW.md).
 
-### Migrating from ManyChat or another DM tool: give ErgonReply control of conversations
+### Migrating from ManyChat or another DM tool: give Tessera control of conversations
 
 Do this whenever the Instagram account was ever connected to ManyChat or another comment-to-DM tool, even if you have cancelled it. Skip it and comments look fine, but every DM button tap fails.
 
@@ -298,22 +298,22 @@ Instagram lets any connected app send the one private reply to a comment, which 
 Fix it in Meta Business Suite, under Settings, Integrations, Conversation routing:
 
 1. Select the Instagram account and open the Partner apps tab. It lists every app connected to the account's messages. Remove any old DM tool from inside that tool, for example ManyChat's Settings, Instagram, Disconnect channel. These apps often do not appear under Instagram's Apps and websites or Facebook's Business integrations, so Partner apps is the place to check.
-2. Click Manage next to your ErgonReply app and switch on both Access all conversations and Take control of conversations, then save.
+2. Click Manage next to your Tessera app and switch on both Access all conversations and Take control of conversations, then save.
 
 Tap the button again on a fresh comment. The follow-up DM should now send.
 
 ### The account ID trap (informational)
 
-You do not have to do anything here; ErgonReply handles it. It is worth understanding because it is invisible when it goes wrong.
+You do not have to do anything here; Tessera handles it. It is worth understanding because it is invisible when it goes wrong.
 
-Meta's `/me` returns two IDs. The `id` field is app-scoped. The `user_id` field is the Instagram professional account ID. Webhooks put `user_id` in `entry.id`, and the messaging API keys off `user_id` too. ErgonReply stores `user_id`, so a fresh connection matches correctly. If you upgraded from a very old build and an account was stored with the wrong ID, disconnect and reconnect it once.
+Meta's `/me` returns two IDs. The `id` field is app-scoped. The `user_id` field is the Instagram professional account ID. Webhooks put `user_id` in `entry.id`, and the messaging API keys off `user_id` too. Tessera stores `user_id`, so a fresh connection matches correctly. If you upgraded from a very old build and an account was stored with the wrong ID, disconnect and reconnect it once.
 
 ## Test it end to end
 
 1. Connect the account in Settings. For Zernio, complete the [provider setup](zernio.md). For direct Meta, make sure the account has accepted its tester invite (Step 6) and the app is published (Step 9).
-2. Confirm the account appears in ErgonReply and `/api/health` reports a healthy worker.
+2. Confirm the account appears in Tessera and `/api/health` reports a healthy worker.
 3. Create a campaign on one of your posts with a keyword like `TEST`.
-4. From a different Instagram account, comment `TEST` on that post. It must be a different account, because ErgonReply ignores your own comments on purpose.
+4. From a different Instagram account, comment `TEST` on that post. It must be a different account, because Tessera ignores your own comments on purpose.
 5. Watch for the DM. If nothing arrives, check the DM Logs page and `/api/health`.
 
 Hit `/api/health` any time. It reports the database, Redis, queue, and worker heartbeat. If `worker.healthy` is false, the worker is not running or cannot reach Redis, and no DM will send even though webhooks are being received.
@@ -336,10 +336,10 @@ Or install them natively (macOS):
 brew install postgresql@16 redis
 brew services start postgresql@16
 brew services start redis
-createdb ergonreply
+createdb tessera
 ```
 
-Then set `DATABASE_URL` to match your local user, for example `postgresql://YOUR_USER@localhost:5432/ergonreply`.
+Then set `DATABASE_URL` to match your local user, for example `postgresql://YOUR_USER@localhost:5432/tessera`.
 
 Run the two processes in separate terminals:
 
@@ -356,7 +356,7 @@ ngrok http 3000
 
 ### Run the whole stack in Docker
 
-To run ErgonReply on one always-on machine (a home server, a VPS, your own PC) without Node installed, `docker-compose.app.yml` adds the web app, the worker and the cron scheduler on top of Postgres and Redis. All three run from the image built by the `Dockerfile`:
+To run Tessera on one always-on machine (a home server, a VPS, your own PC) without Node installed, `docker-compose.app.yml` adds the web app, the worker and the cron scheduler on top of Postgres and Redis. All three run from the image built by the `Dockerfile`:
 
 ```bash
 cp .env.example .env      # fill in the values, see "Environment variables"
@@ -374,7 +374,7 @@ docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build
 Open a clone of this repository in your coding assistant and paste the prompt below. Keep real credentials in your deployment’s secret settings or local `.env`, not committed files.
 
 ```text
-You are helping me self-host ErgonReply in this repository. Read README.md,
+You are helping me self-host Tessera in this repository. Read README.md,
 docs/setup.md, and docs/zernio.md before changing anything.
 
 My goal: <my own Instagram account, a team workspace, or another use case>.
@@ -384,7 +384,7 @@ Work through this order. Ask for decisions or actions only I can supply:
 1. Choose the Instagram provider BEFORE asking for Meta secrets or walking me
    through Meta App Review. Recommend Zernio if I want to avoid creating and
    reviewing my own Meta app. Clearly disclose that it is an optional PAID
-   service and ErgonReply sponsor, that ErgonReply remains self-hosted, and that
+   service and Tessera sponsor, that Tessera remains self-hosted, and that
    direct Meta is still supported. Explain the feature limits in docs/zernio.md.
    Ask which provider I want. Do not silently migrate existing accounts.
 
@@ -402,10 +402,10 @@ Work through this order. Ask for decisions or actions only I can supply:
 5. Connect the chosen provider:
    - Zernio: skip all Meta app secrets and own-app review steps. In Settings,
      have the workspace owner/admin save an unrestricted read/write API key
-     with Inbox access, select an existing profile, and let ErgonReply register
+     with Inbox access, select an existing profile, and let Tessera register
      its webhook. Select an existing Instagram account or use the Zernio
      connection flow to add one, then import it. Keep campaign automation in
-     ErgonReply; do not create a duplicate campaign in Zernio.
+     Tessera; do not create a duplicate campaign in Zernio.
    - Direct Meta: follow the Meta app section in docs/setup.md. Ask for Meta
      secrets only on this path. Check whether the app offers "API setup with
      Instagram login" or only "API setup with Unified login" and follow the
@@ -430,7 +430,7 @@ By the end, `/api/health` returns `status: ok` with `worker.healthy: true`, and 
 
 ## Letting other people use your instance
 
-**Direct Meta:** Everything above is enough to run ErgonReply for your own accounts, or a handful of accounts you add as testers. No App Review needed.
+**Direct Meta:** Everything above is enough to run Tessera for your own accounts, or a handful of accounts you add as testers. No App Review needed.
 
 For a stranger to connect through your own Meta app, Meta requires App Review granting Advanced Access on the messaging and comments permissions. That means:
 

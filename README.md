@@ -16,7 +16,7 @@ Someone comments `LINK` on your reel, and Tessera queues a DM with your link. It
 
 Tessera is free, MIT-licensed software running on your own infrastructure, with no software seat limits or plan caps. Hosting and optional provider costs are separate.
 
-> **Supported by [Zernio](https://zernio.com/?utm_source=ergonreply&utm_medium=sponsorship&utm_campaign=ergonreply-integration&utm_content=readme-sponsor).** An optional paid Instagram connection provider that lets you avoid creating and reviewing your own Meta app. Tessera still runs your campaigns, queues, logs, and inbox on your infrastructure. [Connect with Zernio](docs/zernio.md), or keep using your own Meta app.
+> **Supported by [Zernio](https://zernio.com/?utm_source=tessera&utm_medium=sponsorship&utm_campaign=tessera-integration&utm_content=readme-sponsor).** An optional paid Instagram connection provider that lets you avoid creating and reviewing your own Meta app. Tessera still runs your campaigns, queues, logs, and inbox on your infrastructure. [Connect with Zernio](docs/zernio.md), or keep using your own Meta app.
 
 > **Tessera is self-hosted. You have to deploy your own copy.**
 >

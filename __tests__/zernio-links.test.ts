@@ -5,7 +5,7 @@ it('attributes placement while preserving destination query and hash', () => {
   expect(url.origin).toBe('https://zernio.link');
   expect(url.pathname).toBe('/diwen/signup');
   expect(url.hash).toBe('#start');
-  expect(Object.fromEntries(url.searchParams)).toEqual({ plan: 'inbox', utm_source: 'ergonreply', utm_medium: 'sponsorship', utm_campaign: 'ergonreply-integration', utm_content: 'settings' });
+  expect(Object.fromEntries(url.searchParams)).toEqual({ plan: 'inbox', utm_source: 'tessera', utm_medium: 'sponsorship', utm_campaign: 'tessera-integration', utm_content: 'settings' });
 });
 it('cannot turn the branded link helper into an external redirect', () => {
   expect(() => zernioLink({ path: '//evil.example', placement: 'test' })).toThrow();

@@ -1,11 +1,11 @@
-# ErgonReply — Local Development Services
+# Tessera — Local Development Services
 # Run: docker-compose up -d
 
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_DB: ergonreply
+      POSTGRES_DB: tessera
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:

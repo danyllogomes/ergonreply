@@ -1,4 +1,4 @@
-# ErgonReply — run the whole stack in Docker: Postgres, Redis, the web app,
+# Tessera — run the whole stack in Docker: Postgres, Redis, the web app,
 # the DM worker and the cron scheduler.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build
@@ -20,11 +20,11 @@
 
 x-app: &app
   build: .
-  image: ergonreply-app:local
+  image: tessera-app:local
   restart: unless-stopped
   env_file: .env
   environment:
-    DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/ergonreply}
+    DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/tessera}
     REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379}
   depends_on:
     postgres:

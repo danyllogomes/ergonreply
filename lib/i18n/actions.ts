@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { isLocale, LOCALE_COOKIE } from "./index";
+import { isLocale, LEGACY_LOCALE_COOKIE, LOCALE_COOKIE } from "./index";
 
 export async function setLocale(value: string) {
   if (!isLocale(value)) throw new Error("Unsupported locale");
@@ -13,4 +13,5 @@ export async function setLocale(value: string) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
   });
+  cookieStore.delete(LEGACY_LOCALE_COOKIE);
 }
