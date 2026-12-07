@@ -178,7 +178,7 @@ export default function Sidebar({
           </Link>
         </div>
 
-        <nav aria-label={t("Main menu")} className={`flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
+        <nav aria-label={t("Main menu")} className={`flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
           {navGroups.map((group, index) => {
             const hasCurrent = group.items.some((item) => isCurrent(item.href));
             const open = chosen[group.label] ?? hasCurrent;
@@ -186,7 +186,7 @@ export default function Sidebar({
             // A closed group with unread conversations still says so.
             const closedUnread = !open && group.items.some((item) => item.href === "/inbox") && unread > 0;
             return (
-            <div key={index} className={`space-y-0.5 ${open ? "" : "!mt-1"}`}>
+            <div key={index} className={`space-y-0.5 ${open ? "pb-3" : ""}`}>
               <button
                 type="button"
                 onClick={() => saveGroup(group.label, !open)}
