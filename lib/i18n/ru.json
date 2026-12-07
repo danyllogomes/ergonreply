@@ -1181,5 +1181,8 @@
   "{label}: {rate} of the people become qualified leads, against {baseline} of the others.": "{label}: {rate} людей становятся квалифицированными лидами против {baseline} у остальных.",
   "{label}: {rate} of the qualified leads become clients, against {baseline} of the others.": "{label}: {rate} квалифицированных лидов становятся клиентами против {baseline} у остальных.",
   "{sent} sent, {failed} refused.": "Отправлено: {sent}, отклонено: {failed}.",
-  "Lead": "Лид"
+  "Lead": "Лид",
+  "ig.me link": "Ссылка ig.me",
+  "30 or more people on each side, and the same in both halves of the period.": "30 и более человек с каждой стороны, и то же самое в обеих половинах периода.",
+  "10 or more people. Worth watching, not yet a rule.": "10 и более человек. Стоит понаблюдать, но это ещё не правило."
 }

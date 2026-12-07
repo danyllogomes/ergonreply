@@ -71,7 +71,8 @@ const labels: Record<string, StaticMessageKey> = {
 
 export function createI18n(locale: Locale) {
   function t<K extends MessageKey>(key: K, ...args: MessageArgs<K>): string {
-    const message = locale === "en" ? key : catalogs[locale][key];
+    // A key missing from a catalog (or a server error code) shows as written.
+    const message: string = (locale === "en" ? key : catalogs[locale][key]) ?? key;
     const values = args[0] as Record<string, string | number> | undefined;
     return message.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
       values?.[name] === undefined ? placeholder : String(values[name]),

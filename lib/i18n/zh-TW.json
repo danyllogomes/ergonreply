@@ -1181,5 +1181,8 @@
   "{label}: {rate} of the people become qualified leads, against {baseline} of the others.": "{label}：{rate} 的人成為合格名單，其他人為 {baseline}。",
   "{label}: {rate} of the qualified leads become clients, against {baseline} of the others.": "{label}：{rate} 的合格名單成為客戶，其他人為 {baseline}。",
   "{sent} sent, {failed} refused.": "已傳送 {sent} 筆，{failed} 筆遭拒。",
-  "Lead": "潛在客戶"
+  "Lead": "潛在客戶",
+  "ig.me link": "ig.me 連結",
+  "30 or more people on each side, and the same in both halves of the period.": "每一方 30 人以上，且在期間的前後兩半都成立。",
+  "10 or more people. Worth watching, not yet a rule.": "10 人以上。值得關注，但還不是規則。"
 }

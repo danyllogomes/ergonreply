@@ -1181,5 +1181,8 @@
   "{label}: {rate} of the people become qualified leads, against {baseline} of the others.": "{label}: {rate} de las personas se convierten en leads calificados, frente a {baseline} de los demás.",
   "{label}: {rate} of the qualified leads become clients, against {baseline} of the others.": "{label}: {rate} de los leads calificados se convierten en clientes, frente a {baseline} de los demás.",
   "{sent} sent, {failed} refused.": "{sent} enviados, {failed} rechazados.",
-  "Lead": "Lead"
+  "Lead": "Lead",
+  "ig.me link": "Enlace ig.me",
+  "30 or more people on each side, and the same in both halves of the period.": "30 personas o más de cada lado, y lo mismo en las dos mitades del período.",
+  "10 or more people. Worth watching, not yet a rule.": "10 personas o más. Vale la pena seguirlo, aún no es una regla."
 }
