@@ -164,7 +164,12 @@ export async function adsResults({
     prisma.adObject.findMany({ where: { linkId: { in: linkIds } } }),
     prisma.adInsightDay.findMany({ where: { linkId: { in: linkIds }, date: { gte: sinceDay } } }),
     prisma.contact.findMany({
-      where: { instagramAccountId: { in: accountIds }, firstSeenAt: { gte: since } },
+      // The same people as the Leads page: wrote in Direct, came from an ad, or moved on.
+      where: {
+        instagramAccountId: { in: accountIds },
+        firstSeenAt: { gte: since },
+        OR: [{ messages: { gt: 0 } }, { adId: { not: null } }, { stage: { not: "NEW" } }],
+      },
       select: { id: true, igUserId: true, instagramAccountId: true, adId: true, adTitle: true, stage: true, crmSentAt: true, dealValue: true },
     }),
     prisma.dmLog.findMany({

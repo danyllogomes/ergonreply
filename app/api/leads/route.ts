@@ -23,8 +23,8 @@ export async function GET(request: NextRequest) {
     where: {
       workspaceId: context.workspaceId,
       ...(accountId ? { instagramAccountId: accountId } : {}),
-      OR: [{ firstSeenAt: { gte: since } }, { stageAt: { gte: since } }],
-      AND: [{ OR: [{ messages: { gt: 0 } }, { adId: { not: null } }, { stage: { not: "NEW" } }] }],
+      firstSeenAt: { gte: since },
+      OR: [{ messages: { gt: 0 } }, { adId: { not: null } }, { stage: { not: "NEW" } }],
     },
     orderBy: { lastSeenAt: "desc" },
     take: 1000,

@@ -110,7 +110,7 @@ export async function learningsFor({
       workspaceId,
       ...(instagramAccountId ? { instagramAccountId } : {}),
       firstSeenAt: { gte: since },
-      OR: [{ messages: { gt: 0 } }, { adId: { not: null } }],
+      OR: [{ messages: { gt: 0 } }, { adId: { not: null } }, { stage: { not: "NEW" } }],
     },
     select: {
       igUserId: true,
