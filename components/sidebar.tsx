@@ -12,7 +12,7 @@ import { BrandLogotype, BrandSymbol } from "@/components/brand-mark";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ChartIcon,
   FlameIcon,
@@ -66,6 +66,37 @@ const navGroups = [
   },
 ] as const;
 
+/**
+ * Which menu groups the person opened or closed, kept in the browser. A group
+ * nobody touched starts closed, unless the current page is in it.
+ */
+const GROUPS_KEY = "tessera.nav.groups";
+const GROUPS_EVENT = "tessera-nav-groups";
+
+function subscribeGroups(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(GROUPS_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(GROUPS_EVENT, onChange);
+  };
+}
+
+function readGroups(raw: string): Record<string, boolean> {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveGroup(label: string, open: boolean) {
+  const groups = readGroups(window.localStorage.getItem(GROUPS_KEY) ?? "{}");
+  window.localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...groups, [label]: open }));
+  window.dispatchEvent(new Event(GROUPS_EVENT));
+}
+
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
@@ -86,6 +117,13 @@ export default function Sidebar({
   const rail = collapsed ? "lg:hidden" : "";
   const { t } = useI18n();
   const pathname = usePathname();
+  const groupsRaw = useSyncExternalStore(
+    subscribeGroups,
+    () => window.localStorage.getItem(GROUPS_KEY) ?? "{}",
+    () => "{}",
+  );
+  const chosen = readGroups(groupsRaw);
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
   // Conversations with a message nobody opened yet.
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -141,15 +179,32 @@ export default function Sidebar({
         </div>
 
         <nav aria-label={t("Main menu")} className={`flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3 ${collapsed ? "lg:space-y-3" : ""}`}>
-          {navGroups.map((group, index) => (
-            <div key={index} className="space-y-0.5">
-              <p className={`px-3 pb-1.5 text-xs font-medium text-muted ${rail}`}>
-                {t(group.label)}
-              </p>
+          {navGroups.map((group, index) => {
+            const hasCurrent = group.items.some((item) => isCurrent(item.href));
+            const open = chosen[group.label] ?? hasCurrent;
+            const groupId = `nav-group-${index}`;
+            // A closed group with unread conversations still says so.
+            const closedUnread = !open && group.items.some((item) => item.href === "/inbox") && unread > 0;
+            return (
+            <div key={index} className={`space-y-0.5 ${open ? "" : "!mt-1"}`}>
+              <button
+                type="button"
+                onClick={() => saveGroup(group.label, !open)}
+                aria-expanded={open}
+                aria-controls={groupId}
+                className={`flex h-8 w-full items-center gap-2 rounded-lg px-3 text-xs font-medium text-muted hover:bg-surface-hover hover:text-foreground ${rail}`}
+              >
+                <span className="flex-1 text-left">{t(group.label)}</span>
+                {closedUnread && <span aria-label={t("Unread")} className="h-2 w-2 rounded-full bg-accent" />}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
               {collapsed && index > 0 && <div className="mx-3 mb-3 hidden border-t border-border lg:block" />}
+              {/* In the icon rail every group shows its icons. */}
+              <div id={groupId} className={open ? "space-y-0.5" : collapsed ? "hidden space-y-0.5 lg:block" : "hidden"}>
               {group.items.map((item) => {
-                const isActive =
-                  pathname === item.href || pathname.startsWith(item.href + "/");
+                const isActive = isCurrent(item.href);
                 const ItemIcon = item.icon;
                 return (
                   <Link
@@ -178,8 +233,10 @@ export default function Sidebar({
                   </Link>
                 );
               })}
+              </div>
             </div>
-          ))}
+            );
+          })}
           {/* On a short screen the list scrolls: this fade sits on the last visible
               row, so it reads as "more below" instead of being cut by the footer. */}
           <div aria-hidden className="pointer-events-none sticky bottom-0 !mt-0 -mx-3 h-6 bg-gradient-to-t from-background to-transparent" />
