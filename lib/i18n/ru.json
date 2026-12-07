@@ -967,5 +967,8 @@
   "Most comments around {hour}": "Больше всего комментариев около {hour}",
   "Words that triggered it": "Слова-триггеры",
   "The keyword found in each comment": "Ключевое слово в каждом комментарии",
-  "A paragraph about the results, ready to send to your client.": "Абзац о результатах, готовый для отправки клиенту."
+  "A paragraph about the results, ready to send to your client.": "Абзац о результатах, готовый для отправки клиенту.",
+  "Connected accounts": "Подключённые аккаунты",
+  "Connect a new account": "Подключить новый аккаунт",
+  "Manage accounts": "Управление аккаунтами"
 }

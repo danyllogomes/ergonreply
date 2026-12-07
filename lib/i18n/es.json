@@ -967,5 +967,8 @@
   "Most comments around {hour}": "Más comentarios alrededor de las {hour}",
   "Words that triggered it": "Palabras que la activaron",
   "The keyword found in each comment": "La palabra clave encontrada en cada comentario",
-  "A paragraph about the results, ready to send to your client.": "Un párrafo sobre los resultados, listo para enviar a tu cliente."
+  "A paragraph about the results, ready to send to your client.": "Un párrafo sobre los resultados, listo para enviar a tu cliente.",
+  "Connected accounts": "Cuentas conectadas",
+  "Connect a new account": "Conectar una cuenta nueva",
+  "Manage accounts": "Administrar cuentas"
 }

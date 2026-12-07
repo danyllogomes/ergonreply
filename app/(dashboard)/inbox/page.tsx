@@ -539,7 +539,7 @@ export default function InboxPage() {
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden bg-surface sm:grid-cols-[340px_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden bg-surface sm:grid-cols-[340px_minmax(0,1fr)]">
         {/* Conversation list. On mobile it takes the full pane and is hidden
             once a thread is open (ManyChat-style); on sm+ it is always shown. */}
         <div
@@ -637,7 +637,7 @@ export default function InboxPage() {
         {/* Thread. On mobile it is only shown once a conversation is open and
             fills the pane; on sm+ it always sits beside the list. */}
         <div
-          className={`min-h-0 flex-col ${active ? "flex" : "hidden sm:flex"}`}
+          className={`min-h-0 min-w-0 flex-col ${active ? "flex" : "hidden sm:flex"}`}
         >
           {!active ? (
             <div className="flex flex-1 items-center justify-center p-6 text-sm text-muted">
@@ -751,8 +751,8 @@ export default function InboxPage() {
                     </p>
                   )}
                   {sdr && (sdr.summary || sdr.answers.length > 0) && (
-                    <details className="text-xs">
-                      <summary className="cursor-pointer text-foreground">
+                    <details className="min-w-0 text-xs">
+                      <summary className="cursor-pointer whitespace-normal break-words text-foreground">
                         <span className="font-semibold text-ai">{t("SDR notes")}</span>
                         {sdr.summary ? ` · ${sdr.summary}` : ""}
                       </summary>
